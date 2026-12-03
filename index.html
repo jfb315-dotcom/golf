@@ -2129,7 +2129,8 @@ function toggle9HoleOptions() {
                         if (isSpectator || showingFinalResults) {
                             document.getElementById('admin-finalize-container').style.display = 'none';
                             viewDashboard();
-                            const dashBtns = document.querySelectorAll('#step-dashboard button:not(.alerts-banner button)');
+                            // Nothing to change on a follow-along page, but the view buttons (1st ball / Nassau / Scorecards, See all the math / Scorecards / Rules) must stay
+                            const dashBtns = document.querySelectorAll('#step-dashboard button:not(.alerts-banner button):not(.om-tabs button):not(.om-tab-top)');
                             dashBtns.forEach(btn => btn.style.display = 'none'); 
                             return;
                         }
@@ -7634,7 +7635,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-03.2';
+        const APP_VERSION = '2026-12-03.3';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
