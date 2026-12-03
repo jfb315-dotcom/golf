@@ -753,6 +753,19 @@
         .om-tabs button.on { background: var(--accent-gold); color: var(--on-accent); }
         .om-tabs button.on i { color: var(--on-accent); }
         .om-tab-pane { margin-bottom: 8px; }
+        .nas-title { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin: 12px 2px 8px; }
+        .nas-box { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+        .nas-head { display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px; background: var(--fill-strong); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--text-main); }
+        .nas-head span:last-child { color: var(--text-muted); text-align: right; }
+        .nas-bet { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 12px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); }
+        .nas-bet > small { grid-column: 1; font-size: 13px; color: var(--text-muted); }
+        .nas-who { grid-column: 1; font-size: 16px; font-weight: 700; color: var(--text-main); }
+        .nas-up { grid-column: 2; grid-row: 1 / span 2; min-width: 48px; text-align: center; font-size: 26px; font-weight: 800; color: var(--text-main); }
+        .nas-money { grid-column: 3; grid-row: 1 / span 2; min-width: 62px; text-align: right; font-size: 16px; color: var(--text-main); }
+        .nas-money small { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+        .nas-sum { display: flex; justify-content: space-between; padding: 12px 14px; border-top: 2px solid var(--text-muted); font-size: 16px; font-weight: 800; color: var(--text-main); }
+        .nas-sum.sub { border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--text-muted); padding-top: 8px; }
+        .nas-chart td { white-space: nowrap; } .nas-low { font-size: 11px; color: var(--text-muted); font-weight: 400; }
         .course-manage { display: flex; flex-direction: column; align-items: flex-start; margin: 4px 0 8px; } .course-manage .text-link { min-height: 44px; margin: 0; text-align: left; } .danger-link { color: var(--bad) !important; }
         .view-tabs { margin-top: 26px; }
         .om-tab-top { display: block; width: 100%; min-height: 54px; margin: 16px 0 6px; padding: 12px; border: 2px solid var(--accent-gold); border-radius: 14px; background: var(--fill); color: var(--text-main); font-size: 16px; font-weight: 800; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
@@ -1185,7 +1198,7 @@
                 <li><b>Team birdies:</b> real birdies only, no strokes; eagle counts 2. Each one pays that nine's 1st ball amount.</li>
                 <li><b>The second nine you play is double.</b> Start on 1: $25 on 1–9, $50 on 10–18. Start on 10: $25 on 10–18, $50 on 1–9.</li>
             </ul>
-            <p><b>On Standings:</b> the trending box and the <b>money so far</b> are on top. Under them, tap <b>1st ball → 2nd</b>, <b>Nassau</b> or <b>Scorecards</b> to see that part. The nine you're playing shows first (once the match is over, the front nine is first again). The number that won each hole is in bold. <b>↑ Pick another view</b> at the end takes you back up to the buttons.</p>
+            <p><b>On Standings:</b> the top box and the money table say <b>if it ended now</b>: every bet, presses included, counted for whoever is ahead right now (final once the last score is in). Under them, tap <b>1st ball → 2nd</b>, <b>Nassau</b> or <b>Scorecards</b> to see that part. <b>Nassau</b> opens with one box listing every bet, Front 9, Back 9 and Overall: the main bet and each press (who pressed and from which hole), who's up and by how much (<b>+1</b> = your pair up, <b>AS</b> = all square) and what it's worth. Below that, hole by hole, where every bet stood after each hole (<i>JM 2</i> = Jordia &amp; Mike 2 up), including the Overall bets through both nines. The nine you're playing shows first (once the match is over, the front nine is first again). The number that won each hole is in bold. <b>↑ Pick another view</b> at the end takes you back up to the buttons.</p>
             <p>You keep all four scores. When a pair can press, a <b>PRESS</b> button shows under the money table. Tapping it asks which hole the press <b>starts on</b>: the next hole, or an earlier one if you're putting it in late. Wrong hole? Open <b>Presses made</b> at the bottom and tap <b>Change hole</b>; pressed by mistake, tap <b>Undo</b> (only you see that).</p>
             <p><b>Let the others follow along:</b> on the scoring screen, tap <b>📣 Send the match to the other players</b>. The four players are listed. Tap <b>💬 Text</b> next to each player; each gets a short text with <b>his own link</b>. A player with no number in Players gets <b>Copy link</b> instead.</p>
             <p>His link always shows the match <b>from his pair's side</b> (his names first, + when they're up), whoever he's partnered with that day. It's watch only: no scoring, no presses, no alerts. See <b>JB Live</b> below to keep it on his Home Screen.</p>
@@ -5988,7 +6001,8 @@ function hideCartHoleHeader() {
                 });
                 let money = finished ? bets.reduce((a, b) => a + (b.diff < 0 ? om.nassauBet : b.diff > 0 ? -om.nassauBet : 0), 0) : 0;
                 let lows = {}; done.forEach(h => { lows[h] = [lowNassau(0, h), lowNassau(1, h)]; });
-                nassau[key] = { holes, done, finished, bets, canPress, lastDone: done[done.length - 1] ?? null, money, lows };
+                let nowMoney = bets.reduce((a, b) => a + (b.diff < 0 ? om.nassauBet : b.diff > 0 ? -om.nassauBet : 0), 0); // as it stands right now
+                nassau[key] = { holes, done, finished, bets, canPress, lastDone: done[done.length - 1] ?? null, money, nowMoney, lows };
             });
 
             // ---- First ball / second ball and birdies, per nine ----
@@ -6023,7 +6037,10 @@ function hideCartHoleHeader() {
 
             let totalMoney = nines.reduce((a, n) => a + n.ballMoney + n.birdieMoney, 0) + MATCH_BETS.reduce((a, k) => a + (nassau[k]?.money || 0), 0);
             let finished = nines.every(n => n.finished) && MATCH_BETS.every(k => !nassau[k] || nassau[k].finished);
-            return { sides, names, nassau, nines, totalMoney, finished, pos };
+            // If it ended now: settled 1st ball / birdies plus every Nassau bet paid to whoever is ahead (equals totalMoney once it's over)
+            let nowMoney = nines.reduce((a, n) => a + n.ballMoney + n.birdieMoney, 0) + MATCH_BETS.reduce((a, k) => a + (nassau[k]?.nowMoney || 0), 0);
+            let thru = order.filter(h => nines.some(n => n.rows.some(r => r.hole === h))).pop() ?? null;
+            return { sides, names, nassau, nines, totalMoney, nowMoney, thru, finished, pos };
         }
 
         // Holes played in this round, for any round data (getHoleSequence reads the live round)
@@ -6082,10 +6099,9 @@ function hideCartHoleHeader() {
             let m = calculateOurMatch(rData, sDb, presses || {});
             if (!m) return '';
             if (final || m.finished) return `<div class="om-final-banner"><span class="om-final-label">Final results</span><b>${matchSettleLine(m, m.totalMoney)}</b><span class="om-final-note">See the breakdowns below</span></div>`;
-            let t = m.totalMoney, amt = `$${Math.abs(t).toLocaleString('en-US')}`;
-            let line = t === 0 ? '<b>All square so far</b>'
-                : `<b>Trending ${t > 0 ? m.names[0] : m.names[1]}</b><span class="om-final-down">${m.names[0]} currently ${t > 0 ? 'up' : 'down'} ${amt} per person</span>`;
-            return `<div class="om-final-banner pending"><span class="om-final-label">Final results · pending</span>${line}<span class="om-final-note">Updates as scores come in · see the breakdowns below</span></div>`;
+            let t = m.nowMoney, amt = `$${Math.abs(t).toLocaleString('en-US')}`;
+            let line = t === 0 ? '<b>All square right now</b>' : `<b>${t > 0 ? m.names[0] : m.names[1]} up ${amt} per person</b>`;
+            return `<div class="om-final-banner pending"><span class="om-final-label">If it ended now${m.thru ? ` · thru ${m.thru}` : ''}</span>${line}<span class="om-final-note">Every bet counted as it stands, presses included · final when the last score is in</span></div>`;
         }
 
         // Every press made, in the order it started
@@ -6158,39 +6174,48 @@ function hideCartHoleHeader() {
                 balls += `<div class="payout-row om-subtotal"><span>${nineTitle(k)} 1st ball goes to 2nd ball + birdies${nine.finished ? '' : ' so far'}</span><b class="payout-amount">${formatMatchMoney(nine.ballMoney + nine.birdieMoney)}</b></div>`;
             });
 
-            // ---- Nassau: each bet (main and presses) with its holes, in reading order; Overall last ----
-            let running = (n, b, h) => b.from != null && m.pos(h) <= m.pos(b.from) ? null
-                : -n.done.filter(x => m.pos(x) <= m.pos(h) && (b.from == null || m.pos(x) > m.pos(b.from))).reduce((a, x) => a + n.lows[x][0] - n.lows[x][1], 0);
-            let cell = (n, h) => n.bets.map(b => running(n, b, h)).filter(v => v !== null).map(formatMatchBet).join(' ');
-            let betLines = (key, n) => n.bets.map(b => {
-                let money = n.finished ? (b.diff < 0 ? om.nassauBet : b.diff > 0 ? -om.nassauBet : 0) : null;
-                let label = b.label === 'Main' ? 'Main bet' : `Press · from hole ${n.holes[n.holes.indexOf(b.from) + 1] ?? b.from + 1}`;
-                return `<div class="om-bet-row"><span>${label}</span><span class="om-standing">${nassauText(m, b.diff)}</span><b>${money !== null ? formatMatchMoney(money) : ''}</b></div>`;
-            }).join('');
-            let nassau = `<p class="payout-sub" style="margin-top:0;">Low ball ${om.nassauNet ? 'net (strokes count)' : 'gross'} each hole, added up · $${om.nassauBet} a bet per person · + = ${m.names[0]} up</p>`;
-            order(['front', 'back'].filter(k => m.nassau[k]).sort((x, y) => m.pos(m.nassau[x].holes[0]) - m.pos(m.nassau[y].holes[0]))).forEach(key => {
-                let n = m.nassau[key];
-                nassau += omHead(`Nassau · ${nineTitle(key)}`, n.finished ? 'final' : n.done.length ? `thru ${n.lastDone}` : 'not started');
-                nassau += betLines(key, n);
-                if (n.done.length) {
-                    nassau += `<table class="om-chart"><thead><tr><th>Hole</th><th>Par</th><th>Low</th><th>${key === 'back' ? 'Back' : 'Front'} bets</th>${m.nassau.overall ? '<th>Overall</th>' : ''}</tr></thead><tbody>`;
-                    n.done.forEach(h => {
-                        let [a, b] = n.lows[h];
-                        nassau += `<tr><td><b>${h}</b></td><td class="om-par">${rData.course.pars[h - 1]}</td><td>${win(a, b)} v ${win(b, a)}</td><td class="om-bets">${cell(n, h)}</td>${m.nassau.overall ? `<td class="om-bets">${cell(m.nassau.overall, h)}</td>` : ''}</tr>`;
-                        pressList.filter(pr => pr.after === h).forEach(pr => { nassau += `<tr class="om-press-mark"><td colspan="${m.nassau.overall ? 5 : 4}">⤴ ${pr.text} · from hole ${pr.start}</td></tr>`; });
-                    });
-                    nassau += `</tbody></table>`;
-                }
-                nassau += `<div class="payout-row om-subtotal"><span>${nineTitle(key)} Nassau${n.bets.length > 1 ? ` (${n.bets.length} bets)` : ''}</span>${n.finished ? `<b class="payout-amount">${formatMatchMoney(n.money)}</b>` : '<span class="payout-note">in play</span>'}</div>`;
+            // ---- Nassau: one box with every bet as it stands (Front 9, Back 9, Overall), then hole by hole ----
+            // + = the first pair (the viewer's pair on a player's link) is up. Short tags for the hole-by-hole cells.
+            let tags = m.names.map(n => n.split(' & ').map(x => x[0] || '').join('').toUpperCase());
+            if (tags[0] === tags[1] || tags.some(t => !t)) tags = m.names.map(n => n.split(' & ')[0]);
+            let nasLabel = { front: 'Front 9', back: 'Back 9', overall: 'Overall' };
+            let nasKeys = ['front', 'back', 'overall'].filter(k => m.nassau[k]);
+            let startOf = (n, b) => b.from == null ? null : n.holes[n.holes.indexOf(b.from) + 1] ?? b.from + 1;
+            let upText = d => d === 0 ? 'AS' : `${d < 0 ? '+' : '−'}${Math.abs(d)}`;
+            let nassau = `<p class="payout-sub" style="margin-top:0;">Low ball ${om.nassauNet ? 'net (strokes count)' : 'gross'} each hole · $${om.nassauBet} a bet per person · ${tags[0]} = ${m.names[0]}, ${tags[1]} = ${m.names[1]}</p>`;
+            nassau += `<div class="nas-title">Every bet${m.thru ? ` · thru ${m.thru}` : ''} · + = ${m.names[0]} up</div><div class="nas-box">`;
+            nasKeys.forEach(k => {
+                let n = m.nassau[k], left = n.holes.length - n.done.length;
+                nassau += `<div class="nas-head"><span>${nasLabel[k]}${k === 'overall' ? ' · all ' + n.holes.length : ''}</span><span>${n.finished ? 'Final' : n.done.length ? `Thru ${n.lastDone} · ${left} to play` : 'Not started'}</span></div>`;
+                n.bets.forEach(b => {
+                    let who = b.diff === 0 ? 'All square' : `${m.names[b.diff < 0 ? 0 : 1]} ${n.finished ? 'won, ' : ''}${Math.abs(b.diff)} up`;
+                    let money = b.diff < 0 ? om.nassauBet : b.diff > 0 ? -om.nassauBet : 0;
+                    let name = b.label === 'Main' ? 'Main bet' : `Press · ${m.names[b.by === 'A' ? 0 : 1]} pressed, from hole ${startOf(n, b)}`;
+                    nassau += `<div class="nas-bet"><small>${name}</small><span class="nas-who">${n.done.length ? who : 'Not started'}</span><b class="nas-up">${n.done.length ? upText(b.diff) : ''}</b><b class="nas-money">${n.done.length ? formatMatchMoney(money) : ''}<small>${n.finished ? 'final' : n.done.length ? 'right now' : ''}</small></b></div>`;
+                });
             });
-            if (m.nassau.overall) {
-                let n = m.nassau.overall;
-                nassau += omHead('Nassau · Overall', n.finished ? 'final' : n.done.length ? `thru ${n.lastDone}` : 'not started');
-                nassau += betLines('overall', n);
-                nassau += `<div class="payout-row om-subtotal"><span>Overall Nassau${n.bets.length > 1 ? ` (${n.bets.length} bets)` : ''}</span>${n.finished ? `<b class="payout-amount">${formatMatchMoney(n.money)}</b>` : '<span class="payout-note">in play</span>'}</div>`;
-            }
-            let nassauTotal = MATCH_BETS.reduce((a, k) => a + (m.nassau[k]?.money || 0), 0);
-            nassau += `<div class="payout-row om-grand"><span>Nassau total${MATCH_BETS.every(k => !m.nassau[k] || m.nassau[k].finished) ? '' : ' so far'}</span><b class="payout-amount">${formatMatchMoney(nassauTotal)}</b></div>`;
+            let nasNow = nasKeys.reduce((a, k) => a + m.nassau[k].nowMoney, 0), nasFinal = nasKeys.reduce((a, k) => a + m.nassau[k].money, 0);
+            let allDone = nasKeys.every(k => m.nassau[k].finished);
+            nassau += `<div class="nas-sum"><span>${allDone ? 'Nassau total' : 'Nassau if it ended now'}</span><b>${formatMatchMoney(allDone ? nasFinal : nasNow)}</b></div>`;
+            if (!allDone && nasKeys.some(k => m.nassau[k].finished)) nassau += `<div class="nas-sum sub"><span>Of that, already final</span><span>${formatMatchMoney(nasFinal)}</span></div>`;
+            nassau += `</div>`;
+            // Hole by hole, one table per nine in play order: that nine's bets plus the Overall bets, which run through both nines
+            let running = (n, b, h) => !n.done.includes(h) || (b.from != null && m.pos(h) <= m.pos(b.from)) ? null
+                : n.done.filter(x => m.pos(x) <= m.pos(h) && (b.from == null || m.pos(x) > m.pos(b.from))).reduce((a, x) => a + n.lows[x][0] - n.lows[x][1], 0);
+            let standing = d => d === null ? '' : d === 0 ? 'AS' : `${tags[d < 0 ? 0 : 1]} ${Math.abs(d)}`;
+            let ov = m.nassau.overall;
+            ['front', 'back'].filter(k => m.nassau[k]?.done.length).sort((x, y) => m.pos(m.nassau[x].holes[0]) - m.pos(m.nassau[y].holes[0])).forEach(k => {
+                let n = m.nassau[k], short = k === 'back' ? 'Back' : 'Front';
+                let cols = [...n.bets.map(b => [n, b, b.label === 'Main' ? short : `${short} press`]), ...(ov ? ov.bets.map(b => [ov, b, b.label === 'Main' ? 'Ovr' : 'Ovr press']) : [])];
+                nassau += `<div class="nas-title" style="margin-top:22px;">${nasLabel[k]} · hole by hole</div><div class="table-wrapper"><table class="om-chart nas-chart"><thead><tr><th>Hole</th><th>Won</th>${cols.map(c => `<th>${c[2]}</th>`).join('')}</tr></thead><tbody>`;
+                n.done.forEach(h => {
+                    let [a, c] = n.lows[h];
+                    nassau += `<tr><td><b>${h}</b></td><td><b>${a < c ? tags[0] : c < a ? tags[1] : '–'}</b><div class="nas-low">${a} v ${c}</div></td>${cols.map(([nn, bb]) => `<td>${standing(running(nn, bb, h))}</td>`).join('')}</tr>`;
+                    pressList.filter(pr => pr.after === h).forEach(pr => { nassau += `<tr class="om-press-mark"><td colspan="${cols.length + 2}">⤴ ${pr.text} · from hole ${pr.start}</td></tr>`; });
+                });
+                nassau += `</tbody></table></div>`;
+            });
+            if (nasKeys.some(k => m.nassau[k].done.length)) nassau += `<p class="payout-sub" style="margin:6px 2px 0;">AS = all square · ${tags[0]} 2 = ${m.names[0]} 2 up · Ovr = Overall</p>`;
 
             // ---- three buttons; each opens its view under them (tap again to close) ----
             let tabs = [['balls', '1st ball → 2nd', balls], ['nassau', 'Nassau', nassau]];
@@ -6240,9 +6265,9 @@ function hideCartHoleHeader() {
             let om = rData.ourMatch;
             let nines = m.nines, overall = m.nassau.overall;
             let nineTitle = n => n.key === 'back' ? 'Back 9' : 'Front 9';
-            // A Nassau bet still in play shows where the main bet stands for the first side instead of money
+            // A Nassau bet still in play counts for whoever is ahead right now ("if it ended now")
             let cell = v => typeof v === 'string' ? `<td class="om-grid-live">${v}</td>` : `<td>${formatMatchMoney(v)}</td>`;
-            let nassauMoney = n => n.finished ? n.money : !n.done.length ? 'not started' : n.bets[0].diff < 0 ? `up ${-n.bets[0].diff}` : n.bets[0].diff > 0 ? `down ${n.bets[0].diff}` : 'even';
+            let nassauMoney = n => n.finished ? n.money : !n.done.length ? 'not started' : n.nowMoney;
             let rows = [
                 ['Nassau', nines.map(n => nassauMoney(m.nassau[n.key])), overall ? nassauMoney(overall) : undefined],
                 ['1st ball goes to 2nd ball', nines.map(n => n.ballMoney), overall ? '' : undefined],
@@ -6250,16 +6275,16 @@ function hideCartHoleHeader() {
             ];
             let rowTotal = r => [...r[1], r[2]].reduce((a, v) => a + (typeof v === 'number' ? v : 0), 0);
             let colTotal = i => rows.reduce((a, r) => a + (typeof r[1][i] === 'number' ? r[1][i] : 0), 0);
-            let html = `<div class="om-grid-wrap"><div class="om-sum-head"><span>${m.finished ? 'Final money' : 'Money so far'}</span><span>+ = ${m.names[0]}</span></div>
+            let html = `<div class="om-grid-wrap"><div class="om-sum-head"><span>${m.finished ? 'Final money' : `If it ended now${m.thru ? ` · thru ${m.thru}` : ''}`}</span><span>+ = ${m.names[0]}</span></div>
                 <table class="om-grid"><thead><tr><th></th>${nines.map(n => `<th>${nineTitle(n)}</th>`).join('')}${overall ? '<th>Overall</th>' : ''}<th>Total</th></tr></thead><tbody>`;
             rows.forEach(r => {
                 html += `<tr><th>${r[0]}</th>${r[1].map(cell).join('')}${overall ? (r[2] === '' ? '<td class="om-grid-none">–</td>' : cell(r[2])) : ''}<td class="om-grid-total">${formatMatchMoney(rowTotal(r))}</td></tr>`;
             });
-            html += `<tr class="om-grid-sum"><th>Total</th>${nines.map((n, i) => `<td>${formatMatchMoney(colTotal(i))}</td>`).join('')}${overall ? `<td>${formatMatchMoney(typeof nassauMoney(overall) === 'number' ? nassauMoney(overall) : 0)}</td>` : ''}<td class="om-grid-total">${formatMatchMoney(m.totalMoney)}</td></tr>`;
+            html += `<tr class="om-grid-sum"><th>Total</th>${nines.map((n, i) => `<td>${formatMatchMoney(colTotal(i))}</td>`).join('')}${overall ? `<td>${formatMatchMoney(typeof nassauMoney(overall) === 'number' ? nassauMoney(overall) : 0)}</td>` : ''}<td class="om-grid-total">${formatMatchMoney(m.finished ? m.totalMoney : m.nowMoney)}</td></tr>`;
             html += `</tbody></table>`;
             html += `<p class="om-grid-rules">Per person · Nassau ${om.nassauNet ? 'net (strokes count)' : 'gross'} · $${om.nassauBet} a bet · 1st ball goes to 2nd ball and birdies ${nines.length > 1 ? nines.map(n => `$${n.amount} ${n.key === 'back' ? 'back' : 'front'}`).join(', ') : `$${nines[0]?.amount ?? om.ballBet}`}</p>`; // in play order: a round starting on 10 reads "$25 back, $50 front"
             // The Our Match only page already says who won at the very top
-            if (!isOurMatchOnly(rData)) html += `<b class="om-settle">${matchSettleLine(m, m.totalMoney)}</b>`;
+            if (!isOurMatchOnly(rData)) html += `<b class="om-settle">${m.finished ? matchSettleLine(m, m.totalMoney) : `If it ended now: ${m.nowMoney === 0 ? 'all square' : `${m.names[m.nowMoney > 0 ? 0 : 1]} up $${Math.abs(m.nowMoney).toLocaleString('en-US')} per person`}`}</b>`;
             return html + `</div>`;
         }
 
@@ -6660,8 +6685,8 @@ function hideCartHoleHeader() {
         function ourMatchSummaryLine(rData, sDb, presses) {
             let m = calculateOurMatch(rData, sDb, presses || {});
             if (!m) return 'Our Match';
-            let t = m.totalMoney, lead = t > 0 ? m.names[0] : m.names[1];
-            return `Our Match · ${t === 0 ? 'all square' : `${lead} up $${Math.abs(t).toLocaleString('en-US')}`}${m.finished ? '' : ' so far'}`;
+            let t = m.finished ? m.totalMoney : m.nowMoney, lead = t > 0 ? m.names[0] : m.names[1];
+            return `Our Match · ${t === 0 ? 'all square' : `${lead} up $${Math.abs(t).toLocaleString('en-US')}`}${m.finished ? '' : ' right now'}`;
         }
         // The standings / results page, in order. Returns { top, more } so Our Match can sit between them.
         function standingsSections(rData, sDb, presses, prefix) {
@@ -7541,7 +7566,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-11-23.1';
+        const APP_VERSION = '2026-12-03.1';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {

@@ -45,10 +45,11 @@ const tag = process.argv[3] || 'now';
   console.log('LINK page (' + await s.evaluate(() => document.querySelector('.screen.active')?.id) + '):\n  ' + [...new Set(specText)].join('\n  '));
   let bad = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) bad++; };
   const yours = await a.innerText('.om-final-banner'), his = await s.innerText('.om-final-banner');
-  ok(/Jordia & John currently down \$25/.test(yours), 'your top box: Jordia & John currently down $25');
-  ok(/Brent & Andy currently up \$25/.test(his), "Andy's top box: Brent & Andy currently up $25");
+  // after 6 holes Brent & Andy are up $25 on 1st ball, but Jordia & John lead both live Nassau bets: if it ended now, J&J +$75
+  ok(/Jordia & John up \$75 per person/.test(yours), 'your top box (if it ended now): Jordia & John up $75');
+  ok(/Jordia & John up \$75 per person/.test(his), "Andy's top box says the same: Jordia & John up $75");
   ok((await s.innerText('#our-match .om-sides')).replace(/\s+/g, ' ').startsWith('Brent & Andy'), "Andy's match lists his side first");
-  ok(/\+ = BRENT & ANDY/i.test(await s.innerText('#our-match')) && /Total[\s\S]*\+\$25/.test(await s.innerText('#our-match .om-grid-sum, #our-match')), "Andy's money table counts + for his side (+$25)");
+  ok(/\+ = BRENT & ANDY/i.test(await s.innerText('#our-match')) && /Total[\s\S]*−\$75/.test(await s.innerText('#our-match .om-grid-sum')) && /1st ball goes[^\n]*\+\$50/.test(await s.innerText('#our-match .om-grid')), "Andy's money table counts + for his side (1st ball +$50, total −$75 if it ended now)");
   ok(await s.evaluate(() => { let t = document.querySelector('.om-tab-pane[data-tab="cards"]').textContent; return t.indexOf('Brent') < t.indexOf('Jordia'); }), "Andy's scorecards (Scorecards button): his team first");
   ok(!(await a.$('.live-progress')) && !(await s.$('.live-progress')), 'no Live (net to par) box in Our Match, on either page');
   await s.setViewportSize({ width: 390, height: 1500 });

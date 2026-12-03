@@ -51,14 +51,14 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // Andy's link this week: Andy is in Team 2 (with Brent), and Team 2 is up
   let docs = await a.evaluate(() => JSON.parse(JSON.stringify(window.__docs)));
   let andy = await mk(docs, 'http://app.test/?spectator=true&me=andy%20anderson&beta=0');
-  ok(/Brent & Andy currently up/.test(await andy.innerText('.om-final-banner')) && (await andy.innerText('#our-match .om-sides')).replace(/\s+/g, ' ').startsWith('Brent & Andy'), "this week Andy's link: Brent & Andy first, up");
+  ok(/Brent & Andy up \$/.test(await andy.innerText('.om-final-banner')) && (await andy.innerText('#our-match .om-sides')).replace(/\s+/g, ' ').startsWith('Brent & Andy'), "this week Andy's link: Brent & Andy first, up");
   await andy.close();
   // next week: Andy partners John (Team 1), and Team 1 is down. Same link.
   const b = await mk(players, 'http://app.test/?beta=0');
   await playMatch(b, ['Andy Anderson', 'John Bischof', 'Jordia Smith', 'Brent Copeland']);
   docs = await b.evaluate(() => JSON.parse(JSON.stringify(window.__docs)));
   andy = await mk(docs, 'http://app.test/?spectator=true&me=andy%20anderson&beta=0');
-  ok(/Andy & John currently down/.test(await andy.innerText('.om-final-banner')) && (await andy.innerText('#our-match .om-sides')).replace(/\s+/g, ' ').startsWith('Andy & John'), "next week, same link: Andy & John first, down");
+  ok(/ up \$/.test(await andy.innerText('.om-final-banner')) && !/Andy & John up/.test(await andy.innerText('.om-final-banner')) && (await andy.innerText('#our-match .om-sides')).replace(/\s+/g, ' ').startsWith('Andy & John'), "next week, same link: Andy & John first, down");
   await andy.close();
   // someone not in today's match: plain view, no crash
   const other = await mk(docs, 'http://app.test/?spectator=true&me=gus%20gray&beta=0');
