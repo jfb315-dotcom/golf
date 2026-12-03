@@ -46,9 +46,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
       grid: document.querySelector('#our-match .om-grid-sum')?.innerText.replace(/\s+/g, ' '), head: document.querySelector('#our-match .om-sum-head')?.innerText,
       chart: document.querySelector('.nas-chart')?.innerText || '', charts: document.querySelectorAll('.nas-chart').length }));
     const s1 = seq[0] === 10; // starting on 10: the back nine is the one finished
-    ok(box.heads.join('|') === 'Front 9|Back 9|Overall · all 18', `${tag} one box, Front 9, Back 9, Overall in that order`);
+    ok(box.heads.join('|') === (s1 ? 'Back 9 · holes 10–18|Front 9 · holes 1–9|Overall · all 18' : 'Front 9 · holes 1–9|Back 9 · holes 10–18|Overall · all 18'), `${tag} one box, the nines in the order played, each with its holes, then Overall: ${box.heads.join(' | ')}`);
     // first nine played: main JM 3 up (−3), B&J press from the 6th hole played JM 1 up (−1); second nine: main B&J 1 up (+1), J&M press AS; overall J&M 2 up (−2), B&J press +1
-    let firstRows = s1 ? box.bets.slice(2, 4) : box.bets.slice(0, 2), secondRows = s1 ? box.bets.slice(0, 2) : box.bets.slice(2, 4), ovRows = box.bets.slice(4);
+    let firstRows = box.bets.slice(0, 2), secondRows = box.bets.slice(2, 4), ovRows = box.bets.slice(4); // play order
     ok(firstRows[0][2] === '−3' && /Jordia & Mike won, 3 up/.test(firstRows[0][1]) && firstRows[1][2] === '−1' && firstRows[1][0] === `Press · Brent & John pressed, from hole ${seq[5]}`, `${tag} finished nine: main −3 (won), Brent & John's press from hole ${seq[5]} −1: ` + JSON.stringify(firstRows));
     ok(secondRows[0][2] === '+1' && secondRows[0][1] === 'Brent & John 1 up' && secondRows[1][2] === 'AS' && secondRows[1][0] === `Press · Jordia & Mike pressed, from hole ${seq[12]}`, `${tag} nine being played: main +1, Jordia & Mike's press from hole ${seq[12]} all square: ` + JSON.stringify(secondRows));
     ok(ovRows[0][2] === '−2' && ovRows[0][1] === 'Jordia & Mike 2 up' && ovRows[1][2] === '+1' && ovRows[1][0] === `Press · Brent & John pressed, from hole ${seq[9]}`, `${tag} Overall still shows live: main −2, press from hole ${seq[9]} +1 (pressed during the first nine): ` + JSON.stringify(ovRows));
@@ -56,11 +56,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(box.charts === 2 && /Ovr/i.test(box.chart) && /JM \d|BJ \d|AS/.test(box.chart) && !/[+−]\d/.test(box.chart), `${tag} hole by hole: two tables with Overall columns, standings as JM 2 / AS, no + or − numbers`);
     const count = await page.evaluate(() => [document.querySelector('.nas-count')?.textContent, document.querySelector('.nas-sum')?.innerText.replace(/\s+/g, ' ')]);
     ok(count[0] === 'Brent & John: ahead on 2 · behind on 3 · all square on 1' && count[1] === 'Down 1 bet right now −$50', `${tag} bottom of the box counts the bets: ` + JSON.stringify(count));
-    if (start === 'front') { await page.setViewportSize({ width: 375, height: 3400 }); await (await page.$('.om-tab-pane[data-tab="nassau"]')).screenshot({ path: __dirname + '/shots/nassau-box.png' }); await page.setViewportSize({ width: 375, height: 812 }); }
+    { await page.setViewportSize({ width: 375, height: 3400 }); await (await page.$('.om-tab-pane[data-tab="nassau"]')).screenshot({ path: __dirname + `/shots/nassau-box${start === 'back' ? '-10' : ''}.png` }); await page.setViewportSize({ width: 375, height: 812 }); }
     // the other pair's view: their pair first, signs turned around
     await page.evaluate(() => { history.replaceState(null, '', location.pathname + '?beta=0&om=2'); viewDashboard(); showOmTab('nassau'); });
     const flip = await page.evaluate(() => ({ title: document.querySelector('.nas-title')?.textContent, ups: [...document.querySelectorAll('.nas-bet .nas-up')].map(e => e.textContent) }));
-    ok(/\+ = Jordia & Mike up/.test(flip.title) && flip.ups.join(' ') === (s1 ? '−1 AS +3 +1 +2 −1' : '+3 +1 −1 AS +2 −1'), `${tag} Jordia & Mike's link: + = Jordia & Mike, signs turned around: ${flip.ups.join(' ')}`);
+    ok(/\+ = Jordia & Mike up/.test(flip.title) && flip.ups.join(' ') === '+3 +1 −1 AS +2 −1', `${tag} Jordia & Mike's link: + = Jordia & Mike, signs turned around: ${flip.ups.join(' ')}`);
     // finish the round: the box says final and the money matches the real total
     await page.evaluate(() => { history.replaceState(null, '', location.pathname + '?beta=0'); let seq = getHoleSequenceFor(roundData);
       seq.slice(14).forEach(h => { [[1,1],[1,2],[2,1],[2,2]].forEach(([g, p]) => { scoresDb[g][p][h] = roundData.course.pars[h - 1] + (p - 1); }); saveScoresToCloud([[1,1],[1,2],[2,1],[2,2]], h); }); viewDashboard(); showOmTab('nassau'); });
