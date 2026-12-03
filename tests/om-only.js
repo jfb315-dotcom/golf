@@ -49,7 +49,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.evaluate(() => document.querySelectorAll('.om-tab-pane').forEach(x => x.hidden = false)); const t = await page.innerText('#dashboard-our-match');
   ok(t.includes('1 – 0 · net 1 × $25') && t.includes('BREN 1'), 'birdie listed by player and counted');
   await page.evaluate(() => { document.querySelectorAll('.om-tab-pane').forEach(x => x.hidden = true); omTab = null; }); await page.waitForTimeout(50);
-  ok((await page.innerText('.om-final-banner')).includes('Brent & John currently up $50 per person') && (await page.innerText('.om-grid-sum')).includes('+$50'), 'per person: 1 bet $25 + 1 birdie $25 = $50 each, in the money table and the top box');
+  const now1 = await page.evaluate(() => calculateOurMatch(roundData, scoresDb, matchPresses).nowMoney);
+  ok((await page.innerText('.om-final-banner')).includes(`Brent & John up $${now1} per person`) && (await page.innerText('.om-grid-sum')).includes(`+$${now1}`) && /1st ball goes[\s\S]*\+\$25/.test(await page.innerText('.om-grid')), 'per person: 1st ball $25, and the top box and money table agree on if-it-ended-now ($' + now1 + ')');
   // Edit round keeps Only Our Match on
   await page.click('text=BACK TO SCORING'); await page.click('text=Edit setup / rosters'); await page.waitForTimeout(150);
   ok(await page.isChecked('#om-only'), 'edit: Only Our Match still on');
@@ -83,7 +84,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(await page.evaluate(() => { let t = document.querySelector('.om-grid-wrap'), tabs = document.getElementById('om-tabs'); return t && tabs && !!(t.compareDocumentPosition(tabs) & 4); }), 'the buttons sit under the money table');
   ok(await page.evaluate(() => [...document.querySelectorAll('#om-tabs button span')].map(b => b.textContent).join('|')) === '1st ball → 2nd|Nassau|Scorecards', 'buttons: 1st ball → 2nd, Nassau, Scorecards');
   ok(!(await page.$('details[data-fold="om-balls"]')) && !(await page.$('details[data-fold="om-nassau-bets"]')) && !(await page.$('details[data-fold="om-nassau-holes"]')), 'the old dropdowns are gone');
-  ok(await page.evaluate(() => [...document.querySelectorAll('.om-head b')].map(b => b.textContent).join('|')).then(t => t.includes('Nassau · Front 9') && t.includes('1st ball goes to 2nd ball · Front 9') && t.includes('Team Birdies · Front 9')), 'bold headers for Nassau, 1st ball goes to 2nd ball, Team Birdies');
+  ok(await page.evaluate(() => [...document.querySelectorAll('.om-head b')].map(b => b.textContent).join('|')).then(t => t.includes('1st ball goes to 2nd ball · Front 9') && t.includes('Team Birdies · Front 9')), 'bold headers for Nassau, 1st ball goes to 2nd ball, Team Birdies');
+  ok(await page.evaluate(() => [...document.querySelectorAll('.nas-head span:first-child')].some(e => e.textContent === 'Front 9')), 'Nassau box has its Front 9 heading');
   // a spectator opening that link sees Our Match, without press buttons
   const docs = await page.evaluate(() => window.__docs);
   const sp = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
@@ -105,7 +107,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await sp.goto('http://app.test/?spectator=true&om=2'); await sp.waitForTimeout(600);
   ok(await sp.evaluate(() => document.querySelector('#our-match .om-side.a').textContent === 'Jordia & Mike' && document.querySelector('#our-match .om-sum-head').textContent.includes('+ = Jordia & Mike')), 'om=2: Jordia & Mike first, + = Jordia & Mike');
   ok((await sp.innerText('.om-grid-sum')).includes('−$50'), 'om=2: total shows −$50 for them (Brent & John see +$50)');
-  ok((await sp.innerText('.om-final-banner')).includes('Trending Brent & John') && (await sp.innerText('.om-final-banner')).includes('Jordia & Mike currently down $50'), 'om=2: top box from their side (they are down)');
+  ok(/Brent & John up \$\d+ per person/.test(await sp.innerText('.om-final-banner')) && (await sp.innerText('#our-match .om-sides')).replace(/\s+/g, ' ').startsWith('Jordia & Mike'), 'om=2: their pair first, top box names who is up (Brent & John)');
   { const hh = await sp.evaluate(() => document.body.scrollHeight); await sp.setViewportSize({ width: 390, height: Math.min(hh, 2400) }); await sp.screenshot({ path: __dirname + '/shots/om-view-b.png' }); await sp.setViewportSize({ width: 390, height: 844 }); }
   await sp.goto('http://app.test/?spectator=true&om=1'); await sp.waitForTimeout(600);
   ok((await sp.innerText('.om-grid-sum')).includes('+$50') && await sp.evaluate(() => document.querySelector('#our-match .om-side.a').textContent === 'Brent & John'), 'om=1: Brent & John\'s view, +$50');
@@ -119,7 +121,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await page.evaluate(() => { window.scrollTo(0, 400); viewDashboard(); });
     ok(await page.evaluate(() => window.scrollY) === 400, 'live refresh keeps your place');
     await page.evaluate(() => { document.body.style.minHeight = ''; window.scrollTo(0, 0); }); }
-  ok(await page.evaluate(() => { let b = document.querySelector('#step-dashboard .om-final-banner.pending'); return b && b.textContent.includes('Final results · pending') && b.textContent.includes('Trending Brent & John') && b.textContent.includes('Brent & John currently up $50 per person'); }), 'live: pending banner trending toward the side that is up');
+  ok(await page.evaluate(() => { let b = document.querySelector('#step-dashboard .om-final-banner.pending'); return b && b.textContent.includes('If it ended now') && /Brent & John up \$\d+ per person/.test(b.textContent); }), 'live: top box says if it ended now, and who is up');
   { await page.setViewportSize({ width: 390, height: 900 }); await page.evaluate(() => scrollTo(0,0)); await page.screenshot({ path: __dirname + '/shots/om-pending.png' }); await page.setViewportSize({ width: 390, height: 844 }); }
   await page.evaluate(() => { showingFinalResults = true; viewDashboard(); });
   ok(await page.evaluate(() => { let b = document.querySelector('#step-dashboard .om-final-banner'), m = document.getElementById('our-match');

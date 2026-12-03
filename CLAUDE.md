@@ -73,7 +73,7 @@ A phone web app John uses to run golf for his group: sign-ups, balanced teams, l
 - An Our Match from Home is **always Team 1 vs Team 2**: `renderOurMatchSides()` clears the remembered pair picks (`OM_SEATS` in `tempRosterCache`) when `#om-only` is on, so an earlier tournament's Our Match can't leak in.
 - John keeps all four scores. The others get **their own link** (`match.html?spectator=true&me=<name>`), one text each from the scoring screen's **📣 Send the match to the other players** row (it opens the list of four players directly; there is no Share & message menu in an Our Match round); it always shows the match from that player's pair. Texts are three lines.
 - **No alerts in an Our Match round**, for anyone. Our Match inside a tournament still alerts.
-- Standings: trending box → money table → PRESS buttons (if a pair can press) → **1st ball → 2nd / Nassau / Scorecards** buttons (one view open at a time; the nine being played first, play order once over; "↑ Pick another view" at the end) → **Presses made** fold with Change hole and Undo (organizer only). No rules dropdown.
+- Standings: **"If it ended now"** box (`m.nowMoney`: every Nassau bet, presses included, paid to whoever is ahead; equals `totalMoney` once finished; alerts, results and season money keep using `totalMoney`) → money table (same counting) → PRESS buttons (if a pair can press) → **1st ball → 2nd / Nassau / Scorecards** buttons (Nassau opens with one box of every bet, Front 9 / Back 9 / Overall, main and each press with who pressed and from which hole, `+1`/`AS` from the first pair's side, then hole-by-hole tables with tags like `JM 2` and the Overall bets in both nines; no + / − numbers in the chart) (one view open at a time; the nine being played first, play order once over; "↑ Pick another view" at the end) → **Presses made** fold with Change hole and Undo (organizer only). No rules dropdown.
 
 ## Home Screen icons (iPhone)
 - A texted link opens in Safari, never in an icon. An icon remembers the link it was saved from.
@@ -116,4 +116,5 @@ A phone web app John uses to run golf for his group: sign-ups, balanced teams, l
 
 ## Back burner (John's list)
 - **Rename to "Press Golf"** (John likes it, not ready yet). Chosen logo: sketch 1, an orange PRESS button on dark green with GOLF under it; banners SCORE (or TOURNAMENT) for the scoring icon and LIVE for the follow-along icon ("Press Live"). Sketches and the scripts that drew them are in `ideas/press-golf/`. Don't rename anything until he says go; the web address would stay the same.
+- **Cart codes, like Golf Genius's foursome GGID:** a new 4-digit code per cart each tournament, shown on the cart links screen and in the texts; opening JB Golf without a link asks for it. For new players whose phone isn't in the app. Optional watch-only code.
 - Two or more rounds at once / separate groups for other organizers · Venmo / Cash App · Season leaderboard · Turning the test copy's redesign on for everyone
