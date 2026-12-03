@@ -57,7 +57,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.click('#om-tabs button:has-text("Nassau")'); await page.waitForTimeout(100);
   ok(await page.evaluate(() => document.querySelector('.om-tab-pane[data-tab="balls"]').hidden && !document.querySelector('.om-tab-pane[data-tab="nassau"]').hidden), 'one view open at a time');
   const nh = await page.$$eval('.om-tab-pane[data-tab="nassau"] .nas-head span:first-child', x => x.map(e => e.textContent));
-  ok(nh.join('|') === 'Front 9|Back 9|Overall · all 18', 'Nassau box: Front 9, Back 9, Overall, always in that order: ' + nh.join(' | '));
+  ok(nh.join('|') === 'Front 9 · holes 1–9|Back 9 · holes 10–18|Overall · all 18', 'Nassau box: nines in play order with their holes, then Overall: ' + nh.join(' | '));
   await shot('nassau');
   await page.click('#om-tabs button:has-text("Scorecards")'); await page.waitForTimeout(100);
   ok(await page.isVisible('.om-tab-pane[data-tab="cards"] table'), 'Scorecards button shows the cards');

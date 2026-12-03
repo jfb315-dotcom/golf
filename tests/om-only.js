@@ -85,7 +85,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(await page.evaluate(() => [...document.querySelectorAll('#om-tabs button span')].map(b => b.textContent).join('|')) === '1st ball → 2nd|Nassau|Scorecards', 'buttons: 1st ball → 2nd, Nassau, Scorecards');
   ok(!(await page.$('details[data-fold="om-balls"]')) && !(await page.$('details[data-fold="om-nassau-bets"]')) && !(await page.$('details[data-fold="om-nassau-holes"]')), 'the old dropdowns are gone');
   ok(await page.evaluate(() => [...document.querySelectorAll('.om-head b')].map(b => b.textContent).join('|')).then(t => t.includes('1st ball goes to 2nd ball · Front 9') && t.includes('Team Birdies · Front 9')), 'bold headers for Nassau, 1st ball goes to 2nd ball, Team Birdies');
-  ok(await page.evaluate(() => [...document.querySelectorAll('.nas-head span:first-child')].some(e => e.textContent === 'Front 9')), 'Nassau box has its Front 9 heading');
+  ok(await page.evaluate(() => [...document.querySelectorAll('.nas-head span:first-child')].some(e => e.textContent === 'Front 9 · holes 1–9')), 'Nassau box has its Front 9 heading, with its holes');
   // a spectator opening that link sees Our Match, without press buttons
   const docs = await page.evaluate(() => window.__docs);
   const sp = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });

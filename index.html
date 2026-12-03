@@ -1201,7 +1201,7 @@
                 <li><b>Team birdies:</b> real birdies only, no strokes; eagle counts 2. Each one pays that nine's 1st ball amount.</li>
                 <li><b>The second nine you play is double.</b> Start on 1: $25 on 1–9, $50 on 10–18. Start on 10: $25 on 10–18, $50 on 1–9.</li>
             </ul>
-            <p><b>On Standings:</b> the top box and the money table say <b>if it ended now</b>: every bet, presses included, counted for whoever is ahead right now (final once the last score is in). Under them, tap <b>1st ball → 2nd</b>, <b>Nassau</b> or <b>Scorecards</b> to see that part. <b>Nassau</b> opens with one box listing every bet, Front 9, Back 9 and Overall: the main bet and each press (who pressed and from which hole), who's up and by how much (<b>+1</b> = your pair up, <b>AS</b> = all square) and what it's worth. At the bottom it counts the bets for your pair (<i>ahead on 2 · behind on 3 · all square on 1</i>) and says <b>Down 1 bet · −$50</b>: every Nassau bet is the same amount. Below that, hole by hole, where every bet stood after each hole (<i>JM 2</i> = Jordia &amp; Mike 2 up), including the Overall bets through both nines. The nine you're playing shows first (once the match is over, the front nine is first again). The number that won each hole is in bold. <b>↑ Pick another view</b> at the end takes you back up to the buttons.</p>
+            <p><b>On Standings:</b> the top box and the money table say <b>if it ended now</b>: every bet, presses included, counted for whoever is ahead right now (final once the last score is in). Under them, tap <b>1st ball → 2nd</b>, <b>Nassau</b> or <b>Scorecards</b> to see that part. <b>Nassau</b> opens with one box listing every bet, nine by nine in the order you play them (start on 10 and the Back 9 comes first), then Overall: the main bet and each press (who pressed and from which hole), who's up and by how much (<b>+1</b> = your pair up, <b>AS</b> = all square) and what it's worth. At the bottom it counts the bets for your pair (<i>ahead on 2 · behind on 3 · all square on 1</i>) and says <b>Down 1 bet · −$50</b>: every Nassau bet is the same amount. Below that, hole by hole, where every bet stood after each hole (<i>JM 2</i> = Jordia &amp; Mike 2 up), including the Overall bets through both nines. The nine you're playing shows first (once the match is over, the front nine is first again). The number that won each hole is in bold. <b>↑ Pick another view</b> at the end takes you back up to the buttons.</p>
             <p>You keep all four scores. When a pair can press, a <b>PRESS</b> button shows under the money table. Tapping it asks which hole the press <b>starts on</b>: the next hole, or an earlier one if you're putting it in late. Wrong hole? Open <b>Presses made</b> at the bottom and tap <b>Change hole</b>; pressed by mistake, tap <b>Undo</b>. Forgot one altogether? Tap <b>＋ Add a missed press</b> there, pick the pair, the bet and the hole it started on: it only goes in if that pair could have pressed then (behind on that bet, and no press on it yet), otherwise it says why. Only you see these.</p>
             <p><b>Let the others follow along:</b> on the scoring screen, tap <b>📣 Send the match to the other players</b>. The four players are listed. Tap <b>💬 Text</b> next to each player; each gets a short text with <b>his own link</b>. A player with no number in Players gets <b>Copy link</b> instead.</p>
             <p>His link always shows the match <b>from his pair's side</b> (his names first, + when they're up), whoever he's partnered with that day. It's watch only: no scoring, no presses, no alerts. See <b>JB Live</b> below to keep it on his Home Screen.</p>
@@ -6198,14 +6198,15 @@ function hideCartHoleHeader() {
             let tags = m.names.map(n => n.split(' & ').map(x => x[0] || '').join('').toUpperCase());
             if (tags[0] === tags[1] || tags.some(t => !t)) tags = m.names.map(n => n.split(' & ')[0]);
             let nasLabel = { front: 'Front 9', back: 'Back 9', overall: 'Overall' };
-            let nasKeys = ['front', 'back', 'overall'].filter(k => m.nassau[k]);
+            let nasKeys = [...['front', 'back'].filter(k => m.nassau[k]).sort((x, y) => m.pos(m.nassau[x].holes[0]) - m.pos(m.nassau[y].holes[0])), ...(m.nassau.overall ? ['overall'] : [])]; // play order, Overall last
+            let holeRange = n => { let hs = [...n.holes].sort((a, b) => a - b); return `holes ${hs[0]}–${hs[hs.length - 1]}`; };
             let startOf = (n, b) => b.from == null ? null : n.holes[n.holes.indexOf(b.from) + 1] ?? b.from + 1;
             let upText = d => d === 0 ? 'AS' : `${d < 0 ? '+' : '−'}${Math.abs(d)}`;
             let nassau = `<p class="payout-sub" style="margin-top:0;">Low ball ${om.nassauNet ? 'net (strokes count)' : 'gross'} each hole · $${om.nassauBet} a bet per person · ${tags[0]} = ${m.names[0]}, ${tags[1]} = ${m.names[1]}</p>`;
             nassau += `<div class="nas-title">Every bet${m.thru ? ` · thru ${m.thru}` : ''} · + = ${m.names[0]} up</div><div class="nas-box">`;
             nasKeys.forEach(k => {
                 let n = m.nassau[k], left = n.holes.length - n.done.length;
-                nassau += `<div class="nas-head"><span>${nasLabel[k]}${k === 'overall' ? ' · all ' + n.holes.length : ''}</span><span>${n.finished ? 'Final' : n.done.length ? `Thru ${n.lastDone} · ${left} to play` : 'Not started'}</span></div>`;
+                nassau += `<div class="nas-head"><span>${nasLabel[k]} · ${k === 'overall' ? 'all ' + n.holes.length : holeRange(n)}</span><span>${n.finished ? 'Final' : n.done.length ? `Thru ${n.lastDone} · ${left} to play` : 'Not started'}</span></div>`;
                 n.bets.forEach(b => {
                     let who = b.diff === 0 ? 'All square' : `${m.names[b.diff < 0 ? 0 : 1]} ${n.finished ? 'won, ' : ''}${Math.abs(b.diff)} up`;
                     let money = b.diff < 0 ? om.nassauBet : b.diff > 0 ? -om.nassauBet : 0;
@@ -7635,7 +7636,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-03.3';
+        const APP_VERSION = '2026-12-03.4';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
