@@ -54,6 +54,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(ovRows[0][2] === '−2' && ovRows[0][1] === 'Jordia & Mike 2 up' && ovRows[1][2] === '+1' && ovRows[1][0] === `Press · Brent & John pressed, from hole ${seq[9]}`, `${tag} Overall still shows live: main −2, press from hole ${seq[9]} +1 (pressed during the first nine): ` + JSON.stringify(ovRows));
     ok(box.banner.toLowerCase().includes(`if it ended now · thru ${seq[13]}`) && box.banner.includes('Jordia & Mike up $125 per person') && /Total.*−\$125$/.test(box.grid) && /If it ended now/i.test(box.head), `${tag} top box and money table agree: if it ended now, Jordia & Mike up $125`);
     ok(box.charts === 2 && /Ovr/i.test(box.chart) && /JM \d|BJ \d|AS/.test(box.chart) && !/[+−]\d/.test(box.chart), `${tag} hole by hole: two tables with Overall columns, standings as JM 2 / AS, no + or − numbers`);
+    const count = await page.evaluate(() => [document.querySelector('.nas-count')?.textContent, document.querySelector('.nas-sum')?.innerText.replace(/\s+/g, ' ')]);
+    ok(count[0] === 'Brent & John: ahead on 2 · behind on 3 · all square on 1' && count[1] === 'Down 1 bet right now −$50', `${tag} bottom of the box counts the bets: ` + JSON.stringify(count));
     if (start === 'front') { await page.setViewportSize({ width: 375, height: 3400 }); await (await page.$('.om-tab-pane[data-tab="nassau"]')).screenshot({ path: __dirname + '/shots/nassau-box.png' }); await page.setViewportSize({ width: 375, height: 812 }); }
     // the other pair's view: their pair first, signs turned around
     await page.evaluate(() => { history.replaceState(null, '', location.pathname + '?beta=0&om=2'); viewDashboard(); showOmTab('nassau'); });
@@ -63,7 +65,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await page.evaluate(() => { history.replaceState(null, '', location.pathname + '?beta=0'); let seq = getHoleSequenceFor(roundData);
       seq.slice(14).forEach(h => { [[1,1],[1,2],[2,1],[2,2]].forEach(([g, p]) => { scoresDb[g][p][h] = roundData.course.pars[h - 1] + (p - 1); }); saveScoresToCloud([[1,1],[1,2],[2,1],[2,2]], h); }); viewDashboard(); showOmTab('nassau'); });
     const fin = await page.evaluate(() => { let m = calculateOurMatch(roundData, scoresDb, matchPresses); return { now: m.nowMoney, total: m.totalMoney, heads: [...document.querySelectorAll('.nas-head span:last-child')].map(e => e.textContent), sum: document.querySelector('.nas-sum')?.innerText.replace(/\s+/g, ' '), banner: document.querySelector('.om-final-banner')?.innerText }; });
-    ok(fin.now === fin.total && fin.heads.every(h => h === 'Final') && /^Nassau total/.test(fin.sum) && /Final results/i.test(fin.banner), `${tag} over: every bet Final, Nassau total, top box Final results, if-it-ended-now equals the final money (${fin.total})`);
+    ok(fin.now === fin.total && fin.heads.every(h => h === 'Final') && /( · final)/.test(fin.sum) && !/if it ended now|already final/i.test(fin.sum) && /Final results/i.test(fin.banner), `${tag} over: every bet Final, Nassau total, top box Final results, if-it-ended-now equals the final money (${fin.total})`);
     await page.close();
   }
   await browser.close();

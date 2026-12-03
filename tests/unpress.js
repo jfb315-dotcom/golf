@@ -34,7 +34,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.click('.om-press-made .om-unpress:not(.om-movepress)'); await page.waitForTimeout(200);
   ok(await page.evaluate(() => matchPresses.front?.B == null && window.__docs.active_round.matchPresses?.front?.B == null), 'Undo removes the press here and in the cloud');
   console.log(await page.evaluate(() => JSON.stringify({ mp: matchPresses, can: calculateOurMatch(roundData, scoresDb, matchPresses).nassau.front.canPress, btns: [...document.querySelectorAll('.om-press')].map(b => b.textContent), screen: document.querySelector('.screen.active').id })));
-  ok(!(await page.$('details[data-fold="om-presses"]')) && await page.isVisible(pressBtn), 'no presses left (the dropdown goes away); side B can press again');
+  ok(!(await page.$('.om-press-made')) && /add a missed one/i.test(await page.innerText('details[data-fold="om-presses"] summary')) && await page.isVisible(pressBtn), 'no presses left (only Add a missed press stays); side B can press again');
   // the second side's link (om=2) shows their side first; pressing there is side B's press
   const docs = await page.evaluate(() => JSON.parse(JSON.stringify(window.__docs)));
   const rid = docs.active_round.roundData.roundId;

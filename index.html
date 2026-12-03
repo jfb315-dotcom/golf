@@ -764,6 +764,7 @@
         .nas-money { grid-column: 3; grid-row: 1 / span 2; min-width: 62px; text-align: right; font-size: 16px; color: var(--text-main); }
         .nas-money small { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); }
         .nas-sum { display: flex; justify-content: space-between; padding: 12px 14px; border-top: 2px solid var(--text-muted); font-size: 16px; font-weight: 800; color: var(--text-main); }
+        .nas-count { padding: 12px 14px 0; border-top: 2px solid var(--text-muted); font-size: 15px; color: var(--text-main); } .nas-count + .nas-sum { border-top: 0; padding-top: 6px; }
         .nas-sum.sub { border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--text-muted); padding-top: 8px; }
         .nas-chart td { white-space: nowrap; } .nas-low { font-size: 11px; color: var(--text-muted); font-weight: 400; }
         .course-manage { display: flex; flex-direction: column; align-items: flex-start; margin: 4px 0 8px; } .course-manage .text-link { min-height: 44px; margin: 0; text-align: left; } .danger-link { color: var(--bad) !important; }
@@ -774,6 +775,8 @@
         .om-win { font-weight: 900; font-size: 1.2em; }
         .app-version { margin: 22px 4px 0; text-align: center; font-size: 12px; color: var(--text-muted); }
         .update-bar { display: block; width: 100%; margin: 4px 0 6px; padding: 12px; border: 0; border-radius: 14px; background: var(--accent-gold); color: var(--on-accent); font-size: 15px; font-weight: 800; position: relative; z-index: 600; }
+        .om-addpress { display: block; width: 100%; min-height: 48px; margin: 10px 0 4px; border: 1.5px dashed var(--accent-gold); border-radius: 14px; background: transparent; color: var(--accent-gold); font-size: 16px; font-weight: 700; }
+        #missed-msg { margin: 10px 2px 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--text-main); font-size: 15px; }
         .om-unpress { margin-left: 8px; min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--fill); color: var(--text-main); font-size: 14px; font-weight: 700; flex-shrink: 0; }
         .om-press-made > span { flex: 1 1 100%; }
         #press-hole { width: 100%; min-height: 56px; border-radius: 14px; font-size: 17px; padding: 0 14px; background: var(--fill); color: var(--text-main); border: 1px solid var(--line); }
@@ -1198,8 +1201,8 @@
                 <li><b>Team birdies:</b> real birdies only, no strokes; eagle counts 2. Each one pays that nine's 1st ball amount.</li>
                 <li><b>The second nine you play is double.</b> Start on 1: $25 on 1–9, $50 on 10–18. Start on 10: $25 on 10–18, $50 on 1–9.</li>
             </ul>
-            <p><b>On Standings:</b> the top box and the money table say <b>if it ended now</b>: every bet, presses included, counted for whoever is ahead right now (final once the last score is in). Under them, tap <b>1st ball → 2nd</b>, <b>Nassau</b> or <b>Scorecards</b> to see that part. <b>Nassau</b> opens with one box listing every bet, Front 9, Back 9 and Overall: the main bet and each press (who pressed and from which hole), who's up and by how much (<b>+1</b> = your pair up, <b>AS</b> = all square) and what it's worth. Below that, hole by hole, where every bet stood after each hole (<i>JM 2</i> = Jordia &amp; Mike 2 up), including the Overall bets through both nines. The nine you're playing shows first (once the match is over, the front nine is first again). The number that won each hole is in bold. <b>↑ Pick another view</b> at the end takes you back up to the buttons.</p>
-            <p>You keep all four scores. When a pair can press, a <b>PRESS</b> button shows under the money table. Tapping it asks which hole the press <b>starts on</b>: the next hole, or an earlier one if you're putting it in late. Wrong hole? Open <b>Presses made</b> at the bottom and tap <b>Change hole</b>; pressed by mistake, tap <b>Undo</b> (only you see that).</p>
+            <p><b>On Standings:</b> the top box and the money table say <b>if it ended now</b>: every bet, presses included, counted for whoever is ahead right now (final once the last score is in). Under them, tap <b>1st ball → 2nd</b>, <b>Nassau</b> or <b>Scorecards</b> to see that part. <b>Nassau</b> opens with one box listing every bet, Front 9, Back 9 and Overall: the main bet and each press (who pressed and from which hole), who's up and by how much (<b>+1</b> = your pair up, <b>AS</b> = all square) and what it's worth. At the bottom it counts the bets for your pair (<i>ahead on 2 · behind on 3 · all square on 1</i>) and says <b>Down 1 bet · −$50</b>: every Nassau bet is the same amount. Below that, hole by hole, where every bet stood after each hole (<i>JM 2</i> = Jordia &amp; Mike 2 up), including the Overall bets through both nines. The nine you're playing shows first (once the match is over, the front nine is first again). The number that won each hole is in bold. <b>↑ Pick another view</b> at the end takes you back up to the buttons.</p>
+            <p>You keep all four scores. When a pair can press, a <b>PRESS</b> button shows under the money table. Tapping it asks which hole the press <b>starts on</b>: the next hole, or an earlier one if you're putting it in late. Wrong hole? Open <b>Presses made</b> at the bottom and tap <b>Change hole</b>; pressed by mistake, tap <b>Undo</b>. Forgot one altogether? Tap <b>＋ Add a missed press</b> there, pick the pair, the bet and the hole it started on: it only goes in if that pair could have pressed then (behind on that bet, and no press on it yet), otherwise it says why. Only you see these.</p>
             <p><b>Let the others follow along:</b> on the scoring screen, tap <b>📣 Send the match to the other players</b>. The four players are listed. Tap <b>💬 Text</b> next to each player; each gets a short text with <b>his own link</b>. A player with no number in Players gets <b>Copy link</b> instead.</p>
             <p>His link always shows the match <b>from his pair's side</b> (his names first, + when they're up), whoever he's partnered with that day. It's watch only: no scoring, no presses, no alerts. See <b>JB Live</b> below to keep it on his Home Screen.</p>
         </details>
@@ -1533,6 +1536,21 @@
             <p class="dash-footnote" id="press-note">Late putting it in? Pick the hole it really started on. Each pair gets one press per bet.</p>
             <button class="btn-primary" id="press-save" onclick="savePress()">Save</button>
             <button class="btn-secondary" onclick="document.getElementById('press-modal').classList.remove('active')">Cancel</button>
+        </div>
+    </div>
+    <div id="missed-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; color: var(--text-main); text-align: center;">Add a missed press</h2>
+            <p class="clean-sub" style="text-align: center; margin-top: -6px;">For a press that should have gone in earlier. It only goes in if that pair could press then.</p>
+            <div class="field-label">Which pair pressed</div>
+            <div class="select-wrap"><select id="missed-pair" aria-label="Which pair pressed" onchange="missedPressHoles()"></select></div>
+            <div class="field-label" style="margin-top: 12px;">Which bet</div>
+            <div class="select-wrap"><select id="missed-bet" aria-label="Which bet" onchange="missedPressHoles()"></select></div>
+            <div class="field-label" style="margin-top: 12px;">Starts on hole</div>
+            <div class="select-wrap"><select id="missed-hole" aria-label="Hole the press starts on" onchange="document.getElementById('missed-msg').hidden = true"></select></div>
+            <p id="missed-msg" role="alert" hidden></p>
+            <button class="btn-primary" id="missed-save" onclick="saveMissedPress()">Add press</button>
+            <button class="btn-secondary" onclick="document.getElementById('missed-modal').classList.remove('active')">Cancel</button>
         </div>
     </div>
     <div id="tees-modal" class="modal-overlay">
@@ -6194,10 +6212,14 @@ function hideCartHoleHeader() {
                     nassau += `<div class="nas-bet"><small>${name}</small><span class="nas-who">${n.done.length ? who : 'Not started'}</span><b class="nas-up">${n.done.length ? upText(b.diff) : ''}</b><b class="nas-money">${n.done.length ? formatMatchMoney(money) : ''}<small>${n.finished ? 'final' : n.done.length ? 'right now' : ''}</small></b></div>`;
                 });
             });
-            let nasNow = nasKeys.reduce((a, k) => a + m.nassau[k].nowMoney, 0), nasFinal = nasKeys.reduce((a, k) => a + m.nassau[k].money, 0);
             let allDone = nasKeys.every(k => m.nassau[k].finished);
-            nassau += `<div class="nas-sum"><span>${allDone ? 'Nassau total' : 'Nassau if it ended now'}</span><b>${formatMatchMoney(allDone ? nasFinal : nasNow)}</b></div>`;
-            if (!allDone && nasKeys.some(k => m.nassau[k].finished)) nassau += `<div class="nas-sum sub"><span>Of that, already final</span><span>${formatMatchMoney(nasFinal)}</span></div>`;
+            // Every Nassau bet is the same amount, so counting them says it all: ahead on 2, behind on 3, 1 all square → down 1 bet
+            let started = nasKeys.flatMap(k => m.nassau[k].done.length ? m.nassau[k].bets : []);
+            let ahead = started.filter(b => b.diff < 0).length, behind = started.filter(b => b.diff > 0).length, square = started.length - ahead - behind, net = ahead - behind;
+            if (started.length) {
+                nassau += `<div class="nas-count">${m.names[0]}: ahead on <b>${ahead}</b> · behind on <b>${behind}</b> · all square on <b>${square}</b></div>`;
+                nassau += `<div class="nas-sum"><span>${net === 0 ? 'Even on the Nassau' : `${net > 0 ? 'Up' : 'Down'} ${Math.abs(net)} bet${Math.abs(net) === 1 ? '' : 's'}`}${allDone ? ' · final' : ' right now'}</span><b>${formatMatchMoney(net * om.nassauBet)}</b></div>`;
+            }
             nassau += `</div>`;
             // Hole by hole, one table per nine in play order: that nine's bets plus the Overall bets, which run through both nines
             let running = (n, b, h) => !n.done.includes(h) || (b.from != null && m.pos(h) <= m.pos(b.from)) ? null
@@ -6227,8 +6249,8 @@ function hideCartHoleHeader() {
             });
 
             // ---- presses made, with Undo: the organizer's, at the bottom, folded ----
-            if (live && pressList.length) {
-                html += fold('om-presses', `Presses made (${pressList.length}) · change or undo`, pressList.map(pr => `<div class="om-press-made"><span>⤴ ${pr.text} · from hole ${pr.start}</span><button type="button" class="om-unpress om-movepress" onclick="openPressPicker('${pr.key}','${pr.by}', true)">Change hole</button><button type="button" class="om-unpress" onclick="unpressOurMatch('${pr.key}','${pr.by}')">Undo</button></div>`).join(''));
+            if (live) {
+                html += fold('om-presses', pressList.length ? `Presses made (${pressList.length}) · change, undo or add` : 'Presses · add a missed one', pressList.map(pr => `<div class="om-press-made"><span>⤴ ${pr.text} · from hole ${pr.start}</span><button type="button" class="om-unpress om-movepress" onclick="openPressPicker('${pr.key}','${pr.by}', true)">Change hole</button><button type="button" class="om-unpress" onclick="unpressOurMatch('${pr.key}','${pr.by}')">Undo</button></div>`).join('') + `<button type="button" class="om-addpress" id="om-addpress" onclick="openMissedPress()">＋ Add a missed press</button>`);
             }
             return html + `</section>`;
         }
@@ -6469,6 +6491,52 @@ function hideCartHoleHeader() {
             trackCloudWrite(activeTournamentRef.update(new firebase.firestore.FieldPath('matchPresses', key, side), after));
             let name = m.names[side === 'A' ? 0 : 1];
             if (!edit) sendAlert('presses', `⤴ ${name} pressed the ${{ front: 'Front 9', back: 'Back 9', overall: 'Overall' }[key]}`, `Our Match · from hole ${start}`, 'our-match', `press-${key}-${side}`);
+            viewDashboard();
+            document.getElementById('our-match')?.scrollIntoView({ block: 'start' });
+        }
+
+        // Could this pair have pressed this bet from that hole? Same rule as the PRESS button, checked as it stood back then:
+        // one press per pair per bet, and the pair had to be behind on a bet in play after the hole before it starts.
+        function ourMatchPressCheck(rData, sDb, presses, key, side, start) {
+            let m = calculateOurMatch(rData, sDb, presses || {}), n = m && m.nassau[key];
+            let label = { front: 'Front 9', back: 'Back 9', overall: 'Overall' }[key], name = m ? m.names[side === 'A' ? 0 : 1] : '';
+            if (!n) return { ok: false, why: `There is no ${label} bet in this match.` };
+            if (presses?.[key]?.[side] != null) return { ok: false, why: `${name} already pressed the ${label}. Each pair gets one press per bet; use Change hole to move it.` };
+            let i = n.holes.indexOf(start);
+            if (i < 1) return { ok: false, why: i === 0 ? `Hole ${start} is the first hole of the ${label}, so there's nothing to press yet.` : `The ${label} doesn't include hole ${start}.` };
+            let after = n.holes[i - 1];
+            if (!n.done.includes(after)) return { ok: false, why: `Hole ${after} hasn't been scored yet, so a press from hole ${start} can't go in.` };
+            let upTo = (from, to) => n.done.filter(h => m.pos(h) <= m.pos(to) && (from == null || m.pos(h) > m.pos(from))).reduce((a, h) => a + n.lows[h][0] - n.lows[h][1], 0); // + = first pair behind
+            let other = side === 'A' ? 'B' : 'A', otherFrom = presses?.[key]?.[other];
+            let diffs = [upTo(null, after)];
+            if (otherFrom != null && m.pos(otherFrom) < m.pos(after)) diffs.push(upTo(otherFrom, after));
+            let behind = diffs.some(d => side === 'A' ? d > 0 : d < 0);
+            if (!behind) return { ok: false, why: `${name} weren't behind on the ${label} after hole ${after}, so they couldn't press from hole ${start}.` };
+            return { ok: true, after };
+        }
+        function openMissedPress() {
+            let m = calculateOurMatch(roundData, scoresDb, matchPresses);
+            if (!m) return;
+            let label = { front: 'Front 9', back: 'Back 9', overall: 'Overall' };
+            document.getElementById('missed-pair').innerHTML = m.names.map((n, i) => `<option value="${i ? 'B' : 'A'}">${n}</option>`).join('');
+            document.getElementById('missed-bet').innerHTML = ['front', 'back', 'overall'].filter(k => m.nassau[k]?.done.length).map(k => `<option value="${k}">${label[k]}</option>`).join('');
+            missedPressHoles();
+            document.getElementById('missed-modal').classList.add('active');
+        }
+        // Holes it could start on: any after the bet's first, up to the next one to play
+        function missedPressHoles() {
+            let m = calculateOurMatch(roundData, scoresDb, matchPresses), n = m?.nassau[document.getElementById('missed-bet').value];
+            let starts = n ? n.holes.slice(1, Math.min(n.holes.indexOf(n.lastDone) + 1, n.holes.length - 1) + 1) : [];
+            document.getElementById('missed-hole').innerHTML = starts.map(h => `<option value="${h}">Hole ${h}</option>`).join('');
+            document.getElementById('missed-msg').hidden = true;
+        }
+        function saveMissedPress() {
+            let key = document.getElementById('missed-bet').value, side = document.getElementById('missed-pair').value, start = Number(document.getElementById('missed-hole').value);
+            let c = ourMatchPressCheck(roundData, scoresDb, matchPresses, key, side, start), msg = document.getElementById('missed-msg');
+            if (!c.ok) { msg.textContent = c.why; msg.hidden = false; return; }
+            matchPresses = { ...matchPresses, [key]: { ...(matchPresses[key] || {}), [side]: c.after } };
+            trackCloudWrite(activeTournamentRef.update(new firebase.firestore.FieldPath('matchPresses', key, side), c.after));
+            document.getElementById('missed-modal').classList.remove('active');
             viewDashboard();
             document.getElementById('our-match')?.scrollIntoView({ block: 'start' });
         }
@@ -7566,7 +7634,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-03.1';
+        const APP_VERSION = '2026-12-03.2';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {

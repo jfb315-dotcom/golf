@@ -44,7 +44,8 @@ const tag = process.argv[3] || 'now';
   console.log('ADMIN standings:\n  ' + [...new Set(adminText)].join('\n  '));
   console.log('LINK page (' + await s.evaluate(() => document.querySelector('.screen.active')?.id) + '):\n  ' + [...new Set(specText)].join('\n  '));
   const titles = [await a.textContent('#dashboard-title'), await s.textContent('#dashboard-title')];
-  const same = JSON.stringify([...new Set(adminText)]) === JSON.stringify([...new Set(specText)]);
+  // the Presses fold (change, undo, add a missed press) is the organizer's own tool, never on a link
+  const same = JSON.stringify([...new Set(adminText)].filter(t => !/^Presses/.test(t))) === JSON.stringify([...new Set(specText)]) && !specText.some(t => /^Presses/.test(t));
   console.log((same ? 'PASS' : 'FAIL') + ' the Our Match link shows the same sections as the organizer');
   console.log((titles[0] === titles[1] ? 'PASS' : 'FAIL') + ' same title: ' + titles.join(' / '));
   const noSide = !(await a.isVisible('#dashboard-side-bets .dash-section'));
