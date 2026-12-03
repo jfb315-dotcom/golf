@@ -793,7 +793,9 @@
         .hist-head, .hist-row { display: grid; grid-template-columns: 1fr 64px 44px; gap: 8px; align-items: center; }
         .hist-head { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); padding: 0 2px 4px; }
         .hist-head span:not(:first-child), .hist-score, .hist-diff { text-align: right; }
-        .hist-list { max-height: 220px; overflow-y: auto; margin-bottom: 14px; }
+        .hist-list { margin-bottom: 8px; }
+        .hist-more { display: block; width: 100%; min-height: 48px; margin: 4px 0 14px; border: 1.5px solid var(--accent-gold); border-radius: 14px; background: transparent; color: var(--accent-gold); font-size: 16px; font-weight: 700; }
+        .index-note { margin: 6px 4px 10px; font-size: 13px; color: var(--text-muted); text-align: center; line-height: 1.4; }
         .hist-row { padding: 8px 2px; border-top: 1px solid var(--border-color, rgba(128,128,128,.25)); font-size: 14px; color: var(--text-main); }
         .idx-chip { margin-right: 8px; font-weight: 700; color: var(--text-main); }
         .players-import { display: block; margin: 14px auto 0; }
@@ -1239,7 +1241,7 @@
 
         <details class="help"><summary><div>Players <span>names, numbers, stats</span></div><span class="fold-hint">Tap to open</span></summary>
             <p>Each player has first and last name, a nickname for the scoring screen, usual tees, a <b>mobile number</b> (green dot when saved; needed for the Text buttons) and <b>Usually shoots</b> until they have rounds.</p>
-            <p>Tap a player for their <b>index</b>, average, best score and recent rounds. The index is handicap-style: the best of their last 20 rounds, adjusted for the tees. It isn't an official USGA index.</p>
+            <p>Tap a player for their <b>index</b>, average, best score and their 3 newest rounds; <b>See all</b> opens every round they've played. The index works like a handicap: the average of their best rounds out of their last 20 rounds of 18, each adjusted for the tees' rating and slope (the <b>Diff</b> column). It isn't an official USGA index.</p>
             <p>Add numbers fast: in Contacts make a list of the guys, export it, then <b>Add phone numbers from a contacts file</b>. Two cards for the same person? Merge them from the duplicates box.</p>
         </details>
 
@@ -2866,13 +2868,16 @@ function toggle9HoleOptions() {
 
         const fmtIndex = i => i === null ? '—' : (i < 0 ? '+' + Math.abs(i).toFixed(1) : i.toFixed(1));
 
+        let histAll = null; // the player whose whole list of rounds is open
         function renderPlayerStats(key) {
             let box = document.getElementById('pl-stats');
             if (!key) { box.innerHTML = ''; return; }
             let st = playerStats(key);
             if (!st.count) { box.innerHTML = '<p class="clean-sub" style="text-align:center;">No finished rounds yet.</p>'; return; }
             let toPar = r => { let d = r.gross - r.par; return d === 0 ? 'E' : (d > 0 ? '+' + d : d); };
-            let list = st.rounds.slice(0, 20).map(r => `<div class="hist-row">
+            // The 3 newest show; See all opens every round (no limit)
+            let shown = histAll === key ? st.rounds : st.rounds.slice(0, 3);
+            let list = shown.map(r => `<div class="hist-row">
                     <span>${formatRoundDate(r.date)}<br><span class="payout-note">${r.course.replace(/\s*\(.*\)$/, '')}${r.tee ? ` · <span class="tee-dot" style="background:${teeColor(r.tee)};"></span>${r.tee}` : ''}${r.holes === 9 ? ' · 9 holes' : ''}</span></span>
                     <span class="hist-score"><b>${r.gross}</b> <span class="payout-note">${toPar(r)}</span></span>
                     <span class="hist-diff">${typeof r.diff === 'number' ? r.diff.toFixed(1) : '—'}</span>
@@ -2884,8 +2889,10 @@ function toggle9HoleOptions() {
                     <div><b>${st.count}</b><span>Rounds</span></div>
                 </div>
                 ${st.index === null ? '<p class="dash-footnote" style="text-align:center;">Index shows after 3 rounds of 18 with tee ratings.</p>' : ''}
+                <p class="index-note">Index works like a handicap: the average of the best rounds out of the last 20 rounds of 18, each adjusted for the tees' rating and slope (the Diff column). Not an official USGA index.</p>
                 <div class="hist-head"><span>Round</span><span>Score</span><span>Diff</span></div>
-                <div class="hist-list">${list}</div>`;
+                <div class="hist-list">${list}</div>
+                ${st.rounds.length > 3 ? `<button type="button" class="hist-more" id="hist-more" onclick="histAll = histAll === '${key.replace(/'/g, "\\'")}' ? null : '${key.replace(/'/g, "\\'")}'; renderPlayerStats('${key.replace(/'/g, "\\'")}')">${histAll === key ? 'Show fewer ▴' : `See all ${st.rounds.length} rounds ▾`}</button>` : ''}`;
         }
 
         // ===== Sign-up link: "Are you in?" =====
@@ -7636,7 +7643,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-03.4';
+        const APP_VERSION = '2026-12-05.1';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {

@@ -66,7 +66,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.click('text=Add older rounds from this phone'); await page.waitForTimeout(100);
   ok(Object.keys(await page.evaluate(() => window.__docs.player_history.rounds)).length === 5, 'import is not doubled');
   await page.click('.player-row:has-text("Brent")'); await page.waitForTimeout(150);
-  ok((await page.textContent('#pl-stats')).includes('Rounds') && (await page.$$('.hist-row')).length === 4, 'player card shows stats and 4 rounds');
+  ok((await page.textContent('#pl-stats')).includes('Rounds') && (await page.$$('.hist-row')).length === 3 && (await page.innerText('#hist-more')).includes('See all 4 rounds'), 'player card shows stats, the 3 newest rounds and See all 4 rounds');
   await page.screenshot({ path: __dirname + '/shots/player-stats.png' });
   await browser.close();
   console.log(fails ? `${fails} FAILED` : 'ALL PASS'); process.exit(fails ? 1 : 0);
