@@ -70,8 +70,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(/win \$\d+ per person|All square|If it ended now: /.test(await page.innerText('#our-match .om-grid-wrap .om-settle')) && !(await page.innerText('#our-match')).includes(' pays '), 'result line (no who pays who) under the money table: ' + await page.innerText('#our-match .om-settle'));
   await (await page.$('#our-match')).screenshot({ path: __dirname + '/shots/om-section2.png' });
   await page.click('text=BACK TO SCORING'); await page.waitForTimeout(100);
-  const alertTxt = await page.innerText('#om-press-alert');
-  ok(alertTxt.includes('Pressed: Bo & Bud · Front 9, starts hole 3'), 'scoring banner shows the press: ' + alertTxt);
+  const alertTxt = await page.innerText('#om-live-line');
+  ok(alertTxt.replace(/\s+/g, ' ').includes('Al & Ace Nassau: Front +1 · press 3 AS │ Overall +1'), 'scoring banner shows every live Nassau bet, the press with its hole: ' + alertTxt.replace(/\s+/g, ' '));
   await page.screenshot({ path: __dirname + '/shots/om-alert2.png' });
   await page.click('text=View standings'); await page.waitForTimeout(100);
 
