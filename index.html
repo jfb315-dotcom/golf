@@ -495,6 +495,7 @@
         .om-press-alert.quiet { background: var(--fill); color: var(--text-main); font-weight: 600; }
         .om-press-alert.quiet .text-link { color: var(--accent-gold); }
         .om-pressed-line { font-size: 12px; margin-top: 2px; }
+        .om-live-line { font-size: 13px; line-height: 1.35; } .om-live-line b { font-weight: 800; } .om-live-bet { white-space: nowrap; }
         .om-press-mark td { font-size: 13px; font-weight: 700; color: var(--bad); border-bottom: 1px solid var(--line); padding: 6px; white-space: normal; }
         .om-second { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
         .om-nine-break td { padding: 22px 6px 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-gold); border-bottom: 2px solid var(--accent-gold); }
@@ -1204,7 +1205,7 @@
                 <li><b>The second nine you play is double.</b> Start on 1: $25 on 1–9, $50 on 10–18. Start on 10: $25 on 10–18, $50 on 1–9.</li>
             </ul>
             <p><b>On Standings:</b> the top box and the money table say <b>if it ended now</b>: every bet, presses included, counted for whoever is ahead right now (final once the last score is in). Under them, tap <b>1st ball → 2nd</b>, <b>Nassau</b> or <b>Scorecards</b> to see that part. <b>Nassau</b> opens with one box listing every bet, nine by nine in the order you play them (start on 10 and the Back 9 comes first), then Overall: the main bet and each press (who pressed and from which hole), who's up and by how much (<b>+1</b> = your pair up, <b>AS</b> = all square) and what it's worth. At the bottom it counts the bets for your pair (<i>ahead on 2 · behind on 3 · all square on 1</i>) and says <b>Down 1 bet · −$50</b>: every Nassau bet is the same amount. Below that, hole by hole, where every bet stood after each hole (<i>JM 2</i> = Jordia &amp; Mike 2 up), including the Overall bets through both nines. The nine you're playing shows first (once the match is over, the front nine is first again). The number that won each hole is in bold. <b>↑ Pick another view</b> at the end takes you back up to the buttons.</p>
-            <p>You keep all four scores. When a pair can press, a <b>PRESS</b> button shows under the money table. Tapping it asks which hole the press <b>starts on</b>: the next hole, or an earlier one if you're putting it in late. Wrong hole? Open <b>Presses made</b> at the bottom and tap <b>Change hole</b>; pressed by mistake, tap <b>Undo</b>. Forgot one altogether? Tap <b>＋ Add a missed press</b> there, pick the pair, the bet and the hole it started on: it only goes in if that pair could have pressed then (behind on that bet, and no press on it yet), otherwise it says why. Only you see these.</p>
+            <p>You keep all four scores. On the scoring screen, a line under the hole numbers says where every Nassau bet still being played stands for your pair, like <i>Back +1 │ Overall −1 · press 5 +1</i> (+1 = up 1, AS = all square); it turns red when a pair can press. When a pair can press, a <b>PRESS</b> button shows under the money table. Tapping it asks which hole the press <b>starts on</b>: the next hole, or an earlier one if you're putting it in late. Wrong hole? Open <b>Presses made</b> at the bottom and tap <b>Change hole</b>; pressed by mistake, tap <b>Undo</b>. Forgot one altogether? Tap <b>＋ Add a missed press</b> there, pick the pair, the bet and the hole it started on: it only goes in if that pair could have pressed then (behind on that bet, and no press on it yet), otherwise it says why. Only you see these.</p>
             <p><b>Let the others follow along:</b> on the scoring screen, tap <b>📣 Send the match to the other players</b>. The four players are listed. Tap <b>💬 Text</b> next to each player; each gets a short text with <b>his own link</b>. A player with no number in Players gets <b>Copy link</b> instead.</p>
             <p>His link always shows the match <b>from his pair's side</b> (his names first, + when they're up), whoever he's partnered with that day. It's watch only: no scoring, no presses, no alerts. See <b>JB Live</b> below to keep it on his Home Screen.</p>
         </details>
@@ -6559,12 +6560,16 @@ function hideCartHoleHeader() {
             if (m) MATCH_BETS.forEach(key => ['A', 'B'].forEach((side, i) => {
                 if (m.nassau[key]?.canPress[side]) open.push(`${m.names[i]} (${{ front: 'front', back: 'back', overall: 'overall' }[key]})`);
             }));
-            let pressed = m ? ourMatchPressList(m).map(pr => `${pr.text.replace(' pressed the ', ' · ')}, starts hole ${pr.start}`) : [];
+            // Where every Nassau bet still being played stands, for the first pair (+1 = up): the nine being played, then Overall
+            let live = m ? MATCH_BETS.filter(k => m.nassau[k]?.done.length && !m.nassau[k].finished).sort((x, y) => x === 'overall' ? 1 : y === 'overall' ? -1 : 0) : [];
+            let up = d => d === 0 ? 'AS' : `${d < 0 ? '+' : '−'}${Math.abs(d)}`;
+            let parts = live.map(k => { let n = m.nassau[k]; return `<span class="om-live-bet"><b>${{ front: 'Front', back: 'Back', overall: 'Overall' }[k]}</b> ${n.bets.map(b => (b.label === 'Main' ? '' : `· press ${n.holes[n.holes.indexOf(b.from) + 1] ?? b.from + 1} `) + `<b>${up(b.diff)}</b>`).join(' ')}</span>`; }); // one bet group never splits across lines
+            let pressed = parts;
             el.style.display = open.length || pressed.length ? '' : 'none';
             el.classList.toggle('quiet', open.length === 0);
             let openLink = `<button type="button" class="text-link" onclick="viewDashboard(); document.getElementById('our-match')?.scrollIntoView({block:'start'});">Open ›</button>`;
             el.innerHTML = (open.length ? `<div>Our Match: press available for ${open.join(', ')} ${openLink}</div>` : '')
-                + (pressed.length ? `<div class="om-pressed-line">Pressed: ${pressed.join(' · ')}${open.length ? '' : ' ' + openLink}</div>` : '');
+                + (pressed.length ? `<div class="om-pressed-line om-live-line">${m.names[0]} Nassau: ${pressed.join(' │ ')}${open.length ? '' : ' ' + openLink}</div>` : '');
         }
 
         function openOurMatchShareModal() {
@@ -7643,7 +7648,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-05.1';
+        const APP_VERSION = '2026-12-05.2';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
