@@ -179,7 +179,11 @@
         .cart-band-par { font-size: 20px; font-weight: 700; color: var(--band-accent); }
         .hole-strip { display: flex; gap: 6px; overflow-x: auto; padding: 10px 2px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
         .hole-strip::-webkit-scrollbar { display: none; }
-        .admin-strip { padding: 8px 2px 4px; }
+        .admin-strip { padding: 8px 2px 4px; align-items: center; min-height: 64px; }
+        #step-3.strip-nav .hole-nav-btn, #step-3.strip-nav .hole-nav h2 { display: none; }
+        #step-3.strip-nav .hole-nav { justify-content: center; padding: 0; }
+        #step-3.strip-nav .hole-nav-label { font-size: 14px; color: var(--text-main); }
+        .admin-strip .strip-hole.current { width: 52px; height: 52px; border-radius: 26px; font-size: 22px; font-weight: 900; }
         .strip-hole { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-size: 15px; font-weight: 700; margin: 0; padding: 0; cursor: pointer; }
         .strip-hole.done { background: var(--fill-strong); border-color: transparent; color: var(--text-main); }
         .strip-hole.current { background: var(--accent-gold); border-color: transparent; color: var(--on-accent); }
@@ -1206,7 +1210,7 @@
                 <li><b>The second nine you play is double.</b> Start on 1: $25 on 1–9, $50 on 10–18. Start on 10: $25 on 10–18, $50 on 1–9.</li>
             </ul>
             <p><b>On Standings:</b> the top box and the money table say <b>if it ended now</b>: every bet, presses included, counted for whoever is ahead right now (final once the last score is in). Under them, tap <b>1st ball → 2nd</b>, <b>Nassau</b> or <b>Scorecards</b> to see that part. <b>Nassau</b> opens with one box listing every bet, nine by nine in the order you play them (start on 10 and the Back 9 comes first), then Overall: the main bet and each press (who pressed and from which hole), who's up and by how much (<b>+1</b> = your pair up, <b>AS</b> = all square) and what it's worth. At the bottom it counts the bets for your pair (<i>ahead on 2 · behind on 3 · all square on 1</i>) and says <b>Down 1 bet · −$50</b>: every Nassau bet is the same amount. Below that, hole by hole, where every bet stood after each hole (<i>JM 2</i> = Jordia &amp; Mike 2 up), including the Overall bets through both nines. The nine you're playing shows first (once the match is over, the front nine is first again). The number that won each hole is in bold. <b>↑ Pick another view</b> at the end takes you back up to the buttons.</p>
-            <p>You keep all four scores. On the scoring screen, a line under the hole numbers says where every Nassau bet still being played stands for your pair, like <i>Back +1 │ Overall −1 · press 5 +1</i> (+1 = up 1, AS = all square); a separate red box appears only when a pair can press. When a pair can press, a <b>PRESS</b> button shows under the money table. Tapping it asks which hole the press <b>starts on</b>: the next hole, or an earlier one if you're putting it in late. Wrong hole? Open <b>Presses made</b> at the bottom and tap <b>Change hole</b>; pressed by mistake, tap <b>Undo</b>. Forgot one altogether? Tap <b>＋ Add a missed press</b> there, pick the pair, the bet and the hole it started on: it only goes in if that pair could have pressed then (behind on that bet, and no press on it yet), otherwise it says why. Only you see these.</p>
+            <p>You keep all four scores. On the scoring screen, tap a hole in the strip of hole numbers to go to it (the one you're on is the big circle; the line above says the hole and its par). A line under the hole numbers says where every Nassau bet still being played stands for your pair, like <i>Back +1 │ Overall −1 · press 5 +1</i> (+1 = up 1, AS = all square); a separate red box appears only when a pair can press. When a pair can press, a <b>PRESS</b> button shows under the money table. Tapping it asks which hole the press <b>starts on</b>: the next hole, or an earlier one if you're putting it in late. Wrong hole? Open <b>Presses made</b> at the bottom and tap <b>Change hole</b>; pressed by mistake, tap <b>Undo</b>. Forgot one altogether? Tap <b>＋ Add a missed press</b> there, pick the pair, the bet and the hole it started on: it only goes in if that pair could have pressed then (behind on that bet, and no press on it yet), otherwise it says why. Only you see these.</p>
             <p><b>Let the others follow along:</b> on the scoring screen, tap <b>📣 Send the match to the other players</b>. The four players are listed. Tap <b>💬 Text</b> next to each player; each gets a short text with <b>his own link</b>. A player with no number in Players gets <b>Copy link</b> instead.</p>
             <p>His link always shows the match <b>from his pair's side</b> (his names first, + when they're up), whoever he's partnered with that day. It's watch only: no scoring, no presses, no alerts. See <b>JB Live</b> below to keep it on his Home Screen.</p>
         </details>
@@ -4840,7 +4844,8 @@ function setHoleHeader(hole, par) {
     // The admin sees every team at once, so its screen uses a compact layout
     document.getElementById('step-3').classList.toggle('admin-view', isAdminView);
     document.getElementById('current-hole-display-top').innerText = hole;
-    document.getElementById('current-par-display-top').innerText = `${who} · Par ${par}`;
+    // With the hole strip, the big number and arrows are hidden, so the label carries the hole too
+    document.getElementById('current-par-display-top').innerText = isAdminView && (isOurMatchOnly(roundData) || BETA) ? `${who} · Hole ${hole} · Par ${par}` : `${who} · Par ${par}`;
 }
 // A cart's home is the All scores list; tapping a hole opens it, and a hole that's open stays open
 function renderFullScorecardForCart() {
@@ -4963,7 +4968,9 @@ function renderCartHoleHeader(hole, par) {
 function renderAdminHoleStrip() {
     let el = document.getElementById('admin-hole-strip');
     if (!el) return;
-    if ((!isOurMatchOnly(roundData) && !BETA) || currentTeamFilter !== "ALL" || lockedTeamId !== null) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    let stepEl = document.getElementById('step-3');
+    if ((!isOurMatchOnly(roundData) && !BETA) || currentTeamFilter !== "ALL" || lockedTeamId !== null) { el.style.display = 'none'; el.innerHTML = ''; stepEl.classList.remove('strip-nav'); return; }
+    stepEl.classList.add('strip-nav');
     let hole = roundData.currentHole;
     let seats = isOurMatchOnly(roundData) ? ourMatchSides(roundData.ourMatch).flat() : allRealPlayers();
     el.innerHTML = getHoleSequence().map(h => {
@@ -7651,7 +7658,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-05.3';
+        const APP_VERSION = '2026-12-05.4';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
