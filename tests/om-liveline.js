@@ -32,12 +32,18 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
         openHoleForScoring(seq[12]); renderScoreEntry(); updateOurMatchAlert(); return seq; });
       await page.waitForTimeout(300);
       const tag = `[start ${seq[0]} · ${vp.width}x${vp.height}]`;
-      const r = await page.evaluate(() => { let l = document.querySelector('#om-press-alert .om-live-line'); let kp = document.querySelector('.score-keypad').getBoundingClientRect();
-        return { line: l?.textContent.replace(/\s+/g, ' ').replace(/ Open ›$/, '').trim(), visible: !!l?.offsetParent, keypadBottom: Math.round(kp.bottom + scrollY), h: innerHeight, scrollH: document.documentElement.scrollHeight }; });
+      const r = await page.evaluate(() => { let l = document.getElementById('om-live-line'), red = document.getElementById('om-press-alert'); let kp = document.querySelector('.score-keypad').getBoundingClientRect();
+        return { red: red.offsetParent ? red.textContent : '', redLine: red.textContent.includes('Nassau:'), plain: l && getComputedStyle(l).backgroundColor !== getComputedStyle(red).backgroundColor, line: l?.textContent.replace(/\s+/g, ' ').replace(/ Open ›$/, '').trim(), visible: !!l?.offsetParent, keypadBottom: Math.round(kp.bottom + scrollY), h: innerHeight, scrollH: document.documentElement.scrollHeight }; });
       // second nine: J&J won its 2nd hole (+1); Overall: J&J won 2, B&B won 1 → +1; B&B's press from the 5th played: J&J won 1 since → +1
       const want = `Jordia & John Nassau: ${seq[9] === 1 ? 'Front' : 'Back'} +1 │ Overall +1 · press ${seq[4]} +1`;
       ok(r.visible && r.line === want, `${tag} live line: "${r.line}"`);
+      ok(!r.redLine && /press available for Brent & Bart/.test(r.red) && r.plain, `${tag} the red box only says a press is available; the Nassau line is in its own plain box`);
       ok(r.keypadBottom <= r.h, `${tag} keypad still fits: ends at ${r.keypadBottom}px of ${r.h}px`);
+      // Brent & Bart press the back: nothing left to press → no red box, the line stays
+      await page.evaluate(k => { matchPresses = { ...matchPresses, [k]: { B: getHoleSequenceFor(roundData)[10] } }; activeTournamentRef.update({ matchPresses }); updateOurMatchAlert(); }, seq[0] === 10 ? 'front' : 'back');
+      await page.waitForTimeout(200);
+      const q = await page.evaluate(() => ({ red: !!document.getElementById('om-press-alert').offsetParent, line: !!document.getElementById('om-live-line').offsetParent }));
+      ok(!q.red && q.line, `${tag} no press available: no red box, the Nassau line stays`);
       if (start === 'front' && vp.height === 664) await page.screenshot({ path: __dirname + '/shots/om-liveline.png' });
       await page.close();
     }
