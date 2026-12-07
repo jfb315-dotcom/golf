@@ -35,14 +35,22 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(!(await page.$('#om-card-btn')), `${tag} not offered while the match is being played`);
     await page.evaluate(() => { let seq = getHoleSequenceFor(roundData); matchPresses = { overall: { B: seq[10] } }; activeTournamentRef.update({ matchPresses }); });
     await play(18); await page.waitForTimeout(300);
+    // a press on the first nine played that came out even: it must still be on the card
+    await page.evaluate(() => { let seq = getHoleSequenceFor(roundData), k = seq[0] === 10 ? 'back' : 'front';
+      for (let i = 1; i < 9; i++) { let t = { ...matchPresses, [k]: { B: seq[i] } }; let m = calculateOurMatch(roundData, scoresDb, t); if (m.nassau[k].bets.some(b => b.by === 'B' && b.diff === 0)) { matchPresses = t; activeTournamentRef.update({ matchPresses }); break; } }
+      viewDashboard(); });
+    await page.waitForTimeout(300);
     ok(await page.isVisible('#om-card-btn'), `${tag} finished: Scorecard button on Standings`);
     await page.click('#om-card-btn'); await page.waitForTimeout(800);
     const r = await page.evaluate(() => { let img = document.getElementById('card-img'); let m = calculateOurMatch(roundData, scoresDb, matchPresses); let d = scorecardData(roundData, scoresDb, matchPresses);
       return { open: document.getElementById('card-modal').classList.contains('active'), w: img.naturalWidth, h: img.naturalHeight, total: d.total, mTotal: m.totalMoney,
-        labels: d.nassau.map(n => n.label).join('|'), players: d.players.map(p => p.name.split(' ')[0] + ':' + p.scores.filter(x => x != null).length).join(','), press: d.nassau.find(n => n.label === 'Overall').bets.map(b => b.name).join('|'), src: img.src }; });
+        labels: d.nassau.map(n => n.label).join('|'), start: d.startHole, balls: d.balls.map(b => `${b.label}:${b.bets}:${b.money}`).join(' / '), ballsOk: d.balls.map(b => b.money).join() === m.nines.map(n => n.ballMoney).join() && d.balls.every((b, i) => b.bets === m.nines[i].bets.map(formatMatchBet).join(' ')), even: d.nassau[0].bets.filter(b => b.name.startsWith('Press') && b.money === 0).length, players: d.players.map(p => p.name.split(' ')[0] + ':' + p.scores.filter(x => x != null).length).join(','), press: d.nassau.find(n => n.label === 'Overall').bets.map(b => b.name).join('|'), src: img.src }; });
     ok(r.open && r.w === 1688 && r.h > 500 && r.h < r.w, `${tag} the card is a landscape picture ${r.w}×${r.h}`);
     ok(r.total === r.mTotal && r.players === 'Jordia:18,John:18,Brent:18,Bart:18', `${tag} all four players with 18 scores, total ${r.total} matches the match (${r.mTotal})`);
     ok(r.labels === (start === 'back' ? 'Back 9|Front 9|Overall' : 'Front 9|Back 9|Overall') && /Press from \d+/.test(r.press), `${tag} bets in play order with the press: ${r.labels} · ${r.press}`);
+    ok(r.balls.startsWith(start === 'back' ? 'Back 9:' : 'Front 9:') && r.ballsOk, `${tag} 1st/2nd line for each nine, in play order, bets as they finished: ${r.balls}`);
+    ok(r.start === (start === 'back' ? 10 : 1), `${tag} the card knows where the round started (${r.start})`);
+    ok(r.even === 1, `${tag} a press that came out even is still listed`);
     fs.writeFileSync(__dirname + `/shots/om-scorecard-${start === 'back' ? 10 : 1}.png`, Buffer.from(r.src.split(',')[1], 'base64'));
     await page.evaluate(() => document.getElementById('card-modal').classList.remove('active'));
     // a player's link: his pair first

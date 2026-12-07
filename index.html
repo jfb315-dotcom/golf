@@ -251,6 +251,7 @@
         @keyframes back-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(198, 40, 40, 0.6); } 50% { box-shadow: 0 0 0 8px transparent; } }
         @media (prefers-reduced-motion: reduce) { .back-to-scoring { animation: none; } }
         .dash .top-row { position: sticky; top: 0; z-index: 50; background: var(--bg-dark); }
+        #step-8 .past-top { position: sticky; top: 0; z-index: 50; background: var(--bg-card); margin: -6px -6px 4px; padding: 0 6px; } /* always one tap from Home, however long the list */
         .table-wrapper { border-radius: 12px; }
         .name-col { text-align: left !important; white-space: nowrap; position: sticky; left: 0; z-index: 2; background: var(--bg-dark); padding-left: 4px !important; }
         .board-table { min-width: 0; width: 100%; }
@@ -697,7 +698,7 @@
         html.revamp .rv-review-row span { color: var(--text-muted); }
         html.revamp .rv-review-row b { text-align: right; }
         .rv-dtabs { display: none; }
-        html.revamp .dash .top-row { top: calc(26px + env(safe-area-inset-top)); } /* below the TEST COPY strip, not under it */
+        html.revamp .dash .top-row, html.revamp #step-8 .past-top { top: calc(26px + env(safe-area-inset-top)); } /* below the TEST COPY strip, not under it */
         html.revamp .rv-dtabs { display: flex; gap: 4px; padding: 4px; margin: 14px 0 10px; border-radius: 14px; background: var(--fill-strong); position: sticky; top: 30px; z-index: 5; }
         html.revamp .rv-dtabs button { flex: 1; border: 0; background: transparent; color: var(--text-muted); font-weight: 700; font-size: 13px; padding: 9px 0; border-radius: 11px; }
         html.revamp .rv-dtabs button.on { background: var(--text-main); color: var(--bg-dark); }
@@ -1217,7 +1218,7 @@
                 <li><b>Team birdies:</b> real birdies only, no strokes; eagle counts 2. Each one pays that nine's 1st ball amount.</li>
                 <li><b>The second nine you play is double.</b> Start on 1: $25 on 1–9, $50 on 10–18. Start on 10: $25 on 10–18, $50 on 1–9.</li>
             </ul>
-            <p><b>When the match is over</b>, tap <b>🃏 Scorecard · view or send</b> on Standings (or on the round in Past rounds): a course-style scorecard with every player's scores, the Nassau bets and the final amount big in the corner. Turn the phone sideways to see it bigger; <b>Send</b> texts it as a picture. Each player's link shows it from their own pair.</p>
+            <p><b>When the match is over</b>, tap <b>🃏 Scorecard · view or send</b> on Standings (or on the round in Past rounds): a course-style scorecard with every player's scores, a <b>1st/2nd</b> line for each nine showing how every 1st ball bet finished (<i>+2 +1 E</i>) and who won it, the Nassau bets with every press (even ones say <i>Even</i>) and who won each, and the final amount big in the corner. A round that started on 10 is marked in gold. Turn the phone sideways to see it bigger; <b>Send</b> texts it as a picture. Each player's link shows it from their own pair.</p>
             <p><b>On Standings:</b> the top box and the money table say <b>if it ended now</b>: every bet, presses included, counted for whoever is ahead right now (final once the last score is in). Under them, tap <b>1st ball → 2nd</b>, <b>Nassau</b> or <b>Scorecards</b> to see that part. <b>Nassau</b> opens with one box listing every bet, nine by nine in the order you play them (start on 10 and the Back 9 comes first), then Overall: the main bet and each press (who pressed and from which hole), who's up and by how much (<b>+1</b> = your pair up, <b>AS</b> = all square) and what it's worth. At the bottom it counts the bets for your pair (<i>ahead on 2 · behind on 3 · all square on 1</i>) and says <b>Down 1 bet · −$50</b>: every Nassau bet is the same amount. Below that, hole by hole, where every bet stood after each hole (<i>JM 2</i> = Jordia &amp; Mike 2 up), including the Overall bets through both nines. The nine you're playing shows first (once the match is over, the front nine is first again). The number that won each hole is in bold. <b>↑ Pick another view</b> at the end takes you back up to the buttons.</p>
             <p>You keep all four scores. On the scoring screen, tap a hole in the strip of hole numbers to go to it (the one you're on is the big circle; the line above says the hole and its par). A line under the hole numbers says where every Nassau bet still being played stands for your pair, like <i>Back +1 │ Overall −1 · press 5 +1</i> (+1 = up 1, AS = all square); a separate red box appears only when a pair can press. When a pair can press, a <b>PRESS</b> button shows under the money table. Tapping it asks which hole the press <b>starts on</b>: the next hole, or an earlier one if you're putting it in late. Wrong hole? Open <b>Presses made</b> at the bottom and tap <b>Change hole</b>; pressed by mistake, tap <b>Undo</b>. Forgot one altogether? Tap <b>＋ Add a missed press</b> there, pick the pair, the bet and the hole it started on: it only goes in if that pair could have pressed then (behind on that bet, and no press on it yet), otherwise it says why. Only you see these.</p>
             <p><b>Let the others follow along:</b> on the scoring screen, tap <b>📣 Send the match to the other players</b>. The four players are listed. Tap <b>💬 Text</b> next to each player; each gets a short text with <b>his own link</b>. A player with no number in Players gets <b>Copy link</b> instead.</p>
@@ -1251,7 +1252,7 @@
             <p><b>Finalize</b> locks the round, saves it to <b>Past rounds</b>, adds everyone's score to their stats, and opens the results to text. For Our Match it opens <b>Send the results</b>, so each player gets his own results link from his side.</p>
             <p>Finalized too early? Open it in <b>Past rounds</b> and tap <b>Reopen</b> (within 24 hours).</p>
             <p>Want to keep a round but not have it count (a practice round, a rained-out one)? Open it in <b>Past rounds</b> and turn off <b>Count in money &amp; stats</b>.</p>
-            <p>In Past rounds, <b>Share this page</b> sends a link to that round's results.</p>
+            <p>In Past rounds, <b>Share this page</b> sends a link to that round's results. <b>‹ Home</b> (on the list) and <b>‹ Past rounds</b> (on a round) stay at the top of the screen however far you scroll, and going back puts you where you were in the list.</p>
         </details>
 
         <details class="help"><summary><div>Players <span>names, numbers, stats</span></div><span class="fold-hint">Tap to open</span></summary>
@@ -1621,6 +1622,7 @@
     </div>
 
     <div id="step-8" class="screen card">
+        <div class="top-row past-top"><button type="button" class="text-link back-link-top" id="past-home-top" onclick="showScreen('step-home')">‹ Home</button></div>
         <h2>Past rounds</h2>
         <div id="archive-list-container"></div>
         <button id="bulk-delete-btn" class="btn-danger" style="display:none;" onclick="deleteSelectedArchives()">🗑️ Delete Selected Rounds</button>
@@ -1629,7 +1631,7 @@
     
     <div id="step-9" class="screen clean dash">
         <div class="top-row" id="archived-top">
-            <button type="button" class="text-link back-link-top" onclick="switchScreen('step-9', 'step-8')">‹ Past rounds</button>
+            <button type="button" class="text-link back-link-top" onclick="backToPastRounds()">‹ Past rounds</button>
         </div>
         <div class="clean-eyebrow" id="archived-eyebrow">Past round</div>
         <h2 class="clean-title">Results</h2>
@@ -1649,7 +1651,7 @@
             <label class="format-label" for="archived-counts-switch">Count in money &amp; stats<span class="payout-note" id="archived-counts-note"></span></label>
             <input type="checkbox" class="switch" id="archived-counts-switch" aria-label="Count this round in money and stats" onchange="setRoundCounts(this.checked)">
         </div>
-        <button class="btn-secondary" id="archived-back-bottom" onclick="switchScreen('step-9', 'step-8')" style="max-width: 400px; margin: 20px auto; display: block;">← Back to past rounds</button>
+        <button class="btn-secondary" id="archived-back-bottom" onclick="backToPastRounds()" style="max-width: 400px; margin: 20px auto; display: block;">← Back to past rounds</button>
     </div>
 
     <div id="step-dead-link" class="screen card" style="text-align: center; padding: 40px 20px;">
@@ -6213,7 +6215,8 @@ function hideCartHoleHeader() {
             let nassau = [...order, ...(m.nassau.overall ? ['overall'] : [])].map(k => { let n = m.nassau[k]; return { label: lbl[k], money: n.money,
                 bets: n.bets.map(b => ({ name: b.label === 'Main' ? 'Main' : `Press from ${n.holes[n.holes.indexOf(b.from) + 1] ?? b.from + 1}`, by: b.by ? m.names[b.by === 'A' ? 0 : 1] : '', money: b.diff < 0 ? om.nassauBet : b.diff > 0 ? -om.nassauBet : 0 })) }; });
             return { course: (rData.course?.name || 'Course').replace(/\s*\(.*\)$/, ''), date: rData.date ? formatRoundDate(rData.date) : '', tee: tees.length === 1 ? tees[0] : '',
-                pars: rData.course.pars, players, names: m.names, nassau, bet: om.nassauBet, holes: rData.playMode === '9' ? getHoleSequenceFor(rData) : null,
+                pars: rData.course.pars, players, names: m.names, nassau, startHole: getHoleSequenceFor(rData)[0], bet: om.nassauBet, holes: rData.playMode === '9' ? getHoleSequenceFor(rData) : null,
+                balls: m.nines.map(n => ({ label: n.key === 'back' ? 'Back 9' : 'Front 9', bets: n.bets.map(formatMatchBet).join(' '), money: n.ballMoney })),
                 ball: m.nines.reduce((a, n) => a + n.ballMoney, 0), birdies: m.nines.reduce((a, n) => a + n.birdieMoney, 0),
                 nassauTotal: nassau.reduce((a, n) => a + n.money, 0), total: m.totalMoney, finished: m.finished };
         }
@@ -6222,10 +6225,14 @@ function hideCartHoleHeader() {
             const font = (w, px, serif) => `${w} ${px}px ${serif ? "Georgia, 'Times New Roman', serif" : "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"}`;
             const money = v => v === 0 ? '$0' : `${v > 0 ? '+' : '−'}$${Math.abs(v).toLocaleString('en-US')}`;
             const sum = a => a.reduce((x, y) => x + (y || 0), 0);
+            const won = v => v > 0 ? `${d.names[0]} won` : v < 0 ? `${d.names[1]} won` : 'Even';
+            const ini = n => n.split(' & ').map(x => x[0] || '').join('&'); // Jordia & John → J&J, for the narrow boxes
+            const wonShort = v => v > 0 ? `${ini(d.names[0])} won` : v < 0 ? `${ini(d.names[1])} won` : 'Even';
             let maxBets = Math.max(3, ...d.nassau.map(n => n.bets.length + 1));
             const X = 10, CW = W - 2 * X, LAB = 112, COL = (CW - LAB) / 21, RH = 24, TOP = 66;
             let tableH = RH * (2 + d.players.length), bottomH = 26 + maxBets * 17 + 8;
-            let H = X + 8 + TOP + tableH + bottomH + 24 + X;
+            let stripH = d.balls.length ? 10 + d.balls.length * 20 : 0;
+            let H = X + 8 + TOP + tableH + stripH + bottomH + 24 + X;
             let c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
             let g = c.getContext('2d'); g.scale(S, S); g.textBaseline = 'middle';
             let fit = (t, maxW) => { if (g.measureText(t).width <= maxW) return t; while (t.length > 1 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; };
@@ -6238,7 +6245,8 @@ function hideCartHoleHeader() {
             let y0 = X + 8;
             if (logoImg && logoImg.naturalWidth) { let lh = 40, lw = lh * logoImg.naturalWidth / logoImg.naturalHeight; g.drawImage(logoImg, X + 10, y0 + (TOP - lh) / 2, lw, lh); }
             g.fillStyle = ink; g.font = font(800, 18); text(`Our Match · ${d.names[0]} vs ${d.names[1]}`, X + 96, y0 + 24, 'left', 460);
-            g.fillStyle = muted; g.font = font(400, 12.5); text([d.date, d.tee ? `${d.tee} tees` : '', `Nassau $${d.bet} a bet, per person`, d.finished ? 'final' : 'not finished'].filter(Boolean).join(' · '), X + 96, y0 + 45, 'left', 460);
+            g.fillStyle = muted; g.font = font(400, 12.5); text([d.date, d.tee ? `${d.tee} tees` : '', `Nassau $${d.bet} a bet, per person`, d.finished ? 'final' : 'not finished'].filter(Boolean).join(' · '), X + 96, y0 + 45, 'left', d.startHole !== 1 ? 340 : 460);
+            if (d.startHole !== 1) { let tw = 112; round(X + 96 + 350, y0 + 35, tw, 20, 10); g.fillStyle = '#f2b33d'; g.fill(); g.fillStyle = ink; g.font = font(800, 11.5); text(`▶ Started on ${d.startHole}`, X + 96 + 350 + tw / 2, y0 + 45.5, 'center'); }
             let words = d.course.split(' '), big = words.length > 1 ? words.slice(1).join(' ') : words[0], small = words.length > 1 ? words[0] : '';
             g.fillStyle = green; g.font = font(700, 10, true); if (small) { g.textAlign = 'right'; g.letterSpacing = '3px'; g.fillText(small.toUpperCase(), X + CW - 12, y0 + 18); g.letterSpacing = '0px'; }
             g.font = font(700, 25, true); text(big.toUpperCase(), X + CW - 12, y0 + (small ? 42 : 32), 'right', 250);
@@ -6250,7 +6258,9 @@ function hideCartHoleHeader() {
             g.fillStyle = green; g.fillRect(X, ty, CW, RH);
             cols.forEach((k, i) => { if (isTot(k)) cell(i, 0, dark); });
             g.fillStyle = '#fff'; g.font = font(700, 11.5); text('HOLE', X + 8, ty + RH / 2);
-            cols.forEach((k, i) => text(isTot(k) ? k : String(k + 1), cx(i) + COL / 2, ty + RH / 2, 'center'));
+            let startCol = cols.indexOf(d.startHole - 1);
+            if (d.startHole !== 1 && startCol >= 0) { g.fillStyle = '#f2b33d'; g.fillRect(cx(startCol), ty, COL, RH); }
+            cols.forEach((k, i) => { g.fillStyle = i === startCol && d.startHole !== 1 ? ink : '#fff'; text(isTot(k) ? k : (i === startCol && d.startHole !== 1 ? '▶' : '') + String(k + 1), cx(i) + COL / 2, ty + RH / 2, 'center'); });
             // par row
             g.fillStyle = paleRow; g.fillRect(X, ty + RH, CW, RH);
             let tot = (arr, k) => k === 'OUT' ? sum(arr.slice(0, 9)) : k === 'IN' ? sum(arr.slice(9)) : sum(arr);
@@ -6279,7 +6289,14 @@ function hideCartHoleHeader() {
             for (let i = 0; i <= 21; i++) { g.beginPath(); g.moveTo(cx(i), ty); g.lineTo(cx(i), ty + tableH); g.stroke(); }
             let pairLine = ty + (2 + d.players.filter(p => p.pair === 0).length) * RH; g.strokeStyle = ink; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X, pairLine); g.lineTo(X + CW, pairLine); g.stroke();
             // bottom: the bets, final, and the total big at the bottom right
-            let by = ty + tableH; g.fillStyle = green; g.fillRect(X, by, CW, 2);
+            // 1st ball → 2nd: how every bet finished, each nine, like the app writes it (+1 E −1), and that nine's money
+            let sy = ty + tableH; g.fillStyle = paleRow; g.fillRect(X, sy, CW, stripH);
+            d.balls.forEach((b, i) => { let yy = sy + 15 + i * 20;
+                g.fillStyle = green; g.font = font(800, 10.5); g.letterSpacing = '1.2px'; text(`1ST/2ND · ${b.label.toUpperCase()}`, X + 10, yy); g.letterSpacing = '0px';
+                g.fillStyle = ink; g.font = `700 13px ui-monospace, Menlo, Consolas, monospace`; text(b.bets || '–', X + 150, yy, 'left', CW - 360);
+                g.font = font(800, 13); text(money(b.money), X + CW - 12, yy, 'right');
+                g.fillStyle = green; g.font = font(700, 11.5); text(won(b.money), X + CW - 70, yy, 'right'); });
+            let by = sy + stripH; g.fillStyle = green; g.fillRect(X, by, CW, 2);
             let ratios = [...d.nassau.map(() => 1), 1.05, 1.25], unit = CW / ratios.reduce((a, b) => a + b, 0), bx = X;
             let box = (w, title, rows, subRow) => {
                 g.fillStyle = green; g.font = font(800, 10); g.letterSpacing = '1.5px'; text(title.toUpperCase(), bx + 10, by + 14); g.letterSpacing = '0px';
@@ -6288,8 +6305,8 @@ function hideCartHoleHeader() {
                 g.strokeStyle = rule; g.beginPath(); g.moveTo(bx + w, by + 2); g.lineTo(bx + w, by + bottomH); g.stroke();
                 bx += w;
             };
-            d.nassau.forEach((n, i) => box(unit * ratios[i], n.label, n.bets.map(b => [b.name, money(b.money)]), [n.label, money(n.money)]));
-            box(unit * ratios[d.nassau.length], 'Other bets', [['1st ball → 2nd', money(d.ball)], ['Team birdies', money(d.birdies)]], ['Nassau', money(d.nassauTotal)]);
+            d.nassau.forEach((n, i) => box(unit * ratios[i], n.label, n.bets.map(b => [b.name, b.money === 0 ? 'Even' : money(b.money)]), [wonShort(n.money), money(n.money)])); // a press that came out even still shows, as Even
+            box(unit * ratios[d.nassau.length], 'Other bets', [['1st/2nd total', money(d.ball)], ['Team birdies', money(d.birdies)]], ['Nassau', money(d.nassauTotal)]);
             let fw = X + CW - bx; g.fillStyle = green; g.fillRect(bx, by + 2, fw, bottomH - 2);
             g.fillStyle = '#ffffff'; g.font = font(500, 12); text(`${d.names[0]} · per person`, bx + fw - 12, by + 16, 'right', fw - 20);
             g.font = font(900, 40); text(money(d.total), bx + fw - 12, by + bottomH / 2 + 6, 'right', fw - 16);
@@ -7774,7 +7791,11 @@ function hideCartHoleHeader() {
             renderArchiveList(cloudIndexCache());
         }
 
+        // Back from a round goes to the same spot in the list, not its top
+        let pastListScroll = 0;
+        function backToPastRounds() { switchScreen('step-9', 'step-8'); window.scrollTo(0, pastListScroll); }
         async function showArchivedCard(index) {
+            if (document.getElementById('step-8').classList.contains('active')) pastListScroll = window.scrollY;
             let row = archiveRows[index];
             let arc = localArchive().find(a => archiveId(a) === row.id);
             if (!arc) {
@@ -7824,7 +7845,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-07.3';
+        const APP_VERSION = '2026-12-07.5';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
