@@ -34,6 +34,19 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.click('#players-sort [data-sort="recent"]'); ok(await order() === 'Cy,Bo,Al,Di', 'Recent: ' + await order());
   await page.reload(); await page.waitForTimeout(800); await page.evaluate(() => openPlayersScreen()); await page.waitForTimeout(200);
   ok(await order() === 'Cy,Bo,Al,Di' && await page.getAttribute('#players-sort [data-sort="recent"]', 'aria-pressed') === 'true', 'the pick is remembered');
+  // the same order in + Add from saved players, and its buttons change it everywhere
+  await page.evaluate(() => { showScreen('step-home'); startNewRound('tournament'); document.getElementById('group-count').value = 2; document.getElementById('players-per-group').value = 2; });
+  await page.click('#step-1 .bar-primary[onclick="goToStep2()"]'); await page.waitForTimeout(150);
+  await page.click('.roster-add-saved'); await page.waitForTimeout(150);
+  const pick = () => page.$$eval('#rp-list .rp-name', b => b.map(x => x.textContent.split(' ')[0]).join(','));
+  ok(await pick() === 'Cy,Bo,Al,Di', 'Add from saved players uses the same order (Recent, picked on Players): ' + await pick());
+  await page.click('#roster-picker [data-sort="played"]'); ok(await pick() === 'Bo,Cy,Al,Di', 'its Played button: ' + await pick());
+  await page.screenshot({ path: __dirname + '/shots/picker-sort.png' });
+  await page.evaluate(() => { closeRosterPicker(); openPlayersScreen(); }); await page.waitForTimeout(150);
+  ok(await order() === 'Bo,Cy,Al,Di', 'and the Players list follows it: ' + await order());
+  await page.evaluate(() => { showScreen('step-whos'); renderWhosPlaying(); }); await page.waitForTimeout(150);
+  const whos = await page.$$eval('#whos-list .rp-name', b => b.map(x => x.textContent.split(' ')[0]).join(','));
+  ok(whos === 'Bo,Cy,Al,Di', "Who's playing uses it too: " + whos);
   // Our Match: one tee time; tournament: one per team
   await page.evaluate(() => { showScreen('step-home'); startNewRound('om'); });
   await page.click('#step-1 .bar-primary[onclick="goToStep2()"]'); await page.waitForTimeout(150);

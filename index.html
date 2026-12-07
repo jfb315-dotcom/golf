@@ -1145,7 +1145,7 @@
         <p class="clean-sub">Saved for every round. Tap a player for their stats or to edit. Pick them on the roster by typing their name.</p>
         <p class="clean-sub" id="players-phones"></p>
         <div id="players-dupes"></div>
-        <div class="segmented players-sort" id="players-sort" role="group" aria-label="Sort players"><button type="button" data-sort="played" onclick="setPlayerSort('played')">Played</button><button type="button" data-sort="name" onclick="setPlayerSort('name')">A–Z</button><button type="button" data-sort="index" onclick="setPlayerSort('index')">Index</button><button type="button" data-sort="recent" onclick="setPlayerSort('recent')">Recent</button></div>
+        <div class="segmented players-sort" id="players-sort" data-sortbar role="group" aria-label="Sort players"><button type="button" data-sort="played" onclick="setPlayerSort('played')">Played</button><button type="button" data-sort="name" onclick="setPlayerSort('name')">A–Z</button><button type="button" data-sort="index" onclick="setPlayerSort('index')">Index</button><button type="button" data-sort="recent" onclick="setPlayerSort('recent')">Recent</button></div>
         <div id="players-list" class="list-rows"></div>
         <button type="button" class="bar-primary players-add" onclick="openPlayerEditor()">+ Add a player</button>
         <button type="button" class="text-link players-import contacts-btn" style="display:none;" onclick="importContacts()">📇 Add players from contacts</button>
@@ -1248,7 +1248,7 @@
         </details>
 
         <details class="help"><summary><div>Players <span>names, numbers, stats</span></div><span class="fold-hint">Tap to open</span></summary>
-            <p><b>Players</b> are listed by most rounds played (<b>Played</b>); tap <b>A–Z</b>, <b>Index</b> or <b>Recent</b> to sort them another way (the app remembers your pick). Each player has first and last name, a nickname for the scoring screen, usual tees, a <b>mobile number</b> (green dot when saved; needed for the Text buttons) and <b>Usually shoots</b> until they have rounds.</p>
+            <p><b>Players</b> are listed by most rounds played (<b>Played</b>); tap <b>A–Z</b>, <b>Index</b> or <b>Recent</b> to sort them another way. The same order (and the same buttons) is used in <b>+ Add from saved players</b> on the roster and in <b>Who's playing</b>, and the app remembers your pick. Each player has first and last name, a nickname for the scoring screen, usual tees, a <b>mobile number</b> (green dot when saved; needed for the Text buttons) and <b>Usually shoots</b> until they have rounds.</p>
             <p>Tap a player for their <b>index</b>, average, best score and their 3 newest rounds; <b>See all</b> opens every round they've played. The index works like a handicap: the average of their best rounds out of their last 20 rounds of 18, each adjusted for the tees' rating and slope (the <b>Diff</b> column). It isn't an official USGA index.</p>
             <p>Add numbers fast: in Contacts make a list of the guys, export it, then <b>Add phone numbers from a contacts file</b>. Two cards for the same person? Merge them from the duplicates box.</p>
         </details>
@@ -1532,6 +1532,7 @@
             <h2 id="rp-title" style="margin-top: 0; color: var(--text-main); text-align: center;">Team 1</h2>
             <p class="clean-sub" style="text-align:center;">Tap players in order, captain first. Tap again to take them off.</p>
             <input type="text" id="rp-search" placeholder="Search players" autocomplete="off" enterkeyhint="search" oninput="renderRosterPicker()" style="margin-top: 6px;">
+            <div class="segmented players-sort" data-sortbar role="group" aria-label="Sort players"><button type="button" data-sort="played" onclick="setPlayerSort('played')">Played</button><button type="button" data-sort="name" onclick="setPlayerSort('name')">A–Z</button><button type="button" data-sort="index" onclick="setPlayerSort('index')">Index</button><button type="button" data-sort="recent" onclick="setPlayerSort('recent')">Recent</button></div>
             <div id="rp-list" class="rp-list"></div>
             <button class="btn-primary" onclick="closeRosterPicker()">Done</button>
         </div>
@@ -2582,16 +2583,29 @@ function toggle9HoleOptions() {
 
         // How the players list is ordered: most played (the default), A–Z, best index, or who played last
         let playerSort = (() => { try { return localStorage.getItem('jbGolfPlayerSort') || 'played'; } catch (e) { return 'played'; } })();
-        function setPlayerSort(k) { playerSort = k; try { localStorage.setItem('jbGolfPlayerSort', k); } catch (e) {} renderPlayersList(); }
-        function renderPlayersList() {
-            let idx = key => { let i = handicapIndex(playerRounds(key)); return i === null ? '' : `<b class="idx-chip">${fmtIndex(i)}</b>`; };
+        function setPlayerSort(k) {
+            playerSort = k; try { localStorage.setItem('jbGolfPlayerSort', k); } catch (e) {}
+            renderPlayersList();
+            if (document.getElementById('roster-picker')?.classList.contains('active')) renderRosterPicker();
+            if (document.getElementById('step-whos')?.classList.contains('active')) renderWhosPlaying();
+        }
+        // The Players order, for any list of saved players (Players, Add from saved players, Who's playing)
+        function playerOrder() {
+            let info = {};
+            let of = key => info[key] || (info[key] = (() => { let rs = savedPlayers[key] ? playerRounds(key) : []; let pi = savedPlayers[key] ? playerInfo(savedPlayers[key]) : splitName(key); return { first: pi.first || '', last: pi.last || '', played: rs.length, lastDate: rs[0] ? Date.parse(rs[0].date) || 0 : 0, index: rs.length ? handicapIndex(rs) : null }; })());
             let byName = (a, b) => (a.last || a.first).localeCompare(b.last || b.first) || a.first.localeCompare(b.first);
-            let rows = Object.entries(savedPlayers).map(([key, sp]) => { let rs = playerRounds(key); return { key, ...playerInfo(sp), played: rs.length, last: playerInfo(sp).last, lastDate: rs[0] ? Date.parse(rs[0].date) || 0 : 0, index: handicapIndex(rs) }; });
             let sorts = { played: (a, b) => b.played - a.played || byName(a, b), name: byName,
                 index: (a, b) => (a.index === null) - (b.index === null) || (a.index ?? 0) - (b.index ?? 0) || byName(a, b),
                 recent: (a, b) => b.lastDate - a.lastDate || byName(a, b) };
-            rows.sort(sorts[playerSort] || sorts.played);
-            document.querySelectorAll('#players-sort button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === (sorts[playerSort] ? playerSort : 'played')));
+            let cmp = sorts[playerSort] || sorts.played;
+            document.querySelectorAll('[data-sortbar] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === (sorts[playerSort] ? playerSort : 'played')));
+            return (ka, kb) => cmp(of(ka), of(kb));
+        }
+        function renderPlayersList() {
+            let idx = key => { let i = handicapIndex(playerRounds(key)); return i === null ? '' : `<b class="idx-chip">${fmtIndex(i)}</b>`; };
+            let rows = Object.entries(savedPlayers).map(([key, sp]) => { let rs = playerRounds(key); return { key, ...playerInfo(sp), played: rs.length, last: playerInfo(sp).last, lastDate: rs[0] ? Date.parse(rs[0].date) || 0 : 0, index: handicapIndex(rs) }; });
+            let order = playerOrder();
+            rows.sort((a, b) => order(a.key, b.key));
             let html = rows.map(r => `<button type="button" class="list-row player-row" onclick="openPlayerEditor('${r.key.replace(/'/g, "\\'")}')">
                     <span><span class="phone-dot${savedPlayers[r.key].phone ? ' on' : ''}" title="${savedPlayers[r.key].phone ? 'Has a mobile number' : 'No mobile number'}"></span><b>${r.first} ${r.last}</b>${r.nick ? ` <span class="payout-note">"${r.nick}"</span>` : ''}</span>
                     <span class="row-note"><span class="played-count">${r.played} rd${r.played === 1 ? '' : 's'}</span>${idx(r.key)}${r.tee ? `<span class="tee-dot" style="background:${teeColor(r.tee)};"></span>${r.tee}` : 'No tees set'}</span></button>`).join('');
@@ -3608,7 +3622,7 @@ function toggle9HoleOptions() {
             let at = rosterSlots();
             let rows = Object.entries(savedPlayers).map(([key, sp]) => ({ key, ...playerInfo(sp), name: sp.name }))
                 .filter(r => !q || r.name.toLowerCase().includes(q) || r.nick.toLowerCase().includes(q))
-                .sort((a, b) => (a.last || a.first).localeCompare(b.last || b.first) || a.first.localeCompare(b.first));
+                .sort((order => (a, b) => order(a.key, b.key))(playerOrder()));
             document.getElementById('rp-list').innerHTML = rows.map(r => {
                 let slot = at[r.key], [g, p] = slot ? slot.split('-').map(Number) : [];
                 let mine = g === pickerTeam, other = slot && !mine;
@@ -3824,7 +3838,7 @@ function toggle9HoleOptions() {
             let names = whosNames();
             let resp = signupIsCurrent() ? (signup.responses || {}) : {};
             let rows = Object.entries(names).filter(([k, n]) => !q || n.toLowerCase().includes(q))
-                .sort((a, b) => (resp[b[0]]?.status === 'in') - (resp[a[0]]?.status === 'in') || (splitName(a[1]).last || a[1]).localeCompare(splitName(b[1]).last || b[1]));
+                .sort((order => (a, b) => (resp[b[0]]?.status === 'in') - (resp[a[0]]?.status === 'in') || order(a[0], b[0]))(playerOrder())); // who said In first, then the Players order
             document.getElementById('whos-list').innerHTML = rows.map(([k, n]) => {
                 let e = playerIndexEstimate(n);
                 let tag = resp[k] ? `<span class="rsvp ${resp[k].status}">${resp[k].status === 'in' ? 'In' : 'Out'}</span>${resp[k].by ? `<span class="su-by">by ${resp[k].by.split(' ')[0]}${resp[k].note ? ` · "${resp[k].note}"` : ''}</span>` : ''}` : '';
@@ -4240,7 +4254,7 @@ function processStep2() {
                 }
             } else {
                 roundData.groups.forEach(g => { 
-                    let time = tempRosterCache[`g${g.id}-time`] || (isOurMatchOnly(roundData) ? tempRosterCache['g1-time'] || '' : ''); // Our Match: one tee time for both teams
+                    let time = isOurMatchOnly(roundData) ? tempRosterCache['g1-time'] || '' : tempRosterCache[`g${g.id}-time`] || ''; // Our Match: the one tee time, for both teams (never an old Team 2 time)
                     roundData.carts.push({ id: g.id, time: time, players: g.players.map(p => ({g: g.id, p: p.id})) }); 
                 });
             }
@@ -7669,7 +7683,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-07.1';
+        const APP_VERSION = '2026-12-07.2';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
