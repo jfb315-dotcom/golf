@@ -799,6 +799,7 @@
         .hist-head { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); padding: 0 2px 4px; }
         .hist-head span:not(:first-child), .hist-score, .hist-diff { text-align: right; }
         .hist-list { margin-bottom: 8px; }
+        .players-sort { margin: 4px 0 10px; } .played-count { color: var(--text-muted); font-size: 13px; margin-right: 8px; white-space: nowrap; }
         .hist-more { display: block; width: 100%; min-height: 48px; margin: 4px 0 14px; border: 1.5px solid var(--accent-gold); border-radius: 14px; background: transparent; color: var(--accent-gold); font-size: 16px; font-weight: 700; }
         .index-note { margin: 6px 4px 10px; font-size: 13px; color: var(--text-muted); text-align: center; line-height: 1.4; }
         .hist-row { padding: 8px 2px; border-top: 1px solid var(--border-color, rgba(128,128,128,.25)); font-size: 14px; color: var(--text-main); }
@@ -1144,6 +1145,7 @@
         <p class="clean-sub">Saved for every round. Tap a player for their stats or to edit. Pick them on the roster by typing their name.</p>
         <p class="clean-sub" id="players-phones"></p>
         <div id="players-dupes"></div>
+        <div class="segmented players-sort" id="players-sort" role="group" aria-label="Sort players"><button type="button" data-sort="played" onclick="setPlayerSort('played')">Played</button><button type="button" data-sort="name" onclick="setPlayerSort('name')">A–Z</button><button type="button" data-sort="index" onclick="setPlayerSort('index')">Index</button><button type="button" data-sort="recent" onclick="setPlayerSort('recent')">Recent</button></div>
         <div id="players-list" class="list-rows"></div>
         <button type="button" class="bar-primary players-add" onclick="openPlayerEditor()">+ Add a player</button>
         <button type="button" class="text-link players-import contacts-btn" style="display:none;" onclick="importContacts()">📇 Add players from contacts</button>
@@ -1246,7 +1248,7 @@
         </details>
 
         <details class="help"><summary><div>Players <span>names, numbers, stats</span></div><span class="fold-hint">Tap to open</span></summary>
-            <p>Each player has first and last name, a nickname for the scoring screen, usual tees, a <b>mobile number</b> (green dot when saved; needed for the Text buttons) and <b>Usually shoots</b> until they have rounds.</p>
+            <p><b>Players</b> are listed by most rounds played (<b>Played</b>); tap <b>A–Z</b>, <b>Index</b> or <b>Recent</b> to sort them another way (the app remembers your pick). Each player has first and last name, a nickname for the scoring screen, usual tees, a <b>mobile number</b> (green dot when saved; needed for the Text buttons) and <b>Usually shoots</b> until they have rounds.</p>
             <p>Tap a player for their <b>index</b>, average, best score and their 3 newest rounds; <b>See all</b> opens every round they've played. The index works like a handicap: the average of their best rounds out of their last 20 rounds of 18, each adjusted for the tees' rating and slope (the <b>Diff</b> column). It isn't an official USGA index.</p>
             <p>Add numbers fast: in Contacts make a list of the guys, export it, then <b>Add phone numbers from a contacts file</b>. Two cards for the same person? Merge them from the duplicates box.</p>
         </details>
@@ -2349,13 +2351,14 @@ function toggle9HoleOptions() {
             const pCount = parseInt(document.getElementById('players-per-group').value);
             
             let html = '';
+            let omOnlyRoster = !!document.getElementById('om-only')?.checked; // Our Match: the four go off together, so one tee time
             for (let g = 1; g <= gCount; g++) {
                 let rosterColor = teamColor({ id: g, color: curatedColors[(g - 1) % curatedColors.length] });
                 let savedTime = tempRosterCache[`g${g}-time`] || addMinutes(tempRosterCache['g1-time'] || '08:00', (g - 1) * TEE_GAP_MIN);
                 html += `<div class="roster-team">
                     <div class="roster-team-head">
                         <span class="roster-team-name" style="color:${rosterColor};">Team ${g} <span class="team-total" id="g${g}-total"></span></span>
-                        <label id="g${g}-time-wrap" class="tee-chip">Tee <input type="time" id="g${g}-time" value="${savedTime}" aria-label="Team ${g} tee time" onchange="cascadeTeeTimes(${g})"></label>
+                        ${omOnlyRoster && g > 1 ? '' : `<label id="g${g}-time-wrap" class="tee-chip">Tee <input type="time" id="g${g}-time" value="${savedTime}" aria-label="${omOnlyRoster ? 'Tee time' : `Team ${g} tee time`}" onchange="cascadeTeeTimes(${g})"></label>`}
                     </div>`;
                 
                 for (let p = 1; p <= pCount; p++) {
@@ -2382,7 +2385,7 @@ function toggle9HoleOptions() {
                 let isScram = e.target.value === 'yes'; 
                 document.getElementById('btn-step2-next').innerText = isScram ? "Next: Set carts" : startRoundLabel();
                 document.getElementById('btn-step2-text').style.display = isScram ? 'none' : '';
-                for(let g=1; g<=gCount; g++) document.getElementById(`g${g}-time-wrap`).style.display = isScram ? 'none' : '';
+                for(let g=1; g<=gCount; g++) { let w = document.getElementById(`g${g}-time-wrap`); if (w) w.style.display = isScram ? 'none' : ''; } // Our Match has only Team 1's
             };
             document.getElementById('is-scrambled').dispatchEvent(new Event('change'));
             renderOurMatchSides();
@@ -2577,13 +2580,21 @@ function toggle9HoleOptions() {
 
         function openPlayersScreen() { renderPlayersList(); showScreen('step-players'); }
 
+        // How the players list is ordered: most played (the default), A–Z, best index, or who played last
+        let playerSort = (() => { try { return localStorage.getItem('jbGolfPlayerSort') || 'played'; } catch (e) { return 'played'; } })();
+        function setPlayerSort(k) { playerSort = k; try { localStorage.setItem('jbGolfPlayerSort', k); } catch (e) {} renderPlayersList(); }
         function renderPlayersList() {
             let idx = key => { let i = handicapIndex(playerRounds(key)); return i === null ? '' : `<b class="idx-chip">${fmtIndex(i)}</b>`; };
-            let rows = Object.entries(savedPlayers).map(([key, sp]) => ({ key, ...playerInfo(sp) }))
-                .sort((a, b) => (a.last || a.first).localeCompare(b.last || b.first) || a.first.localeCompare(b.first));
+            let byName = (a, b) => (a.last || a.first).localeCompare(b.last || b.first) || a.first.localeCompare(b.first);
+            let rows = Object.entries(savedPlayers).map(([key, sp]) => { let rs = playerRounds(key); return { key, ...playerInfo(sp), played: rs.length, last: playerInfo(sp).last, lastDate: rs[0] ? Date.parse(rs[0].date) || 0 : 0, index: handicapIndex(rs) }; });
+            let sorts = { played: (a, b) => b.played - a.played || byName(a, b), name: byName,
+                index: (a, b) => (a.index === null) - (b.index === null) || (a.index ?? 0) - (b.index ?? 0) || byName(a, b),
+                recent: (a, b) => b.lastDate - a.lastDate || byName(a, b) };
+            rows.sort(sorts[playerSort] || sorts.played);
+            document.querySelectorAll('#players-sort button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === (sorts[playerSort] ? playerSort : 'played')));
             let html = rows.map(r => `<button type="button" class="list-row player-row" onclick="openPlayerEditor('${r.key.replace(/'/g, "\\'")}')">
                     <span><span class="phone-dot${savedPlayers[r.key].phone ? ' on' : ''}" title="${savedPlayers[r.key].phone ? 'Has a mobile number' : 'No mobile number'}"></span><b>${r.first} ${r.last}</b>${r.nick ? ` <span class="payout-note">"${r.nick}"</span>` : ''}</span>
-                    <span class="row-note">${idx(r.key)}${r.tee ? `<span class="tee-dot" style="background:${teeColor(r.tee)};"></span>${r.tee}` : 'No tees set'}</span></button>`).join('');
+                    <span class="row-note"><span class="played-count">${r.played} rd${r.played === 1 ? '' : 's'}</span>${idx(r.key)}${r.tee ? `<span class="tee-dot" style="background:${teeColor(r.tee)};"></span>${r.tee}` : 'No tees set'}</span></button>`).join('');
             document.getElementById('players-list').innerHTML = html || '<p class="clean-sub">No players yet. Add one, or they are added when you build a roster.</p>';
             let esc = k => k.replace(/'/g, "\\'");
             let dupes = duplicatePlayers();
@@ -4229,7 +4240,7 @@ function processStep2() {
                 }
             } else {
                 roundData.groups.forEach(g => { 
-                    let time = tempRosterCache[`g${g.id}-time`] || ''; 
+                    let time = tempRosterCache[`g${g.id}-time`] || (isOurMatchOnly(roundData) ? tempRosterCache['g1-time'] || '' : ''); // Our Match: one tee time for both teams
                     roundData.carts.push({ id: g.id, time: time, players: g.players.map(p => ({g: g.id, p: p.id})) }); 
                 });
             }
@@ -7658,7 +7669,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-05.4';
+        const APP_VERSION = '2026-12-07.1';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
