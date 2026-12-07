@@ -50,6 +50,7 @@ A phone web app John uses to run golf for his group: sign-ups, balanced teams, l
 - Comments say *why*, in plain words, one line. Match the surrounding style (long single-line CSS rules, `let`, arrow functions).
 - Adding a file the app loads: add it to `APP_FILES` in `sw.js` and bump `CACHE`. Changing a `card-*.png`: add `?v=N` to its `og:image` so Messages refetches it.
 - Saved-player lists share one order, `playerOrder()` from `playerSort` (Played = most rounds, default; A–Z; Index, best first; Recent), remembered in `localStorage.jbGolfPlayerSort`: Players, **+ Add from saved players** (the roster picker, which has the same `[data-sortbar]` buttons) and Who's playing (after the ones who said In). Players rows show rounds played. Our Match roster has one tee time (Team 1's); both carts get it.
+- Past rounds: the list has a sticky `‹ Home` (`#past-home-top`); a round's `‹ Past rounds` is sticky (`.dash .top-row`) and `backToPastRounds()` restores the list's scroll (`pastListScroll`).
 - Courses: built-in cards are `courseDatabase` (pars) and `builtInTees`, checked against the club's printed card. Courses added or changed on the phone are `localStorage.customCourses` (phone only); an entry with a built-in key replaces that card until **↺ Use the original card**. Add / change / delete live in Courses & tees (`startCourseEdit`, `deleteCourse`). Tee changes are shared through `course_tees`.
 - Never add `start_url` to a manifest: each Home Screen icon must keep the link it was saved from.
 
