@@ -758,6 +758,12 @@
         .om-tabs button.on { background: var(--accent-gold); color: var(--on-accent); }
         .om-tabs button.on i { color: var(--on-accent); }
         .om-tab-pane { margin-bottom: 8px; }
+        .om-card-btn { display: block; width: 100%; min-height: 52px; margin: 14px 0 4px; border: 2px solid var(--accent-gold); border-radius: 14px; background: var(--fill); color: var(--text-main); font-size: 17px; font-weight: 800; }
+        .card-modal { align-items: center; justify-content: center; }
+        .card-sheet { width: 100%; max-width: 1000px; max-height: 100%; overflow-y: auto; padding: calc(10px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+        .card-sheet img { display: block; width: 100%; height: auto; border-radius: 10px; }
+        .card-hint { margin: 0 4px 8px; font-size: 14px; color: var(--text-muted); text-align: center; }
+        .card-actions { display: flex; gap: 10px; margin-top: 10px; } .card-actions > * { flex: 1; margin: 0; }
         .nas-title { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin: 12px 2px 8px; }
         .nas-box { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
         .nas-head { display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px; background: var(--fill-strong); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--text-main); }
@@ -1145,7 +1151,7 @@
         <p class="clean-sub">Saved for every round. Tap a player for their stats or to edit. Pick them on the roster by typing their name.</p>
         <p class="clean-sub" id="players-phones"></p>
         <div id="players-dupes"></div>
-        <div class="segmented players-sort" id="players-sort" role="group" aria-label="Sort players"><button type="button" data-sort="played" onclick="setPlayerSort('played')">Played</button><button type="button" data-sort="name" onclick="setPlayerSort('name')">A–Z</button><button type="button" data-sort="index" onclick="setPlayerSort('index')">Index</button><button type="button" data-sort="recent" onclick="setPlayerSort('recent')">Recent</button></div>
+        <div class="segmented players-sort" id="players-sort" data-sortbar role="group" aria-label="Sort players"><button type="button" data-sort="played" onclick="setPlayerSort('played')">Played</button><button type="button" data-sort="name" onclick="setPlayerSort('name')">A–Z</button><button type="button" data-sort="index" onclick="setPlayerSort('index')">Index</button><button type="button" data-sort="recent" onclick="setPlayerSort('recent')">Recent</button></div>
         <div id="players-list" class="list-rows"></div>
         <button type="button" class="bar-primary players-add" onclick="openPlayerEditor()">+ Add a player</button>
         <button type="button" class="text-link players-import contacts-btn" style="display:none;" onclick="importContacts()">📇 Add players from contacts</button>
@@ -1211,6 +1217,7 @@
                 <li><b>Team birdies:</b> real birdies only, no strokes; eagle counts 2. Each one pays that nine's 1st ball amount.</li>
                 <li><b>The second nine you play is double.</b> Start on 1: $25 on 1–9, $50 on 10–18. Start on 10: $25 on 10–18, $50 on 1–9.</li>
             </ul>
+            <p><b>When the match is over</b>, tap <b>🃏 Scorecard · view or send</b> on Standings (or on the round in Past rounds): a course-style scorecard with every player's scores, the Nassau bets and the final amount big in the corner. Turn the phone sideways to see it bigger; <b>Send</b> texts it as a picture. Each player's link shows it from their own pair.</p>
             <p><b>On Standings:</b> the top box and the money table say <b>if it ended now</b>: every bet, presses included, counted for whoever is ahead right now (final once the last score is in). Under them, tap <b>1st ball → 2nd</b>, <b>Nassau</b> or <b>Scorecards</b> to see that part. <b>Nassau</b> opens with one box listing every bet, nine by nine in the order you play them (start on 10 and the Back 9 comes first), then Overall: the main bet and each press (who pressed and from which hole), who's up and by how much (<b>+1</b> = your pair up, <b>AS</b> = all square) and what it's worth. At the bottom it counts the bets for your pair (<i>ahead on 2 · behind on 3 · all square on 1</i>) and says <b>Down 1 bet · −$50</b>: every Nassau bet is the same amount. Below that, hole by hole, where every bet stood after each hole (<i>JM 2</i> = Jordia &amp; Mike 2 up), including the Overall bets through both nines. The nine you're playing shows first (once the match is over, the front nine is first again). The number that won each hole is in bold. <b>↑ Pick another view</b> at the end takes you back up to the buttons.</p>
             <p>You keep all four scores. On the scoring screen, tap a hole in the strip of hole numbers to go to it (the one you're on is the big circle; the line above says the hole and its par). A line under the hole numbers says where every Nassau bet still being played stands for your pair, like <i>Back +1 │ Overall −1 · press 5 +1</i> (+1 = up 1, AS = all square); a separate red box appears only when a pair can press. When a pair can press, a <b>PRESS</b> button shows under the money table. Tapping it asks which hole the press <b>starts on</b>: the next hole, or an earlier one if you're putting it in late. Wrong hole? Open <b>Presses made</b> at the bottom and tap <b>Change hole</b>; pressed by mistake, tap <b>Undo</b>. Forgot one altogether? Tap <b>＋ Add a missed press</b> there, pick the pair, the bet and the hole it started on: it only goes in if that pair could have pressed then (behind on that bet, and no press on it yet), otherwise it says why. Only you see these.</p>
             <p><b>Let the others follow along:</b> on the scoring screen, tap <b>📣 Send the match to the other players</b>. The four players are listed. Tap <b>💬 Text</b> next to each player; each gets a short text with <b>his own link</b>. A player with no number in Players gets <b>Copy link</b> instead.</p>
@@ -1248,7 +1255,7 @@
         </details>
 
         <details class="help"><summary><div>Players <span>names, numbers, stats</span></div><span class="fold-hint">Tap to open</span></summary>
-            <p><b>Players</b> are listed by most rounds played (<b>Played</b>); tap <b>A–Z</b>, <b>Index</b> or <b>Recent</b> to sort them another way (the app remembers your pick). Each player has first and last name, a nickname for the scoring screen, usual tees, a <b>mobile number</b> (green dot when saved; needed for the Text buttons) and <b>Usually shoots</b> until they have rounds.</p>
+            <p><b>Players</b> are listed by most rounds played (<b>Played</b>); tap <b>A–Z</b>, <b>Index</b> or <b>Recent</b> to sort them another way. The same order (and the same buttons) is used in <b>+ Add from saved players</b> on the roster and in <b>Who's playing</b>, and the app remembers your pick. Each player has first and last name, a nickname for the scoring screen, usual tees, a <b>mobile number</b> (green dot when saved; needed for the Text buttons) and <b>Usually shoots</b> until they have rounds.</p>
             <p>Tap a player for their <b>index</b>, average, best score and their 3 newest rounds; <b>See all</b> opens every round they've played. The index works like a handicap: the average of their best rounds out of their last 20 rounds of 18, each adjusted for the tees' rating and slope (the <b>Diff</b> column). It isn't an official USGA index.</p>
             <p>Add numbers fast: in Contacts make a list of the guys, export it, then <b>Add phone numbers from a contacts file</b>. Two cards for the same person? Merge them from the duplicates box.</p>
         </details>
@@ -1532,11 +1539,19 @@
             <h2 id="rp-title" style="margin-top: 0; color: var(--text-main); text-align: center;">Team 1</h2>
             <p class="clean-sub" style="text-align:center;">Tap players in order, captain first. Tap again to take them off.</p>
             <input type="text" id="rp-search" placeholder="Search players" autocomplete="off" enterkeyhint="search" oninput="renderRosterPicker()" style="margin-top: 6px;">
+            <div class="segmented players-sort" data-sortbar role="group" aria-label="Sort players"><button type="button" data-sort="played" onclick="setPlayerSort('played')">Played</button><button type="button" data-sort="name" onclick="setPlayerSort('name')">A–Z</button><button type="button" data-sort="index" onclick="setPlayerSort('index')">Index</button><button type="button" data-sort="recent" onclick="setPlayerSort('recent')">Recent</button></div>
             <div id="rp-list" class="rp-list"></div>
             <button class="btn-primary" onclick="closeRosterPicker()">Done</button>
         </div>
     </div>
 
+    <div id="card-modal" class="modal-overlay card-modal">
+        <div class="card-sheet">
+            <p class="card-hint">Turn your phone sideways to see it bigger. Press and hold the picture to save it.</p>
+            <img id="card-img" alt="Scorecard">
+            <div class="card-actions"><button type="button" class="bar-primary" id="card-send" onclick="sendScorecardImage()">Send</button><button type="button" class="btn-secondary" onclick="document.getElementById('card-modal').classList.remove('active')">Close</button></div>
+        </div>
+    </div>
     <div id="press-modal" class="modal-overlay">
         <div class="modal-content">
             <h2 id="press-title" style="margin-top: 0; color: var(--text-main); text-align: center;">Press</h2>
@@ -2140,7 +2155,7 @@ function toggle9HoleOptions() {
                             document.getElementById('admin-finalize-container').style.display = 'none';
                             viewDashboard();
                             // Nothing to change on a follow-along page, but the view buttons (1st ball / Nassau / Scorecards, See all the math / Scorecards / Rules) must stay
-                            const dashBtns = document.querySelectorAll('#step-dashboard button:not(.alerts-banner button):not(.om-tabs button):not(.om-tab-top)');
+                            const dashBtns = document.querySelectorAll('#step-dashboard button:not(.alerts-banner button):not(.om-tabs button):not(.om-tab-top):not(.om-card-btn)');
                             dashBtns.forEach(btn => btn.style.display = 'none'); 
                             return;
                         }
@@ -2582,16 +2597,29 @@ function toggle9HoleOptions() {
 
         // How the players list is ordered: most played (the default), A–Z, best index, or who played last
         let playerSort = (() => { try { return localStorage.getItem('jbGolfPlayerSort') || 'played'; } catch (e) { return 'played'; } })();
-        function setPlayerSort(k) { playerSort = k; try { localStorage.setItem('jbGolfPlayerSort', k); } catch (e) {} renderPlayersList(); }
-        function renderPlayersList() {
-            let idx = key => { let i = handicapIndex(playerRounds(key)); return i === null ? '' : `<b class="idx-chip">${fmtIndex(i)}</b>`; };
+        function setPlayerSort(k) {
+            playerSort = k; try { localStorage.setItem('jbGolfPlayerSort', k); } catch (e) {}
+            renderPlayersList();
+            if (document.getElementById('roster-picker')?.classList.contains('active')) renderRosterPicker();
+            if (document.getElementById('step-whos')?.classList.contains('active')) renderWhosPlaying();
+        }
+        // The Players order, for any list of saved players (Players, Add from saved players, Who's playing)
+        function playerOrder() {
+            let info = {};
+            let of = key => info[key] || (info[key] = (() => { let rs = savedPlayers[key] ? playerRounds(key) : []; let pi = savedPlayers[key] ? playerInfo(savedPlayers[key]) : splitName(key); return { first: pi.first || '', last: pi.last || '', played: rs.length, lastDate: rs[0] ? Date.parse(rs[0].date) || 0 : 0, index: rs.length ? handicapIndex(rs) : null }; })());
             let byName = (a, b) => (a.last || a.first).localeCompare(b.last || b.first) || a.first.localeCompare(b.first);
-            let rows = Object.entries(savedPlayers).map(([key, sp]) => { let rs = playerRounds(key); return { key, ...playerInfo(sp), played: rs.length, last: playerInfo(sp).last, lastDate: rs[0] ? Date.parse(rs[0].date) || 0 : 0, index: handicapIndex(rs) }; });
             let sorts = { played: (a, b) => b.played - a.played || byName(a, b), name: byName,
                 index: (a, b) => (a.index === null) - (b.index === null) || (a.index ?? 0) - (b.index ?? 0) || byName(a, b),
                 recent: (a, b) => b.lastDate - a.lastDate || byName(a, b) };
-            rows.sort(sorts[playerSort] || sorts.played);
-            document.querySelectorAll('#players-sort button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === (sorts[playerSort] ? playerSort : 'played')));
+            let cmp = sorts[playerSort] || sorts.played;
+            document.querySelectorAll('[data-sortbar] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === (sorts[playerSort] ? playerSort : 'played')));
+            return (ka, kb) => cmp(of(ka), of(kb));
+        }
+        function renderPlayersList() {
+            let idx = key => { let i = handicapIndex(playerRounds(key)); return i === null ? '' : `<b class="idx-chip">${fmtIndex(i)}</b>`; };
+            let rows = Object.entries(savedPlayers).map(([key, sp]) => { let rs = playerRounds(key); return { key, ...playerInfo(sp), played: rs.length, last: playerInfo(sp).last, lastDate: rs[0] ? Date.parse(rs[0].date) || 0 : 0, index: handicapIndex(rs) }; });
+            let order = playerOrder();
+            rows.sort((a, b) => order(a.key, b.key));
             let html = rows.map(r => `<button type="button" class="list-row player-row" onclick="openPlayerEditor('${r.key.replace(/'/g, "\\'")}')">
                     <span><span class="phone-dot${savedPlayers[r.key].phone ? ' on' : ''}" title="${savedPlayers[r.key].phone ? 'Has a mobile number' : 'No mobile number'}"></span><b>${r.first} ${r.last}</b>${r.nick ? ` <span class="payout-note">"${r.nick}"</span>` : ''}</span>
                     <span class="row-note"><span class="played-count">${r.played} rd${r.played === 1 ? '' : 's'}</span>${idx(r.key)}${r.tee ? `<span class="tee-dot" style="background:${teeColor(r.tee)};"></span>${r.tee}` : 'No tees set'}</span></button>`).join('');
@@ -3608,7 +3636,7 @@ function toggle9HoleOptions() {
             let at = rosterSlots();
             let rows = Object.entries(savedPlayers).map(([key, sp]) => ({ key, ...playerInfo(sp), name: sp.name }))
                 .filter(r => !q || r.name.toLowerCase().includes(q) || r.nick.toLowerCase().includes(q))
-                .sort((a, b) => (a.last || a.first).localeCompare(b.last || b.first) || a.first.localeCompare(b.first));
+                .sort((order => (a, b) => order(a.key, b.key))(playerOrder()));
             document.getElementById('rp-list').innerHTML = rows.map(r => {
                 let slot = at[r.key], [g, p] = slot ? slot.split('-').map(Number) : [];
                 let mine = g === pickerTeam, other = slot && !mine;
@@ -3824,7 +3852,7 @@ function toggle9HoleOptions() {
             let names = whosNames();
             let resp = signupIsCurrent() ? (signup.responses || {}) : {};
             let rows = Object.entries(names).filter(([k, n]) => !q || n.toLowerCase().includes(q))
-                .sort((a, b) => (resp[b[0]]?.status === 'in') - (resp[a[0]]?.status === 'in') || (splitName(a[1]).last || a[1]).localeCompare(splitName(b[1]).last || b[1]));
+                .sort((order => (a, b) => (resp[b[0]]?.status === 'in') - (resp[a[0]]?.status === 'in') || order(a[0], b[0]))(playerOrder())); // who said In first, then the Players order
             document.getElementById('whos-list').innerHTML = rows.map(([k, n]) => {
                 let e = playerIndexEstimate(n);
                 let tag = resp[k] ? `<span class="rsvp ${resp[k].status}">${resp[k].status === 'in' ? 'In' : 'Out'}</span>${resp[k].by ? `<span class="su-by">by ${resp[k].by.split(' ')[0]}${resp[k].note ? ` · "${resp[k].note}"` : ''}</span>` : ''}` : '';
@@ -4240,7 +4268,7 @@ function processStep2() {
                 }
             } else {
                 roundData.groups.forEach(g => { 
-                    let time = tempRosterCache[`g${g.id}-time`] || (isOurMatchOnly(roundData) ? tempRosterCache['g1-time'] || '' : ''); // Our Match: one tee time for both teams
+                    let time = isOurMatchOnly(roundData) ? tempRosterCache['g1-time'] || '' : tempRosterCache[`g${g.id}-time`] || ''; // Our Match: the one tee time, for both teams (never an old Team 2 time)
                     roundData.carts.push({ id: g.id, time: time, players: g.players.map(p => ({g: g.id, p: p.id})) }); 
                 });
             }
@@ -6169,6 +6197,130 @@ function hideCartHoleHeader() {
 
         // Our Match on Standings: trending + money on top, then 1st ball / Nassau / Scorecards buttons (one view at a time,
         // the nine being played first); presses with Undo folded at the bottom
+        // ===== Finished Our Match as a course-style scorecard picture (drawn on a canvas so it can be texted as an image) =====
+        let omCardSource = null;
+        // Everything the card shows, from the match maths (the first pair is the viewer's pair on a player's link)
+        function scorecardData(rData, sDb, presses) {
+            let m = calculateOurMatch(rData, sDb, presses || {});
+            if (!m) return null;
+            let om = rData.ourMatch, lbl = { front: 'Front 9', back: 'Back 9', overall: 'Overall' };
+            let players = ourMatchSides(om).flatMap((side, si) => side.map(cp => {
+                let pl = rData.groups.find(g => g.id === cp.g)?.players.find(x => x.id === cp.p) || { name: '?' };
+                return { name: pl.name, tee: pl.tee || '', pair: si, scores: Array.from({ length: 18 }, (_, i) => sDb[cp.g]?.[cp.p]?.[i + 1] ?? null) };
+            }));
+            let tees = [...new Set(players.map(p => p.tee).filter(Boolean))];
+            let order = ['front', 'back'].filter(k => m.nassau[k]).sort((x, y) => m.pos(m.nassau[x].holes[0]) - m.pos(m.nassau[y].holes[0]));
+            let nassau = [...order, ...(m.nassau.overall ? ['overall'] : [])].map(k => { let n = m.nassau[k]; return { label: lbl[k], money: n.money,
+                bets: n.bets.map(b => ({ name: b.label === 'Main' ? 'Main' : `Press from ${n.holes[n.holes.indexOf(b.from) + 1] ?? b.from + 1}`, by: b.by ? m.names[b.by === 'A' ? 0 : 1] : '', money: b.diff < 0 ? om.nassauBet : b.diff > 0 ? -om.nassauBet : 0 })) }; });
+            return { course: (rData.course?.name || 'Course').replace(/\s*\(.*\)$/, ''), date: rData.date ? formatRoundDate(rData.date) : '', tee: tees.length === 1 ? tees[0] : '',
+                pars: rData.course.pars, players, names: m.names, nassau, bet: om.nassauBet, holes: rData.playMode === '9' ? getHoleSequenceFor(rData) : null,
+                ball: m.nines.reduce((a, n) => a + n.ballMoney, 0), birdies: m.nines.reduce((a, n) => a + n.birdieMoney, 0),
+                nassauTotal: nassau.reduce((a, n) => a + n.money, 0), total: m.totalMoney, finished: m.finished };
+        }
+        function drawScorecard(d, logoImg) {
+            const W = 844, S = 2, ink = '#1d2b22', green = '#1f5a35', dark = '#174428', light = '#e7efe9', paleRow = '#eef3ef', rule = '#b9c7bd', paper = '#fbfaf4', red = '#c0392b', muted = '#5a6a60';
+            const font = (w, px, serif) => `${w} ${px}px ${serif ? "Georgia, 'Times New Roman', serif" : "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"}`;
+            const money = v => v === 0 ? '$0' : `${v > 0 ? '+' : '−'}$${Math.abs(v).toLocaleString('en-US')}`;
+            const sum = a => a.reduce((x, y) => x + (y || 0), 0);
+            let maxBets = Math.max(3, ...d.nassau.map(n => n.bets.length + 1));
+            const X = 10, CW = W - 2 * X, LAB = 112, COL = (CW - LAB) / 21, RH = 24, TOP = 66;
+            let tableH = RH * (2 + d.players.length), bottomH = 26 + maxBets * 17 + 8;
+            let H = X + 8 + TOP + tableH + bottomH + 24 + X;
+            let c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+            let g = c.getContext('2d'); g.scale(S, S); g.textBaseline = 'middle';
+            let fit = (t, maxW) => { if (g.measureText(t).width <= maxW) return t; while (t.length > 1 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; };
+            let text = (t, x, y, align = 'left', maxW) => { g.textAlign = align; g.fillText(maxW ? fit(t, maxW) : t, x, y); };
+            let round = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+            g.fillStyle = '#2b3a33'; g.fillRect(0, 0, W, H);
+            g.save(); round(X, X, CW, H - 2 * X, 10); g.clip(); g.fillStyle = paper; g.fillRect(X, X, CW, H - 2 * X);
+            let band = g.createLinearGradient(X, 0, X + CW, 0); band.addColorStop(0, green); band.addColorStop(1, '#6aa84f'); g.fillStyle = band; g.fillRect(X, X, CW, 8);
+            // header: logo, match, course
+            let y0 = X + 8;
+            if (logoImg && logoImg.naturalWidth) { let lh = 40, lw = lh * logoImg.naturalWidth / logoImg.naturalHeight; g.drawImage(logoImg, X + 10, y0 + (TOP - lh) / 2, lw, lh); }
+            g.fillStyle = ink; g.font = font(800, 18); text(`Our Match · ${d.names[0]} vs ${d.names[1]}`, X + 96, y0 + 24, 'left', 460);
+            g.fillStyle = muted; g.font = font(400, 12.5); text([d.date, d.tee ? `${d.tee} tees` : '', `Nassau $${d.bet} a bet, per person`, d.finished ? 'final' : 'not finished'].filter(Boolean).join(' · '), X + 96, y0 + 45, 'left', 460);
+            let words = d.course.split(' '), big = words.length > 1 ? words.slice(1).join(' ') : words[0], small = words.length > 1 ? words[0] : '';
+            g.fillStyle = green; g.font = font(700, 10, true); if (small) { g.textAlign = 'right'; g.letterSpacing = '3px'; g.fillText(small.toUpperCase(), X + CW - 12, y0 + 18); g.letterSpacing = '0px'; }
+            g.font = font(700, 25, true); text(big.toUpperCase(), X + CW - 12, y0 + (small ? 42 : 32), 'right', 250);
+            // the grid
+            let ty = y0 + TOP, P = d.pars, cols = [...Array(9).keys()].map(i => i).concat(['OUT']).concat([...Array(9).keys()].map(i => i + 9)).concat(['IN', 'TOT']);
+            let cx = i => X + LAB + i * COL, isTot = k => typeof k === 'string';
+            let cell = (i, row, fill) => { g.fillStyle = fill; g.fillRect(cx(i), ty + row * RH, COL, RH); };
+            // header row
+            g.fillStyle = green; g.fillRect(X, ty, CW, RH);
+            cols.forEach((k, i) => { if (isTot(k)) cell(i, 0, dark); });
+            g.fillStyle = '#fff'; g.font = font(700, 11.5); text('HOLE', X + 8, ty + RH / 2);
+            cols.forEach((k, i) => text(isTot(k) ? k : String(k + 1), cx(i) + COL / 2, ty + RH / 2, 'center'));
+            // par row
+            g.fillStyle = paleRow; g.fillRect(X, ty + RH, CW, RH);
+            let tot = (arr, k) => k === 'OUT' ? sum(arr.slice(0, 9)) : k === 'IN' ? sum(arr.slice(9)) : sum(arr);
+            cols.forEach((k, i) => { if (isTot(k)) cell(i, 1, light); });
+            g.fillStyle = green; g.font = font(700, 11.5); text('PAR', X + 8, ty + RH * 1.5);
+            cols.forEach((k, i) => text(String(isTot(k) ? tot(P, k) : P[k]), cx(i) + COL / 2, ty + RH * 1.5, 'center'));
+            // players
+            d.players.forEach((pl, r) => {
+                let row = r + 2, yy = ty + row * RH + RH / 2;
+                cols.forEach((k, i) => { if (isTot(k)) cell(i, row, light); });
+                g.fillStyle = pl.pair === 0 ? green : red; g.fillRect(X, ty + row * RH, 4, RH);
+                g.fillStyle = ink; g.font = font(700, 12.5); text(pl.name, X + 10, yy, 'left', LAB - 14);
+                cols.forEach((k, i) => {
+                    let mid = cx(i) + COL / 2;
+                    if (isTot(k)) { let v = tot(pl.scores, k); g.fillStyle = ink; g.font = font(800, k === 'TOT' ? 14 : 12.5); text(v ? String(v) : '', mid, yy, 'center'); return; }
+                    let sc = pl.scores[k]; if (sc == null) return;
+                    let diff = sc - P[k]; g.font = font(500, 12.5); g.fillStyle = ink; text(String(sc), mid, yy + 0.5, 'center');
+                    g.lineWidth = 1.5;
+                    if (diff <= -1) { g.strokeStyle = red; g.beginPath(); g.arc(mid, yy, 9.5, 0, Math.PI * 2); g.stroke(); if (diff <= -2) { g.beginPath(); g.arc(mid, yy, 12, 0, Math.PI * 2); g.stroke(); } }
+                    if (diff >= 1) { g.strokeStyle = ink; g.strokeRect(mid - 9.5, yy - 9.5, 19, 19); if (diff >= 2) g.strokeRect(mid - 12, yy - 12, 24, 24); }
+                });
+            });
+            // grid lines
+            g.strokeStyle = rule; g.lineWidth = 1;
+            for (let r = 0; r <= 2 + d.players.length; r++) { g.beginPath(); g.moveTo(X, ty + r * RH); g.lineTo(X + CW, ty + r * RH); g.stroke(); }
+            for (let i = 0; i <= 21; i++) { g.beginPath(); g.moveTo(cx(i), ty); g.lineTo(cx(i), ty + tableH); g.stroke(); }
+            let pairLine = ty + (2 + d.players.filter(p => p.pair === 0).length) * RH; g.strokeStyle = ink; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X, pairLine); g.lineTo(X + CW, pairLine); g.stroke();
+            // bottom: the bets, final, and the total big at the bottom right
+            let by = ty + tableH; g.fillStyle = green; g.fillRect(X, by, CW, 2);
+            let ratios = [...d.nassau.map(() => 1), 1.05, 1.25], unit = CW / ratios.reduce((a, b) => a + b, 0), bx = X;
+            let box = (w, title, rows, subRow) => {
+                g.fillStyle = green; g.font = font(800, 10); g.letterSpacing = '1.5px'; text(title.toUpperCase(), bx + 10, by + 14); g.letterSpacing = '0px';
+                rows.forEach((r, i) => { let yy = by + 32 + i * 17; g.fillStyle = ink; g.font = font(400, 11.5); text(r[0], bx + 10, yy, 'left', w - 60); g.font = font(700, 11.5); text(r[1], bx + w - 10, yy, 'right'); });
+                if (subRow) { let yy = by + 32 + rows.length * 17 + 2; g.strokeStyle = rule; g.lineWidth = 1; g.beginPath(); g.moveTo(bx + 10, yy - 9); g.lineTo(bx + w - 10, yy - 9); g.stroke(); g.fillStyle = ink; g.font = font(800, 11.5); text(subRow[0], bx + 10, yy, 'left', w - 80); text(subRow[1], bx + w - 10, yy, 'right'); }
+                g.strokeStyle = rule; g.beginPath(); g.moveTo(bx + w, by + 2); g.lineTo(bx + w, by + bottomH); g.stroke();
+                bx += w;
+            };
+            d.nassau.forEach((n, i) => box(unit * ratios[i], n.label, n.bets.map(b => [b.name, money(b.money)]), [n.label, money(n.money)]));
+            box(unit * ratios[d.nassau.length], 'Other bets', [['1st ball → 2nd', money(d.ball)], ['Team birdies', money(d.birdies)]], ['Nassau', money(d.nassauTotal)]);
+            let fw = X + CW - bx; g.fillStyle = green; g.fillRect(bx, by + 2, fw, bottomH - 2);
+            g.fillStyle = '#ffffff'; g.font = font(500, 12); text(`${d.names[0]} · per person`, bx + fw - 12, by + 16, 'right', fw - 20);
+            g.font = font(900, 40); text(money(d.total), bx + fw - 12, by + bottomH / 2 + 6, 'right', fw - 16);
+            g.font = font(500, 11); text(d.total > 0 ? `${d.names[0]} win` : d.total < 0 ? `${d.names[1]} win` : 'All square', bx + fw - 12, by + bottomH - 12, 'right', fw - 20);
+            // legend
+            let ly = by + bottomH + 12; g.fillStyle = muted; g.font = font(400, 10.5);
+            g.strokeStyle = red; g.lineWidth = 1.3; g.beginPath(); g.arc(X + 18, ly, 5.5, 0, Math.PI * 2); g.stroke(); text('birdie', X + 28, ly);
+            g.strokeStyle = ink; g.strokeRect(X + 74, ly - 5.5, 11, 11); text('bogey', X + 90, ly);
+            text('double circle / square = eagle / double bogey', X + 136, ly);
+            text(`+ = ${d.names[0]}`, X + CW - 12, ly, 'right');
+            g.restore();
+            return c;
+        }
+        let cardCanvas = null;
+        function openScorecardImage() {
+            if (!omCardSource) return;
+            let d = scorecardData(omCardSource.rData, omCardSource.sDb, omCardSource.presses);
+            if (!d) return;
+            let show = logo => { cardCanvas = drawScorecard(d, logo); document.getElementById('card-img').src = cardCanvas.toDataURL('image/png'); document.getElementById('card-modal').classList.add('active'); };
+            let logo = new Image(); logo.onload = () => show(logo); logo.onerror = () => show(null); logo.src = 'logo.png';
+        }
+        // Text it as a picture where the phone can share files; otherwise press and hold the picture to save it
+        function sendScorecardImage() {
+            if (!cardCanvas) return;
+            cardCanvas.toBlob(blob => {
+                let file = blob && new File([blob], 'scorecard.png', { type: 'image/png' });
+                if (file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: 'Scorecard' }).catch(() => {});
+                else alert('Press and hold the scorecard picture, then tap Share or Save to Photos.');
+            }, 'image/png');
+        }
+
         function generateOurMatchHTML(rData, sDb, presses, live, opts = {}) {
             let m = calculateOurMatch(rData, sDb, presses);
             if (!m) return '';
@@ -6276,6 +6428,9 @@ function hideCartHoleHeader() {
             tabs.forEach(([k, , body]) => {
                 html += `<div class="om-tab-pane om-plain" data-tab="${k}"${k === pick ? '' : ' hidden'}>${body}<button type="button" class="om-tab-top" onclick="omBackToButtons()">↑ Pick another view</button></div>`;
             });
+
+            // ---- finished: the course-style scorecard picture ----
+            if (m.finished) { omCardSource = { rData, sDb, presses }; html += `<button type="button" class="om-card-btn" id="om-card-btn" onclick="openScorecardImage()">🃏 Scorecard · view or send</button>`; }
 
             // ---- presses made, with Undo: the organizer's, at the bottom, folded ----
             if (live) {
@@ -7669,7 +7824,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-07.1';
+        const APP_VERSION = '2026-12-07.3';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
