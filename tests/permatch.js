@@ -40,7 +40,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await a.screenshot({ path: __dirname + '/shots/permatch-send.png' });
   const brentText = await a.evaluate(() => matchTextFor(roundData, false, 'Brent Copeland'));
   console.log(brentText);
-  ok(/me=brent%20copeland/.test(brentText) && brentText.split('\n').length === 3 && /^⛳ Our Match · Cleveland Country Club/.test(brentText) && !/alerts/i.test(brentText), "Brent's text: 3 short lines with his own link");
+  ok(/me=brent%20copeland/.test(brentText) && brentText.split('\n').length === 3 && /^⛳ Big 💰 Match · Cleveland Country Club/.test(brentText) && !/alerts/i.test(brentText), "Brent's text: 3 short lines with his own link");
   ok(!(await (await mk(await a.evaluate(() => JSON.parse(JSON.stringify(window.__docs))), 'http://app.test/?spectator=true&me=brent%20copeland&beta=0')).isVisible('.alerts-banner')), 'no alerts prompt on an Our Match link');
   let smsUrl = '';
   await a.exposeFunction('__sms', u => { smsUrl = u; });
