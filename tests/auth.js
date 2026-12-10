@@ -47,7 +47,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await a.waitForTimeout(300);
   ok(await a.evaluate(() => adminPin) === '9876', 'a bad new PIN is refused');
   // sign out → gate again
-  await a.click('#signout-row'); await a.waitForTimeout(400);
+  await a.click('#signout-row button'); await a.waitForTimeout(400);
   ok(await a.isVisible('#signin-gate'), 'sign out brings the sign-in screen back');
   // cart link and sign-up page: no sign-in screen
   const c = await mk(d => { window.__authUser = null; window.__docsInit = d; }, 'http://app.test/?cart=1&r=1');

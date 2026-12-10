@@ -8,6 +8,10 @@ A phone web app John uses to run golf for his group: sign-ups, balanced teams, l
 - **Alerts:** web push through a Cloudflare Worker (`ALERTS_URL`). iPhones only get them from a Home Screen icon.
 - **Users:** John (the organizer, non-technical) on an iPhone, and his players on iPhones. Everything is judged on a phone screen.
 
+## Home (real app)
+- **Every item is a square**, 3 across (`.home-tiles` / `.home-tile`): ＋ New tournament is a wide bar above, then Our Match, Players, Money, Past rounds, Courses & tees, Alerts, How it works, Change PIN, Color theme. Color theme's real `<select>` sits invisibly over its square, so a tap opens the phone's own list. **Sign out** is a small link under the squares with the signed-in email (`#signout-row`). `tests/home-squares.js`.
+- **Who's playing is off Home** (Dec 2026: John doesn't use the sign-up link). It is still reached from New tournament's **✓ Who's playing?** button and the test copy. He may want the square back; it's one line in `#step-home .home-tiles`.
+
 ## Map
 - `index.html` — the app. Order inside: `<style>` → screens (`<div id="step-…" class="screen">`) → modals (`.modal-overlay`) → one big `<script>` → a second `<script>` for the test copy's layouts.
   - Screens: `step-home`, `step-1` (setup), `step-2` (rosters), `step-2-half` (scramble carts), `step-3` (scoring), `step-dashboard` (Standings), `step-7` (cart links), `step-players`, `step-money`, `step-whos`, `step-signup`, `step-alerts`, `step-help` (How it works), `step-8`/`step-9` (Past rounds list / one round), `step-cartpick`, `step-dead-link`.
@@ -69,7 +73,7 @@ A phone web app John uses to run golf for his group: sign-ups, balanced teams, l
 - **Pair**, never "side" (side means front/back nine). **Our Match**, **1st ball goes to 2nd ball**, **Nassau**, **press**, **Standings**, **How it works**, **JB Golf** (scoring icon), **JB Live** (follow-along icon; was "JB Watch"), **test copy**.
 
 ## Our Match facts
-- Home has **＋ New tournament** and **⛳ Our Match** (`startNewRound('tournament' | 'om')`). Our Match = 2 teams of 2, no purse, no side bets, short setup (`.tourn-only` elements hidden via `#om-only:checked`). A tournament can add it: "Our Match within this tournament?".
+- Home has **＋ New tournament** (wide bar) and **⛳ Our Match** (`startNewRound('tournament' | 'om')`). Our Match = 2 teams of 2, no purse, no side bets, short setup (`.tourn-only` elements hidden via `#om-only:checked`). A tournament can add it: "Our Match within this tournament?".
 - Per person: Nassau front/back/overall (low ball; net only if "strokes count on the Nassau"; one press per pair per bet; PRESS asks which hole it starts on, defaulting to the next hole, so a late press can start earlier; **Presses** fold (organizer, live) has **Change hole**, **Undo** and **＋ Add a missed press** (pair, bet, start hole; `ourMatchPressCheck` allows it only if that pair had no press on that bet and was behind on a bet in play after the hole before, else says why); a press is stored as the last hole *before* it starts), 1st ball goes to 2nd ball (net; a new bet whenever the newest goes 1 down), team birdies (gross; eagle = 2).
 - **The second nine *played* is double**, whichever holes those are.
 - An Our Match from Home is **always Team 1 vs Team 2**: `renderOurMatchSides()` clears the remembered pair picks (`OM_SEATS` in `tempRosterCache`) when `#om-only` is on, so an earlier tournament's Our Match can't leak in.

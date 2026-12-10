@@ -16,13 +16,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.goto('http://app.test/?beta=0'); await page.waitForTimeout(400);
   await page.evaluate(() => { changeTheme('fairway'); showScreen('step-home'); });
   const vis = sel => page.isVisible(sel);
-  ok(await vis('text=New tournament') && await vis('.home-new.home-om'), 'Home: New tournament and Our Match buttons');
-  const sizes = await page.$$eval('.home-new', b => b.map(x => [Math.round(x.getBoundingClientRect().width), Math.round(x.getBoundingClientRect().height)]));
-  ok(sizes.length === 2 && sizes[0][0] === sizes[1][0] && sizes[0][1] === sizes[1][1], 'same size: ' + JSON.stringify(sizes));
+  ok(await vis('text=New tournament') && await vis('.home-tile.home-om'), 'Home: New tournament and Our Match buttons');
+  const sq = await page.$eval('.home-tile.home-om', x => { const r = x.getBoundingClientRect(); return Math.abs(r.width - r.height) <= 1; });
+  ok(sq, 'Our Match is a square');
   await page.screenshot({ path: __dirname + '/shots/split-home.png', clip: { x: 0, y: 0, width: 390, height: 420 } });
 
   // ---- Our Match ----
-  await page.click('.home-new.home-om'); await page.waitForTimeout(200);
+  await page.click('.home-tile.home-om'); await page.waitForTimeout(200);
   ok((await page.textContent('#step-1 .clean-title')).trim() === 'Our Match setup' || await vis('#step-1 .clean-title .om-mode-only'), 'Our Match: title says Our Match setup');
   ok(await vis('#course-selector') && await vis('#om-nassau') && await vis('#om-ball') && await vis('#om-nassau-net'), 'Our Match: course + Our Match amounts');
   ok(!(await vis('#group-count')) && !(await vis('.whos-btn')) && !(await vis('#fmt-2')) && !(await vis('#bet-amount')) && !(await vis('#skins-amount')) && !(await vis('#live-buyin-display')) && !(await vis('#om-enabled')), 'Our Match: no teams count, who\'s playing, team games, per bet, skins, entry fee or on/off switch');

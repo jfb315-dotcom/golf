@@ -16,7 +16,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const page = await mk({});
   await page.goto('http://app.test/'); await page.waitForTimeout(400);
   await page.evaluate(() => showScreen('step-home'));
-  ok(await page.evaluate(() => ![...document.querySelectorAll('.home-tile b')].some(b => b.textContent === 'Sign-up link')) && (await page.innerText('#tile-whos')).includes('Sign-up link'), 'Home: no Sign-up tile; Who\'s playing says it has the sign-up link');
+  ok(await page.evaluate(() => ![...document.querySelectorAll('.home-tile b')].some(b => b.textContent === 'Sign-up link')) && !(await page.$('#tile-whos')), 'Home: no Sign-up tile and no Who\'s playing tile (it lives in New tournament)');
   await page.screenshot({ path: __dirname + '/shots/cleanup-home.png' });
   await page.evaluate(() => { showScreen('step-1'); document.getElementById('group-count').value = 2; document.getElementById('players-per-group').value = 2; });
   await page.click('#step-1 .bar-primary[onclick="goToStep2()"]');
