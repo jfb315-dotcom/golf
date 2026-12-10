@@ -25,7 +25,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.evaluate(() => { saveRosterCache(); processStep2(); }); await page.waitForTimeout(300);
 
   ok(await page.isVisible('.score-keypad'), 'admin screen shows keypad');
-  ok(await page.evaluate(() => Array.from(document.querySelectorAll('.score-keypad button')).map(b => b.innerText).join()) === '1,2,3,4,5,6,7,8,Clear,↶ Undo', 'keypad is 1-8 plus Clear and Undo');
+  ok(await page.evaluate(() => Array.from(document.querySelectorAll('.score-keypad button')).map(b => b.innerText).join()) === '1,2,3,4,5,6,7,8,↶ Undo,Clear', 'keypad is 1-8 plus Undo and Clear');
   ok(await page.evaluate(() => Array.from(document.querySelectorAll('.score-input-field')).every(i => i.readOnly && i.inputMode === 'none')), 'score circles never open the phone keyboard');
   ok(await active(page) === 'score-input-1-1', 'first player selected to start');
   ok(await page.isVisible('.stroke-dot'), 'stroke hole shows a dot');

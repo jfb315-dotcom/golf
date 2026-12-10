@@ -186,9 +186,12 @@
         .hole-strip { display: flex; gap: 6px; overflow-x: auto; padding: 10px 2px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
         .hole-strip::-webkit-scrollbar { display: none; }
         .admin-strip { padding: 8px 2px 4px; align-items: center; min-height: 64px; }
+        html:not(.revamp) .admin-strip { padding: 6px calc(50% - 26px) 0; min-height: 58px; }
         #step-3.strip-nav .hole-nav-btn, #step-3.strip-nav .hole-nav h2 { display: none; }
         #step-3.strip-nav .hole-nav { justify-content: center; padding: 0; }
         #step-3.strip-nav .hole-nav-label { font-size: 14px; color: var(--text-main); }
+        html:not(.revamp) #step-3.strip-nav .sticky-top { padding-bottom: 6px; margin-bottom: 10px; }
+        html:not(.revamp) #step-3.strip-nav #sync-status { margin-top: 0 !important; }
         .admin-strip .strip-hole.current { width: 52px; height: 52px; border-radius: 26px; font-size: 22px; font-weight: 900; }
         .strip-hole { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-size: 15px; font-weight: 700; margin: 0; padding: 0; cursor: pointer; }
         .strip-hole.done { background: var(--fill-strong); border-color: transparent; color: var(--text-main); }
@@ -5039,7 +5042,8 @@ function renderAdminHoleStrip() {
     }).join('');
     el.style.display = '';
     let current = el.querySelector('.strip-hole.current');
-    if (current) el.scrollLeft = current.offsetLeft - (el.clientWidth - current.offsetWidth) / 2;
+    // The hole you're on always sits dead center (the strip has half a screen of room at each end, so hole 1 has nothing to its left)
+    if (current) { let c = current.getBoundingClientRect(), s = el.getBoundingClientRect(); el.scrollLeft += (c.left + c.width / 2) - (s.left + s.width / 2); }
 }
 
 function goToHole(h) {
@@ -5116,7 +5120,7 @@ function hideCartHoleHeader() {
             // No hole row: Undo sits next to Clear, so there's no extra line under the keypad making the page taller
             let undoKey = nav ? '' : `<button type="button" class="key-clear key-undo-main" id="key-undo" onclick="undoLastScore()"${scoreUndo.length ? '' : ' disabled'} aria-label="Undo last score">↶ Undo</button>`;
             return `<div class="score-keypad${nav ? '' : ' has-undo'}">${keys}
-                <button type="button" class="key-clear" onclick="pressScoreKey('')">Clear</button>${undoKey}${nav}
+                ${undoKey}<button type="button" class="key-clear" onclick="pressScoreKey('')">Clear</button>${nav}
             </div>`;
         }
 

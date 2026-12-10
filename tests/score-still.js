@@ -22,6 +22,12 @@ const size = page => page.evaluate(() => ({ doc: document.documentElement.scroll
     for (const [id, n] of [['g1-p1','John Bischof'],['g1-p2','Brent Copeland'],['g2-p1','Bart Hamilton'],['g2-p2','Jordia Waller']]) await page.fill(`#${id}-name`, n);
     await page.evaluate(() => saveRosterCache());
     await page.click('#btn-step2-next'); await page.waitForTimeout(300);
+    const centered = () => page.evaluate(() => { const s = document.getElementById('admin-hole-strip').getBoundingClientRect(), c = document.querySelector('#admin-hole-strip .strip-hole.current').getBoundingClientRect(), first = document.querySelector('#admin-hole-strip .strip-hole').getBoundingClientRect();
+      return { off: Math.round((c.left + c.width / 2) - (s.left + s.width / 2)), firstIsCurrent: first.left === c.left }; });
+    let cz = await centered(); ok(Math.abs(cz.off) <= 2 && cz.firstIsCurrent, `${name}: hole 1 is dead center with nothing to its left (off by ${cz.off})`);
+    for (const hh of [9, 18]) { await page.evaluate(x => goToHole(x), hh); await page.waitForTimeout(200); cz = await centered(); ok(Math.abs(cz.off) <= 2, `${name}: hole ${hh} is dead center (off by ${cz.off})`); }
+    await page.evaluate(() => goToHole(1)); await page.waitForTimeout(200);
+    ok(await page.evaluate(() => [...document.querySelectorAll('.score-keypad > button')].slice(-2).map(b => b.textContent.trim()).join()) === '↶ Undo,Clear', `${name}: Undo comes before Clear`);
     const before = await size(page);
     ok(before.doc <= before.view, `${name}: hole 1 fits before any score (${before.doc} of ${before.view})`);
     await page.click('.score-keypad > button:nth-child(4)'); await page.waitForTimeout(300); // John makes a 4
