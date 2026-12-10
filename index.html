@@ -261,7 +261,8 @@
         @media (prefers-reduced-motion: reduce) { .back-to-scoring { animation: none; } }
         .dash .top-row { position: sticky; top: 0; z-index: 50; background: var(--bg-dark); }
         #step-8 .past-top { position: sticky; top: 0; z-index: 50; background: var(--bg-card); margin: -20px -6px 4px; padding: 14px 6px 0; } /* always one tap from Home; the solid top keeps the link below the iPhone's grey status-bar blur */
-        #archived-top { padding-top: 14px; } /* same for ‹ Past rounds on a round */
+        #archived-top { padding-top: 14px; }
+        #step-8.card { margin-top: 22px; } /* room under the logo, so it doesn't sit on the box's gold edge */ /* same for ‹ Past rounds on a round */
         .table-wrapper { border-radius: 12px; }
         .name-col { text-align: left !important; white-space: nowrap; position: sticky; left: 0; z-index: 2; background: var(--bg-dark); padding-left: 4px !important; }
         .board-table { min-width: 0; width: 100%; }
@@ -1272,7 +1273,7 @@
             <p><b>Finalize</b> locks the round, saves it to <b>Past rounds</b>, adds everyone's score to their stats, and opens the results to text. For Our Match it opens <b>Send the results</b>, so each player gets his own results link from his side.</p>
             <p>Finalized too early? Open it in <b>Past rounds</b> and tap <b>Reopen</b> (within 24 hours).</p>
             <p>Want to keep a round but not have it count (a practice round, a rained-out one)? Open it in <b>Past rounds</b> and turn off <b>Count in money &amp; stats</b>.</p>
-            <p>In Past rounds, <b>Share this page</b> sends a link to that round's results. The list shows your <b>5 newest rounds</b>; <b>See all</b> under them opens the rest. <b>‹ Home</b> (on the list) and <b>‹ Past rounds</b> (on a round) stay at the top of the screen however far you scroll, and going back puts you where you were in the list.</p>
+            <p>In Past rounds, <b>Share this page</b> sends a link to that round's results. The list shows your <b>4 newest rounds</b>; <b>See all</b> under them opens the rest. <b>‹ Home</b> (on the list) and <b>‹ Past rounds</b> (on a round) stay at the top of the screen however far you scroll, and going back puts you where you were in the list.</p>
         </details>
 
         <details class="help"><summary><div>Players <span>names, numbers, stats</span></div><span class="fold-hint">Tap to open</span></summary>
@@ -7711,7 +7712,7 @@ function hideCartHoleHeader() {
                 html = '<p style="text-align: center; padding: 20px; background: var(--bg-table); border-radius: 6px;">No archived rounds found.</p>';
             } else {
                 archiveRows.forEach((r, i) => {
-                    if (i >= 5 && !pastAll) return; // newest 5; the rest behind See all
+                    if (i >= 4 && !pastAll) return; // newest 4; the rest behind See all
                     html += `<div class="archive-item">
                         <input type="checkbox" class="archive-checkbox" value="${i}">
                         <div class="archive-info">
@@ -7721,7 +7722,7 @@ function hideCartHoleHeader() {
                         <button class="btn-secondary" style="width:auto; padding: 8px 12px; margin:0; font-size: 12px;" onclick="showArchivedCard(${i})">View</button>
                     </div>`;
                 });
-                if (archiveRows.length > 5) html += `<button type="button" class="hist-more" id="past-more" onclick="pastAll = !pastAll; renderArchiveList(cloudIndexCache())">${pastAll ? 'Show fewer ▴' : `See all ${archiveRows.length} rounds ▾`}</button>`;
+                if (archiveRows.length > 4) html += `<button type="button" class="hist-more" id="past-more" onclick="pastAll = !pastAll; renderArchiveList(cloudIndexCache())">${pastAll ? 'Show fewer ▴' : `See all ${archiveRows.length} rounds ▾`}</button>`;
             }
             document.getElementById('archive-list-container').innerHTML = html;
         }
@@ -7874,7 +7875,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-10.1';
+        const APP_VERSION = '2026-12-10.2';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
