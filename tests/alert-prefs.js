@@ -36,7 +36,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const saved = await page.evaluate(() => window.__doc.roundData.alerts);
   ok(saved.birdies && saved.skins && saved.final && !saved.doubles && !saved.behind, 'round uses the three picked');
   await page.evaluate(() => { for (let h = 1; h <= 18; h++) [[1,1],[1,2],[2,1],[2,2]].forEach(([g,p]) => { scoresDb[g][p][h] = 4; }); });
-  await page.click('#step-3 button:has-text("Finalize / Archive Round")');
+  await page.click('#step-3 [onclick="validateAndFinalize()"]');
   for (const d of '1234') await page.click(`.pin-pad button:text-is("${d}")`);
   await page.waitForTimeout(500);
   await page.evaluate(() => closeShareModal());

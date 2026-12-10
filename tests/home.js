@@ -35,7 +35,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.click('#btn-step2-next'); await page.waitForTimeout(500);
   await page.evaluate(() => { roundData.groups.forEach((g, i) => g.players.forEach(p => roundData.course.pars.forEach((par, h) => { scoresDb[g.id][p.id] = scoresDb[g.id][p.id] || {}; scoresDb[g.id][p.id][h+1] = par + i; }))); });
   // Home from scoring shows the live round
-  await page.click('text=Home · players, money, past rounds');
+  await page.click('#step-3 [onclick="showHome()"]');
   ok(await page.isVisible('#home-live') && (await page.textContent('#home-live-text')).includes('Ballyhack'), 'Home shows the round in progress');
   await page.screenshot({ path: __dirname + '/shots/home-live.png' });
   await page.click('#home-live button:has-text("Scoring")'); ok(await page.isVisible('#step-3'), 'Scoring button goes back to scoring');

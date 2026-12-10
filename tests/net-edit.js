@@ -27,7 +27,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(await page.evaluate(() => roundData.ourMatch.nassauNet === false), 'round starts with a gross Nassau');
   ok(await page.evaluate(() => /^NassauNostrokes/.test(document.createRange().createContextualFragment(ourMatchRulesHTML(roundData)).querySelector('.om-rule').textContent.replace(/\s+/g, ''))), 'rules: gross Nassau says No strokes');
   // mid-round: turn it on from Edit setup
-  await page.click('text=Edit setup / rosters'); await page.waitForTimeout(150);
+  await page.click('#step-3 [onclick="editMidRound()"]'); await page.waitForTimeout(150);
   await page.evaluate(() => document.getElementById('om-nassau-net').scrollIntoView({ block: 'center' }));
   await page.screenshot({ path: __dirname + '/shots/nassau-net-setup.png' });
   await page.check('#om-nassau-net');
@@ -40,7 +40,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(/Low ball net \(strokes count\)/.test(nassauView) && /Nassau net/.test(await page.innerText('#our-match .om-grid-rules')), 'strokes count on the Nassau: the Nassau view and the money table say net');
   ok(!(await page.$('details[data-fold="live-rules"]')) || !(await page.isVisible('details[data-fold="live-rules"]')), 'no rules dropdown on an Our Match round (it is in How it works)');
   await page.evaluate(() => { showOmTab('nassau'); switchScreen('step-dashboard', 'step-3'); });
-  await page.click('text=Edit setup / rosters'); await page.waitForTimeout(150);
+  await page.click('#step-3 [onclick="editMidRound()"]'); await page.waitForTimeout(150);
   ok(await page.isChecked('#om-nassau-net'), 'editing again shows it on');
   await page.click('text=Cancel edit'); await page.waitForTimeout(150);
   await browser.close();

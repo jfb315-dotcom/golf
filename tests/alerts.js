@@ -71,7 +71,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // Turn birdies off mid-round: no more birdie alerts
   await page.click('text=BACK TO SCORING');
-  await page.click('text=Edit setup / rosters'); await page.waitForTimeout(150);
+  await page.click('#step-3 [onclick="editMidRound()"]'); await page.waitForTimeout(150);
   ok(await page.isChecked('#alert-birdies'), 'edit: switches restored');
   await page.click('#alerts-row'); await page.uncheck('#alert-birdies'); await page.click('#step-alerts .back-link-top');
   await page.click('#step-1 .bar-primary[onclick="goToStep2()"]'); await page.click('#btn-step2-next'); await page.waitForTimeout(300);
@@ -86,7 +86,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // Finalize -> final results alert
   await page.click('text=BACK TO SCORING');
   await page.evaluate(() => { for (let h = 1; h <= 18; h++) [[1,1],[1,2],[2,1],[2,2]].forEach(([g,p]) => { if (!scoresDb[g][p][h]) scoresDb[g][p][h] = 5; }); });
-  await page.click('#step-3 button:has-text("Finalize / Archive Round")');
+  await page.click('#step-3 [onclick="validateAndFinalize()"]');
   for (const d of '1234') await page.click(`.pin-pad button:text-is("${d}")`);
   await page.waitForTimeout(500);
   ok(sent.some(a => a.title === '🏆 Final results are in' && a.view === 'standings'), 'final results alert sent: ' + sent.map(a => a.title).slice(-1));
