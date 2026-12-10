@@ -169,6 +169,12 @@
         .score-keypad button:active, .score-keypad button.par-key { background: var(--accent-gold); border-color: transparent; color: var(--on-accent); }
         .score-keypad .key-clear { grid-column: span 2; background: transparent; border-color: var(--border-color); color: var(--text-muted); font-size: 16px; font-weight: 700; }
         .score-keypad .key-clear:active { background: var(--fill); color: var(--text-main); }
+        .score-keypad.has-undo .key-clear { grid-column: span 1; }
+        .score-keypad .key-undo-main { color: var(--text-main); font-size: 15px; }
+        .score-keypad .key-undo-main:disabled { opacity: .35; }
+        /* Scoring: no extra space under the last row and no rubber-band bounce, so a page that fits stays still under your thumb */
+        body:has(#step-3.active) { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+        html:has(#step-3.active), body:has(#step-3.active) { overscroll-behavior-y: none; }
 
         /* Cart hole header: coloured band with the hole, plus a strip of hole numbers to jump between */
         .cart-band { background: var(--band-bg); border-radius: 16px; padding: 14px 18px 16px; }
@@ -180,9 +186,12 @@
         .hole-strip { display: flex; gap: 6px; overflow-x: auto; padding: 10px 2px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
         .hole-strip::-webkit-scrollbar { display: none; }
         .admin-strip { padding: 8px 2px 4px; align-items: center; min-height: 64px; }
+        html:not(.revamp) .admin-strip { padding: 6px calc(50% - 26px) 0; min-height: 58px; }
         #step-3.strip-nav .hole-nav-btn, #step-3.strip-nav .hole-nav h2 { display: none; }
         #step-3.strip-nav .hole-nav { justify-content: center; padding: 0; }
         #step-3.strip-nav .hole-nav-label { font-size: 14px; color: var(--text-main); }
+        html:not(.revamp) #step-3.strip-nav .sticky-top { padding-bottom: 6px; margin-bottom: 10px; }
+        html:not(.revamp) #step-3.strip-nav #sync-status { margin-top: 0 !important; }
         .admin-strip .strip-hole.current { width: 52px; height: 52px; border-radius: 26px; font-size: 22px; font-weight: 900; }
         .strip-hole { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-size: 15px; font-weight: 700; margin: 0; padding: 0; cursor: pointer; }
         .strip-hole.done { background: var(--fill-strong); border-color: transparent; color: var(--text-main); }
@@ -213,7 +222,7 @@
         .score-keypad .key-nav button { height: 36px; flex: 1; border: 1px solid var(--border-color); border-radius: 18px; background: transparent; color: var(--text-muted); font-size: 15px; font-weight: 700; }
         .score-keypad .key-nav button:disabled { opacity: 0.3; }
         .score-keypad .key-nav .key-undo { flex: 0 0 60px; font-size: 20px; color: var(--text-main); }
-        #step-3:has(.key-undo) #undo-score { display: none !important; } /* the ↶ between the hole buttons does it */ /* shown inside the band instead */
+        #step-3:has(#key-undo) #undo-score { display: none !important; } /* the ↶ between the hole buttons does it */ /* shown inside the band instead */
 
         /* Cart hole list */
         .hole-list-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 0 12px; border: none; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--text-main); text-align: left; cursor: pointer; }
@@ -1238,7 +1247,7 @@
         <details class="help"><summary><div>5 · During the round <span>Scoring</span></div><span class="fold-hint">Tap to open</span></summary>
             <p>Each cart enters its own scores. You can score any team from your phone with the <b>CART</b> tabs.</p>
             <p><b>Keypad:</b> tap the number and it moves to the next player, then the next hole once everyone has a score. Tap a player's box and a new number to fix a score. <b>Clear</b> empties the box you're on.</p>
-            <p><b>↶ Undo</b> (between the hole buttons under the keypad) takes back the last score you entered, even after it moved to the next hole: it goes back to that hole and that player so you can tap the right number.</p>
+            <p><b>↶ Undo</b> (next to Clear on the keypad, or between the hole buttons on a cart phone) takes back the last score you entered, even after it moved to the next hole: it goes back to that hole and that player so you can tap the right number.</p>
             <p><b>All holes / scores</b> lists every hole; tap one to open it. <b>Standings</b> is on the scoring screen too.</p>
             <p><b>Standings:</b> during play, the <b>Live</b> box at the top shows each team's score in each game and how far through they are. Then the <b>purse</b>, the <b>leaderboard</b>, <b>team bets won</b> and <b>skins won</b>, then Our Match and side bets. At the bottom, three buttons open <b>See all the math</b>, <b>Scorecards</b> and <b>Rules</b> (one at a time; tap again to close). Past rounds look the same. Our Match shows which pair won and how much per person.</p>
             <p><b>📣 Share &amp; message › Text live links to carts</b> lists each cart's players. Tap <b>💬 Text</b> next to each one: he gets <b>his own</b> scorecard link (no number on file? <b>Copy link</b>). Each cart also has <b>Share to a group text</b> if you'd rather send one link to the cart.</p>
@@ -5033,7 +5042,8 @@ function renderAdminHoleStrip() {
     }).join('');
     el.style.display = '';
     let current = el.querySelector('.strip-hole.current');
-    if (current) el.scrollLeft = current.offsetLeft - (el.clientWidth - current.offsetWidth) / 2;
+    // The hole you're on always sits dead center (the strip has half a screen of room at each end, so hole 1 has nothing to its left)
+    if (current) { let c = current.getBoundingClientRect(), s = el.getBoundingClientRect(); el.scrollLeft += (c.left + c.width / 2) - (s.left + s.width / 2); }
 }
 
 function goToHole(h) {
@@ -5107,8 +5117,10 @@ function hideCartHoleHeader() {
                 let undo = `<button type="button" class="key-undo" id="key-undo" onclick="undoLastScore()"${scoreUndo.length ? '' : ' disabled'} aria-label="Undo last score">↶</button>`;
                 nav = `<div class="key-nav with-undo"><button type="button" onclick="changeHole(-1)"${prev ? '' : ' disabled'}>‹ ${prev ? 'Hole ' + prev : ''}</button>${undo}<button type="button" onclick="changeHole(1)"${next ? '' : ' disabled'}>${next ? 'Hole ' + next : ''} ›</button></div>`;
             }
-            return `<div class="score-keypad">${keys}
-                <button type="button" class="key-clear" onclick="pressScoreKey('')">Clear</button>${nav}
+            // No hole row: Undo sits next to Clear, so there's no extra line under the keypad making the page taller
+            let undoKey = nav ? '' : `<button type="button" class="key-clear key-undo-main" id="key-undo" onclick="undoLastScore()"${scoreUndo.length ? '' : ' disabled'} aria-label="Undo last score">↶ Undo</button>`;
+            return `<div class="score-keypad${nav ? '' : ' has-undo'}">${keys}
+                ${undoKey}<button type="button" class="key-clear" onclick="pressScoreKey('')">Clear</button>${nav}
             </div>`;
         }
 
@@ -7857,7 +7869,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-09.2';
+        const APP_VERSION = '2026-12-09.3';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
