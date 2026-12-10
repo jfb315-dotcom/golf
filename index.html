@@ -261,7 +261,8 @@
         @media (prefers-reduced-motion: reduce) { .back-to-scoring { animation: none; } }
         .dash .top-row { position: sticky; top: 0; z-index: 50; background: var(--bg-dark); }
         #step-8 .past-top { position: sticky; top: 0; z-index: 50; background: var(--bg-card); margin: -20px -6px 4px; padding: 14px 6px 0; } /* always one tap from Home; the solid top keeps the link below the iPhone's grey status-bar blur */
-        #archived-top { padding-top: 14px; } /* same for ‹ Past rounds on a round */
+        #archived-top { padding-top: 14px; }
+        #step-8.card { margin-top: 22px; } /* room under the logo, so it doesn't sit on the box's gold edge */ /* same for ‹ Past rounds on a round */
         .table-wrapper { border-radius: 12px; }
         .name-col { text-align: left !important; white-space: nowrap; position: sticky; left: 0; z-index: 2; background: var(--bg-dark); padding-left: 4px !important; }
         .board-table { min-width: 0; width: 100%; }
@@ -346,7 +347,14 @@
         .home-tile b { font-size: 14.5px; line-height: 1.2; }
         .home-tile span { font-size: 11.5px; color: var(--text-muted); line-height: 1.2; }
         .home-tile.home-theme { font-family: 'Segoe UI', Tahoma, sans-serif; font-weight: 400; } .home-tile b { font-weight: 700; }
-        .home-tile.home-om { background: var(--bg-card); border: 0; box-shadow: inset 0 0 0 2px var(--accent-gold); }
+        .home-tile.home-om { background: var(--bg-card); border: 0; box-shadow: inset 0 0 0 2px var(--accent-gold); isolation: isolate; }
+        .home-om .bm-float { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; } /* dollar bills drifting behind Big Money (John's pick, look 1) */
+        .home-om .bm-float em { position: absolute; font-style: normal; transform: rotate(var(--r)); animation: bm-drift 9s ease-in-out infinite; }
+        @keyframes bm-drift { 0%, 100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(-5px) rotate(calc(var(--r) + 6deg)); } }
+        @media (prefers-reduced-motion: reduce) { .home-om .bm-float em { animation: none; } }
+        .home-om .bm-coin { width: 40px; height: 40px; margin-bottom: 4px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: var(--on-accent); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, #fff 45%, var(--accent-gold)), var(--accent-gold) 60%, color-mix(in srgb, #000 25%, var(--accent-gold))); box-shadow: 0 0 0 2px color-mix(in srgb, #000 20%, var(--accent-gold)), 0 3px 8px rgba(0,0,0,.35); }
+        .home-om b { font-size: 13.5px; line-height: 1.1; }
+        .home-tile .bm-pill { display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 900; letter-spacing: .08em; background: var(--accent-gold); color: var(--on-accent); }
         /* The real theme list sits invisibly over the whole square, so a tap opens the phone's own picker */
         .clean .home-theme select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
         .score-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
@@ -882,7 +890,7 @@
         <button type="button" class="home-new" onclick="startNewRound('tournament')">＋ New tournament</button>
         <!-- Every Home item is a square. Who's playing was taken off Home (John doesn't use the sign-up link); it is still in New tournament. -->
         <div class="home-tiles">
-            <button type="button" class="home-tile home-om" onclick="startNewRound('om')"><i>⛳</i><b>Our Match</b></button>
+            <button type="button" class="home-tile home-om" onclick="startNewRound('om')"><span class="bm-float" aria-hidden="true"><em style="left:0%;top:4%;font-size:24px;--r:-18deg;opacity:.55;animation-delay:0s">💵</em><em style="left:68%;top:0%;font-size:20px;--r:14deg;opacity:.5;animation-delay:-1.7s">💵</em><em style="left:72%;top:62%;font-size:26px;--r:10deg;opacity:.55;animation-delay:-3.4s">💵</em><em style="left:-2%;top:66%;font-size:20px;--r:-8deg;opacity:.5;animation-delay:-5.1s">💵</em><em style="left:40%;top:80%;font-size:16px;--r:4deg;opacity:.4;animation-delay:-6.8s">💵</em></span><i class="bm-coin">$</i><b>Big Money</b><span class="bm-pill">2v2</span></button>
             <button type="button" class="home-tile" onclick="openPlayersScreen()"><i>👥</i><b>Players</b><span id="tile-players">Names, tees, stats</span></button>
             <button type="button" class="home-tile" onclick="openMoneyScreen()"><i>💵</i><b>Money</b></button>
             <button type="button" class="home-tile" id="btn-archive" onclick="viewArchiveList()"><i>🗂️</i><b>Past rounds</b></button>
@@ -911,7 +919,7 @@
         </div>
         <div class="clean-eyebrow"><span class="tourn-only">New tournament</span><span class="om-mode-only">New round</span></div>
         <div class="edit-round-banner"><span>Editing the live round. Tap <b>Save &amp; return to round</b> to keep changes.</span><button type="button" onclick="cancelMidRoundEdit()">Cancel edit</button></div>
-        <h2 class="clean-title"><span class="tourn-only">Tournament setup</span><span class="om-mode-only">Our Match setup</span></h2>
+        <h2 class="clean-title"><span class="tourn-only">Tournament setup</span><span class="om-mode-only">Big 💰 Match setup</span></h2>
 
         <div class="field-label">Course</div>
         <div class="select-wrap"><select id="course-selector" aria-label="Course"></select></div>
@@ -978,7 +986,7 @@
         </div>
 
         <div class="format-container om-switch-row" style="margin-top: 18px;">
-            <div class="format-row"><label class="format-label om-label" for="om-enabled">Our Match within this tournament? <span class="payout-note">4 of the players, 2 on 2</span></label><input type="checkbox" class="switch" id="om-enabled" aria-label="Our Match" onchange="toggleOurMatchOptions()"></div>
+            <div class="format-row"><label class="format-label om-label" for="om-enabled">Big 💰 Match within this tournament? <span class="payout-note">4 of the players, 2 on 2</span></label><input type="checkbox" class="switch" id="om-enabled" aria-label="Big 💰 Match" onchange="toggleOurMatchOptions()"></div>
         </div>
         <div id="om-options" style="display: none;">
             <div class="clean-grid-2">
@@ -993,7 +1001,7 @@
             </div>
             <p class="clean-sub" style="margin: 8px 4px 0;">All amounts are per person. The second nine you play is double. Each team birdie pays that nine's 1st ball goes to 2nd ball amount (eagle = 2).</p>
             <div class="format-row"><label class="format-label" for="om-nassau-net">Strokes count on the Nassau <span class="payout-note">net Nassau · birdies stay gross</span></label><input type="checkbox" class="switch" id="om-nassau-net" aria-label="Strokes count on the Nassau"></div>
-            <div class="format-row om-only-row"><label class="format-label" for="om-only">Only Our Match <span class="payout-note">no tournament purse</span></label><input type="checkbox" class="switch" id="om-only" aria-label="Only Our Match, no tournament purse" onchange="toggleOurMatchOnly()"></div>
+            <div class="format-row om-only-row"><label class="format-label" for="om-only">Only Big 💰 Match <span class="payout-note">no tournament purse</span></label><input type="checkbox" class="switch" id="om-only" aria-label="Only Big 💰 Match, no tournament purse" onchange="toggleOurMatchOnly()"></div>
         </div>
 
         <button type="button" class="list-row tourn-only" id="alerts-row" style="display:none;" onclick="openAlertsScreen('step-1')">Phone alerts <span class="row-note" id="alerts-count"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -1037,7 +1045,7 @@
         <button type="button" class="text-link tourn-only" onclick="openPreRoundBlindDrawModal()">Assign blind draw (ghost)</button>
 
         <div id="om-sides" style="display: none;">
-            <div class="field-label">Our Match · pairs</div>
+            <div class="field-label">Big 💰 Match · pairs</div>
             <p class="om-sides-note">Pick the 4 players. Each row is a pair of partners; the top pair plays the bottom pair.</p>
             <div class="om-side-row"><span class="om-side-name">Pair 1</span><div class="select-wrap slot"><select id="om-a1" aria-label="Pair 1 first player" onchange="saveOurMatchSides()"></select></div><div class="select-wrap slot"><select id="om-a2" aria-label="Pair 1 second player" onchange="saveOurMatchSides()"></select></div></div>
             <div class="om-side-row"><span class="om-side-name">Pair 2</span><div class="select-wrap slot"><select id="om-b1" aria-label="Pair 2 first player" onchange="saveOurMatchSides()"></select></div><div class="select-wrap slot"><select id="om-b2" aria-label="Pair 2 second player" onchange="saveOurMatchSides()"></select></div></div>
@@ -1196,7 +1204,7 @@
         <p class="clean-sub" id="money-sub"></p>
         <div id="money-list"></div>
         <button type="button" class="bar-primary players-add" id="money-settle" onclick="settleUp()">Settle up · start fresh</button>
-        <p class="dash-footnote">Team bets and skins less each buy-in, plus Our Match. Every finalized round counts.</p>
+        <p class="dash-footnote">Team bets and skins less each buy-in, plus Big 💰 Match. Every finalized round counts.</p>
     </div>
 
     <div id="step-help" class="screen clean">
@@ -1220,17 +1228,17 @@
         </details>
 
         <details class="help"><summary><div>3 · Start a tournament <span>＋ New tournament</span></div><span class="fold-hint">Tap to open</span></summary>
-            <p>Home has two starts: <b>＋ New tournament</b> (teams, bets, skins, side bets) and <b>⛳ Our Match</b> (just the four of you, see 4).</p>
+            <p>Home has two starts: <b>＋ New tournament</b> (teams, bets, skins, side bets) and the gold <b>$ Big Money 2v2</b> square, which starts a <b>Big 💰 Match</b> (just the four of you, see 4).</p>
             <p><b>Setup:</b> course, teams and players per team, holes and where you start, team games (1-, 2-, 3-Ball, and whether all birdies count), <b>Per bet</b> and <b>Skins</b>. The entry fee adds up as you go.</p>
             <p><b>Courses &amp; tees</b> (on Home): pick a course to fix its tees, ratings and slopes, <b>✎ Change the holes (par)</b>, or <b>+ Add a course</b>. A course you added has <b>🗑 Delete this course</b>; a built-in course you changed has <b>↺ Use the original card</b>.</p>
-            <p>Last on the page: <b>Our Match within this tournament?</b> Leave it off for a normal tournament. Turn it on to run Our Match for 4 of the players on the side; its amounts open right under it.</p>
+            <p>Last on the page: <b>Big 💰 Match within this tournament?</b> Leave it off for a normal tournament. Turn it on to run Big 💰 Match for 4 of the players on the side; its amounts open right under it.</p>
             <p><b>Next: Rosters</b> shows the teams. Each player has <b>Tees</b> and <b>Strokes</b> (the hole numbers he gets a stroke on, like <i>3, 7, 12</i>). Use <b>Balance teams</b> or a <b>blind draw</b> for an odd number, pick <b>Ride with team</b> or <b>Scramble carts</b>, and add any <b>side bets</b>.</p>
             <p><b>Side bets</b> are 2 on 2 between any four players, low net ball Nassau. Each row is a pair of partners, labeled with their initials once picked (<i>JS &amp; JB</i>). You can also add one during the round from Standings.</p>
             <p>Tee times start 10 minutes apart. Change one and the rest follow. Then <b>Start round</b>.</p>
         </details>
 
-        <details class="help"><summary><div>4 · Our Match <span>⛳ the four of you</span></div><span class="fold-hint">Tap to open</span></summary>
-            <p>Tap <b>⛳ Our Match</b> on Home. Setup is just the course, 18 or 9 holes and where you start, the <b>Nassau</b> amount, the <b>1st ball goes to 2nd ball</b> amount, and whether <b>strokes count on the Nassau</b>. Then the four players: <b>Team 1 plays Team 2</b>, with tees and strokes.</p>
+        <details class="help"><summary><div>4 · Big 💰 Match <span>⛳ the four of you</span></div><span class="fold-hint">Tap to open</span></summary>
+            <p>Tap <b>$ Big Money 2v2</b> on Home. Setup is just the course, 18 or 9 holes and where you start, the <b>Nassau</b> amount, the <b>1st ball goes to 2nd ball</b> amount, and whether <b>strokes count on the Nassau</b>. Then the four players: <b>Team 1 plays Team 2</b>, with tees and strokes.</p>
             <p><b>The money, per person:</b></p>
             <ul class="help-list">
                 <li><b>Nassau:</b> front, back and overall, low ball of each pair (net if strokes count). Each pair can press each bet once while behind.</li>
@@ -1250,7 +1258,7 @@
             <p><b>Keypad:</b> tap the number and it moves to the next player, then the next hole once everyone has a score. Tap a player's box and a new number to fix a score. <b>Clear</b> empties the box you're on.</p>
             <p><b>↶ Undo</b> (next to Clear on the keypad, or between the hole buttons on a cart phone) takes back the last score you entered, even after it moved to the next hole: it goes back to that hole and that player so you can tap the right number.</p>
             <p><b>All holes / scores</b> lists every hole; tap one to open it. <b>Standings</b> is on the scoring screen too.</p>
-            <p><b>Standings:</b> during play, the <b>Live</b> box at the top shows each team's score in each game and how far through they are. Then the <b>purse</b>, the <b>leaderboard</b>, <b>team bets won</b> and <b>skins won</b>, then Our Match and side bets. At the bottom, three buttons open <b>See all the math</b>, <b>Scorecards</b> and <b>Rules</b> (one at a time; tap again to close). Past rounds look the same. Our Match shows which pair won and how much per person.</p>
+            <p><b>Standings:</b> during play, the <b>Live</b> box at the top shows each team's score in each game and how far through they are. Then the <b>purse</b>, the <b>leaderboard</b>, <b>team bets won</b> and <b>skins won</b>, then Big 💰 Match and side bets. At the bottom, three buttons open <b>See all the math</b>, <b>Scorecards</b> and <b>Rules</b> (one at a time; tap again to close). Past rounds look the same. Big 💰 Match shows which pair won and how much per person.</p>
             <p><b>📣 Share &amp; message › Text live links to carts</b> lists each cart's players. Tap <b>💬 Text</b> next to each one: he gets <b>his own</b> scorecard link (no number on file? <b>Copy link</b>). Each cart also has <b>Share to a group text</b> if you'd rather send one link to the cart.</p>
             <p>📣 also sends a message to every cart (or one cart). Phones with alerts on get birdies, skins, lead changes and more.</p>
         </details>
@@ -1263,16 +1271,16 @@
             <ul class="help-list">
                 <li><b>Once it's on his phone, he doesn't need the link.</b> He opens JB Live and it shows whatever round is being played right then.</li>
                 <li>Save it from a <b>live match link</b> (the one you text during the round), not a results link. A results link always opens that one finished round.</li>
-                <li>Our Match players should save it from <b>your Our Match text</b>: that link knows who he is, so it shows every match from his pair's side.</li>
+                <li>Big 💰 Match players should save it from <b>your Big 💰 Match text</b>: that link knows who he is, so it shows every match from his pair's side.</li>
                 <li>When no round is being played, it says the round is over, and picks up again when the next round starts.</li>
             </ul>
         </details>
 
         <details class="help"><summary><div>7 · Finish up <span>Finalize</span></div><span class="fold-hint">Tap to open</span></summary>
-            <p><b>Finalize</b> locks the round, saves it to <b>Past rounds</b>, adds everyone's score to their stats, and opens the results to text. For Our Match it opens <b>Send the results</b>, so each player gets his own results link from his side.</p>
+            <p><b>Finalize</b> locks the round, saves it to <b>Past rounds</b>, adds everyone's score to their stats, and opens the results to text. For Big 💰 Match it opens <b>Send the results</b>, so each player gets his own results link from his side.</p>
             <p>Finalized too early? Open it in <b>Past rounds</b> and tap <b>Reopen</b> (within 24 hours).</p>
             <p>Want to keep a round but not have it count (a practice round, a rained-out one)? Open it in <b>Past rounds</b> and turn off <b>Count in money &amp; stats</b>.</p>
-            <p>In Past rounds, <b>Share this page</b> sends a link to that round's results. The list shows your <b>5 newest rounds</b>; <b>See all</b> under them opens the rest. <b>‹ Home</b> (on the list) and <b>‹ Past rounds</b> (on a round) stay at the top of the screen however far you scroll, and going back puts you where you were in the list.</p>
+            <p>In Past rounds, <b>Share this page</b> sends a link to that round's results. The list shows your <b>4 newest rounds</b>; <b>See all</b> under them opens the rest. <b>‹ Home</b> (on the list) and <b>‹ Past rounds</b> (on a round) stay at the top of the screen however far you scroll, and going back puts you where you were in the list.</p>
         </details>
 
         <details class="help"><summary><div>Players <span>names, numbers, stats</span></div><span class="fold-hint">Tap to open</span></summary>
@@ -1282,13 +1290,13 @@
         </details>
 
         <details class="help"><summary><div>Money <span>season totals</span></div><span class="fold-hint">Tap to open</span></summary>
-            <p>Every finalized round adds each player's winnings: team bets and skins less their buy-in, plus Our Match and side bets. Tap a name to see each round.</p>
+            <p>Every finalized round adds each player's winnings: team bets and skins less their buy-in, plus Big 💰 Match and side bets. Tap a name to see each round.</p>
             <p><b>Settle up</b> is for when everyone has paid up. The season totals start back at $0, and <b>All time</b> still has every round. Nothing is deleted.</p>
         </details>
 
         <details class="help"><summary><div>Alerts <span>phone notifications</span></div><span class="fold-hint">Tap to open</span></summary>
             <p><b>Alerts</b> on Home turns notifications on for your phone and picks what gets sent each round. Each player turns them on from his own cart link (iPhone: add it to the Home Screen first). The Alerts screen lists every phone that has them on and can send a test alert.</p>
-            <p><b>Our Match has no alerts</b>, for you or the others: you're all playing together. Tournaments work as above.</p>
+            <p><b>Big 💰 Match has no alerts</b>, for you or the others: you're all playing together. Tournaments work as above.</p>
         </details>
 
         <details class="help"><summary><div>Look and test copy <span>Color theme</span></div><span class="fold-hint">Tap to open</span></summary>
@@ -1321,7 +1329,7 @@
                 <div class="format-row"><label class="format-label" for="alert-allDone">All carts finished ✅</label><input type="checkbox" class="switch" id="alert-allDone" checked></div>
                 <div class="format-row"><label class="format-label" for="alert-final">Final results 🏆</label><input type="checkbox" class="switch" id="alert-final" checked></div>
             </div>
-            <div class="alerts-group">Our Match</div>
+            <div class="alerts-group">Big 💰 Match</div>
             <div class="format-container">
                 <div class="format-row"><label class="format-label" for="alert-presses">Presses ⤴</label><input type="checkbox" class="switch" id="alert-presses" checked></div>
                 <div class="format-row"><label class="format-label" for="alert-matchOver">Match over: who's up and how much</label><input type="checkbox" class="switch" id="alert-matchOver" checked></div>
@@ -3619,7 +3627,7 @@ function toggle9HoleOptions() {
                     <div class="dash-row-line"><span>${t.name} <span class="payout-note">${t.rounds.length} rd${t.rounds.length === 1 ? '' : 's'}</span></span><b class="${cls(t.net)}">${fmt(t.net)}</b></div>
                     <div class="money-detail">
                         <div><span>Team bets &amp; skins</span><span>${fmt(t.games)}</span></div>
-                        ${t.om ? `<div><span>Our Match</span><span>${fmt(t.om)}</span></div>` : ''}
+                        ${t.om ? `<div><span>Big 💰 Match</span><span>${fmt(t.om)}</span></div>` : ''}
                         ${t.side ? `<div><span>Side bets</span><span>${fmt(t.side)}</span></div>` : ''}
                         ${t.rounds.map(r => `<div><span>${formatRoundDate(r.date)} · ${r.course.replace(/\s*\(.*\)$/, '')}</span><span>${fmt(r.cents)}</span></div>`).join('')}
                     </div></button>`).join('') || '<p class="clean-sub">No money rounds yet.</p>';
@@ -4176,7 +4184,7 @@ function processStep2() {
                 saveOurMatchSides();
                 let picked = OM_SEATS.map(id => tempRosterCache[id]);
                 if (picked.some(v => !v) || new Set(picked).size !== 4) {
-                    alert(document.getElementById('om-only').checked ? "Our Match needs all 4 players: 2 on Team 1 and 2 on Team 2. Fill in every name." : "Our Match needs 4 different players, 2 in each pair. Check the Our Match pairs at the bottom of the roster, or turn Our Match off.");
+                    alert(document.getElementById('om-only').checked ? "Big 💰 Match needs all 4 players: 2 on Team 1 and 2 on Team 2. Fill in every name." : "Big 💰 Match needs 4 different players, 2 in each pair. Check the Big 💰 Match pairs at the bottom of the roster, or turn Big 💰 Match off.");
                     return;
                 }
             }
@@ -4578,7 +4586,7 @@ function processStep2() {
             let view = side === 'b' ? '&om=2' : rd.ourMatch ? '&om=1' : '';
             let link = final ? shareUrl(page, `round=${encodeURIComponent(rd.roundId || '')}${side === 'b' ? '&om=2' : ''}`) : shareUrl(page, `spectator=true${view}`);
             let course = (rd.course?.name || '').replace(/\s*\(.*\)$/, '');
-            let title = `JB Golf · ${final ? 'Final results' : rd.ourMatch && isOurMatchOnly(rd) ? 'Our Match, live' : 'Live leaderboard'} · ${course}`;
+            let title = `JB Golf · ${final ? 'Final results' : rd.ourMatch && isOurMatchOnly(rd) ? 'Big 💰 Match, live' : 'Live leaderboard'} · ${course}`;
             if (isAdminView()) { textLinkToPlayers(rd, `${title}\n${link}`, final ? 'Share the results' : 'Share the live leaderboard', side); return; }
             if (navigator.share) { shareWithPreview(`${title}\n${link}`, title); return; }
             document.getElementById('share-modal-title').innerText = 'Share results link';
@@ -4596,7 +4604,7 @@ function processStep2() {
             let course = (rd.course?.name || '').replace(/\s*\(.*\)$/, '');
             let link = matchLinkFor(rd, final, name);
             // Short: what it is, then the link (they're playing with you, so no alerts pitch)
-            let head = `⛳ Our Match · ${course}${rd.date ? ' · ' + formatRoundDate(rd.date) : ''}`;
+            let head = `⛳ Big 💰 Match · ${course}${rd.date ? ' · ' + formatRoundDate(rd.date) : ''}`;
             if (final) return `${head}\nJB Golf: final results, from your side\n${link}`;
             return `${head}\nJB Golf: tap to follow along from your side\n${link}`;
         }
@@ -4903,7 +4911,7 @@ function setRoundInfo() { let el = document.getElementById('round-info-line'); i
 function setHoleHeader(hole, par) {
     setRoundInfo();
     let isAdminView = currentTeamFilter === "ALL" && lockedTeamId === null;
-    let who = isOurMatchOnly(roundData) ? 'Our Match' : (isAdminView ? 'All teams' : `Cart ${currentTeamFilter}`);
+    let who = isOurMatchOnly(roundData) ? 'Big 💰 Match' : (isAdminView ? 'All teams' : `Cart ${currentTeamFilter}`);
     // The admin sees every team at once, so its screen uses a compact layout
     document.getElementById('step-3').classList.toggle('admin-view', isAdminView);
     document.getElementById('current-hole-display-top').innerText = hole;
@@ -5479,7 +5487,7 @@ function hideCartHoleHeader() {
                 ${sideBetsRulesHTML(rd)}
                 ${hasTournamentMoney(rd) ? `<div class="dash-row"><span>Buy-in per player</span><b>$${(rd.betAmount * totalBets) + rd.skinsAmount}</b></div>
                 <div class="dash-row"><span>Per bet</span><span>$${rd.betAmount}</span></div>
-                <div class="dash-row"><span>Skins buy-in</span><span>$${rd.skinsAmount}</span></div>` : `<div class="dash-row"><span>Tournament purse</span><span>None, Our Match only</span></div>`}
+                <div class="dash-row"><span>Skins buy-in</span><span>$${rd.skinsAmount}</span></div>` : `<div class="dash-row"><span>Tournament purse</span><span>None, Big 💰 Match only</span></div>`}
                 ${rulesHTML}
                 <p class="dash-footnote">Red dot = player gets a stroke there; scorecards show gross/net.${hasTournamentMoney(rd) ? ' Skins are gross only.' : ''}</p>
             `;
@@ -6269,7 +6277,7 @@ function hideCartHoleHeader() {
             // header: logo, match, course
             let y0 = X + 8;
             if (logoImg && logoImg.naturalWidth) { let lh = 40, lw = lh * logoImg.naturalWidth / logoImg.naturalHeight; g.drawImage(logoImg, X + 10, y0 + (TOP - lh) / 2, lw, lh); }
-            g.fillStyle = ink; g.font = font(800, 18); text(`Our Match · ${d.names[0]} vs ${d.names[1]}`, X + 96, y0 + 24, 'left', 460);
+            g.fillStyle = ink; g.font = font(800, 18); text(`Big 💰 Match · ${d.names[0]} vs ${d.names[1]}`, X + 96, y0 + 24, 'left', 460);
             g.fillStyle = muted; g.font = font(400, 12.5); text([d.date, d.tee ? `${d.tee} tees` : '', `Nassau $${d.bet} a bet, per person`, d.finished ? 'final' : 'not finished'].filter(Boolean).join(' · '), X + 96, y0 + 45, 'left', d.startHole !== 1 ? 340 : 460);
             if (d.startHole !== 1) { let tw = 112; round(X + 96 + 350, y0 + 35, tw, 20, 10); g.fillStyle = '#f2b33d'; g.fill(); g.fillStyle = ink; g.font = font(800, 11.5); text(`▶ Started on ${d.startHole}`, X + 96 + 350 + tw / 2, y0 + 45.5, 'center'); }
             let words = d.course.split(' '), big = words.length > 1 ? words.slice(1).join(' ') : words[0], small = words.length > 1 ? words[0] : '';
@@ -6369,7 +6377,7 @@ function hideCartHoleHeader() {
             let om = rData.ourMatch;
             let labels = { front: 'Front 9', back: 'Back 9', overall: 'Overall' };
             let html = `<section class="dash-section om-section" id="our-match">
-                <div class="dash-section-title team-head"><span>Our Match</span><span>${m.finished ? 'Final' : 'Live'}</span></div>
+                <div class="dash-section-title team-head"><span>Big 💰 Match</span><span>${m.finished ? 'Final' : 'Live'}</span></div>
                 <div class="om-sides"><span class="om-side a">${m.names[0]}</span><span class="om-vs">vs</span><span class="om-side b">${m.names[1]}</span></div>`;
             html += ourMatchMoneyTable(m, rData);
 
@@ -6502,7 +6510,7 @@ function hideCartHoleHeader() {
             let yes = '<b class="om-rule-yes">Strokes count</b>', no = '<b class="om-rule-no">No strokes</b>';
             let ball = rData.playMode === '9' ? `$${om.ballBet}` : rData.startType === 'back' ? `$${om.ballBet} on 10–18 (played first), $${om.ballBet * 2} on 1–9` : `$${om.ballBet} front, $${om.ballBet * 2} back`;
             let row = (game, how, detail) => `<div class="om-rule"><div class="dash-row"><span>${game}</span>${how}</div><p class="om-rule-note">${detail}</p></div>`;
-            return `<div class="payout-sub">Our Match · per person</div>`
+            return `<div class="payout-sub">Big 💰 Match · per person</div>`
                 + row('Nassau', om.nassauNet ? yes : no, `Front, Back and Overall, $${om.nassauBet} a bet. Each side's low ball on every hole, added up${om.nassauNet ? ', after strokes (net)' : ', actual scores only (gross)'}. Each side may press each bet once while behind.`)
                 + row('1st ball goes to 2nd ball', yes, `${ball} a bet. Low net ball wins the hole; if those tie, the 2nd ball (net) decides it. A new bet starts each time the newest one goes 1 down.`)
                 + row('Team birdies', no, `${ball} each. Real birdies only: a stroke never turns a par into a birdie. Eagle counts 2.`);
@@ -6716,7 +6724,7 @@ function hideCartHoleHeader() {
             matchPresses = { ...matchPresses, [key]: { ...(matchPresses[key] || {}), [side]: after } };
             trackCloudWrite(activeTournamentRef.update(new firebase.firestore.FieldPath('matchPresses', key, side), after));
             let name = m.names[side === 'A' ? 0 : 1];
-            if (!edit) sendAlert('presses', `⤴ ${name} pressed the ${{ front: 'Front 9', back: 'Back 9', overall: 'Overall' }[key]}`, `Our Match · from hole ${start}`, 'our-match', `press-${key}-${side}`);
+            if (!edit) sendAlert('presses', `⤴ ${name} pressed the ${{ front: 'Front 9', back: 'Back 9', overall: 'Overall' }[key]}`, `Big 💰 Match · from hole ${start}`, 'our-match', `press-${key}-${side}`);
             viewDashboard();
             document.getElementById('our-match')?.scrollIntoView({ block: 'start' });
         }
@@ -6786,7 +6794,7 @@ function hideCartHoleHeader() {
             el.classList.remove('quiet');
             let lineEl = document.getElementById('om-live-line');
             let openLink = `<button type="button" class="text-link" onclick="viewDashboard(); document.getElementById('our-match')?.scrollIntoView({block:'start'});">Open ›</button>`;
-            el.innerHTML = open.length ? `<div>Our Match: press available for ${open.join(', ')} ${openLink}</div>` : '';
+            el.innerHTML = open.length ? `<div>Big 💰 Match: press available for ${open.join(', ')} ${openLink}</div>` : '';
             if (lineEl) { lineEl.style.display = pressed.length ? '' : 'none'; lineEl.innerHTML = pressed.length ? `${m.names[0]} Nassau: ${pressed.join(' │ ')} ${openLink}` : ''; }
         }
 
@@ -6795,7 +6803,7 @@ function hideCartHoleHeader() {
             if (!m) return;
             let om = activeViewRoundData.ourMatch;
             let labels = { front: 'Front', back: 'Back', overall: 'Overall' };
-            let st = `JB Golf · Our Match\n${formatRoundDate(activeViewRoundData.date)} · ${activeViewRoundData.course.name}\n${m.names[0]} vs ${m.names[1]}\n`;
+            let st = `JB Golf · Big 💰 Match\n${formatRoundDate(activeViewRoundData.date)} · ${activeViewRoundData.course.name}\n${m.names[0]} vs ${m.names[1]}\n`;
             st += `All amounts per person\n`;
             let pressList = ourMatchPressList(m);
             if (pressList.length) { st += `\nPresses\n`; pressList.forEach(pr => { st += `${pr.text}, starts hole ${pr.start}\n`; }); }
@@ -6812,7 +6820,7 @@ function hideCartHoleHeader() {
             });
             st += `\n${m.finished ? 'Final' : 'So far'}: ${matchSettleLine(m, m.totalMoney)}\n`;
             st += sideBetsText(activeViewRoundData, activeViewScoresDb);
-            document.getElementById('share-modal-title').innerText = "Share Our Match";
+            document.getElementById('share-modal-title').innerText = "Share Big 💰 Match";
             document.getElementById('share-text-content').value = st;
             document.getElementById('share-modal').classList.add('active');
         }
@@ -6897,7 +6905,7 @@ function hideCartHoleHeader() {
             let pay = hasTournamentMoney(rData) ? calculatePayouts(rData, sDb) : null;
             if (pay && pay.teamEntryCents) { games.push('team bets'); pay.players.forEach(p => add(p.name, 'team bets', p.teamCents - pay.teamEntryCents)); }
             let m = rData.ourMatch && withMatch ? calculateOurMatch(rData, sDb, presses || {}) : null;
-            if (m) { games.push('Our Match'); m.sides.forEach((side, i) => side.forEach(x => add(x.player.name, 'Our Match', (i === 0 ? 1 : -1) * m.totalMoney * 100))); }
+            if (m) { games.push('Big 💰 Match'); m.sides.forEach((side, i) => side.forEach(x => add(x.player.name, 'Big 💰 Match', (i === 0 ? 1 : -1) * m.totalMoney * 100))); }
             let sbs = (rData.sideBets || []).map(b => calculateSideBet(rData, sDb, b)).filter(Boolean);
             if (sbs.length) { games.push('side bets'); sbs.forEach(sb => sb.sides.forEach((side, i) => side.forEach(x => add(x.player.name, 'side bets', (i === 0 ? 1 : -1) * sb.totalMoney * 100)))); }
             let payments = calculateSettlements(Object.entries(nets).map(([name, netCents]) => ({ name, netCents })));
@@ -6964,7 +6972,7 @@ function hideCartHoleHeader() {
             let paidOut = [...pay.players].filter(p => p.wonCents > 0).sort((a, b) => b.wonCents - a.wonCents);
             if (!paidOut.length) return '';
             let html = `<div class="payout-header">Pay out from the pot</div>
-                <div class="payout-sub">If everyone paid ${formatCents(pay.players[0].buyInCents)} up front (team bets + skins). Our Match is separate.</div>`;
+                <div class="payout-sub">If everyone paid ${formatCents(pay.players[0].buyInCents)} up front (team bets + skins). Big 💰 Match is separate.</div>`;
             paidOut.forEach(p => {
                 let parts = [];
                 if (p.teamCents) parts.push(`team ${formatCents(p.teamCents)}`);
@@ -6984,9 +6992,9 @@ function hideCartHoleHeader() {
         }
         function ourMatchSummaryLine(rData, sDb, presses) {
             let m = calculateOurMatch(rData, sDb, presses || {});
-            if (!m) return 'Our Match';
+            if (!m) return 'Big 💰 Match';
             let t = m.finished ? m.totalMoney : m.nowMoney, lead = t > 0 ? m.names[0] : m.names[1];
-            return `Our Match · ${t === 0 ? 'all square' : `${lead} up $${Math.abs(t).toLocaleString('en-US')}`}${m.finished ? '' : ' right now'}`;
+            return `Big 💰 Match · ${t === 0 ? 'all square' : `${lead} up $${Math.abs(t).toLocaleString('en-US')}`}${m.finished ? '' : ' right now'}`;
         }
         // The standings / results page, in order. Returns { top, more } so Our Match can sit between them.
         function standingsSections(rData, sDb, presses, prefix) {
@@ -7426,7 +7434,7 @@ function hideCartHoleHeader() {
             let par = roundData.course.pars[hole - 1];
             let seq = getHoleSequence();
             let everyone = allRealPlayers();
-            let teamOrMatch = g => isOurMatchOnly(roundData) ? 'Our Match' : `Team ${g}`;
+            let teamOrMatch = g => isOurMatchOnly(roundData) ? 'Big 💰 Match' : `Team ${g}`;
 
             players.forEach(([g, p]) => {
                 let player = roundData.groups.find(x => x.id == g)?.players.find(x => x.id == p);
@@ -7516,7 +7524,7 @@ function hideCartHoleHeader() {
                 let mb = calculateOurMatch(roundData, before, matchPresses), ma = calculateOurMatch(roundData, after, matchPresses);
                 if (ma?.finished && !mb?.finished) {
                     let t = ma.totalMoney;
-                    let title = t === 0 ? '🏁 Our Match is over: all square' : `🏁 Our Match: ${t > 0 ? ma.names[0] : ma.names[1]} +$${Math.abs(t).toLocaleString('en-US')} each`;
+                    let title = t === 0 ? '🏁 Big 💰 Match is over: all square' : `🏁 Big 💰 Match: ${t > 0 ? ma.names[0] : ma.names[1]} +$${Math.abs(t).toLocaleString('en-US')} each`;
                     sendAlert('matchOver', title, matchSettleLine(ma, t), 'our-match', 'matchover');
                 }
             }
@@ -7711,7 +7719,7 @@ function hideCartHoleHeader() {
                 html = '<p style="text-align: center; padding: 20px; background: var(--bg-table); border-radius: 6px;">No archived rounds found.</p>';
             } else {
                 archiveRows.forEach((r, i) => {
-                    if (i >= 5 && !pastAll) return; // newest 5; the rest behind See all
+                    if (i >= 4 && !pastAll) return; // newest 4; the rest behind See all
                     html += `<div class="archive-item">
                         <input type="checkbox" class="archive-checkbox" value="${i}">
                         <div class="archive-info">
@@ -7721,7 +7729,7 @@ function hideCartHoleHeader() {
                         <button class="btn-secondary" style="width:auto; padding: 8px 12px; margin:0; font-size: 12px;" onclick="showArchivedCard(${i})">View</button>
                     </div>`;
                 });
-                if (archiveRows.length > 5) html += `<button type="button" class="hist-more" id="past-more" onclick="pastAll = !pastAll; renderArchiveList(cloudIndexCache())">${pastAll ? 'Show fewer ▴' : `See all ${archiveRows.length} rounds ▾`}</button>`;
+                if (archiveRows.length > 4) html += `<button type="button" class="hist-more" id="past-more" onclick="pastAll = !pastAll; renderArchiveList(cloudIndexCache())">${pastAll ? 'Show fewer ▴' : `See all ${archiveRows.length} rounds ▾`}</button>`;
             }
             document.getElementById('archive-list-container').innerHTML = html;
         }
@@ -7874,7 +7882,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-10.1';
+        const APP_VERSION = '2026-12-10.3';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
@@ -7962,7 +7970,7 @@ function hideCartHoleHeader() {
                     ['Teams', `${v('group-count')} × ${v('players-per-group')}`],
                     ['Team games', formats.length && !$('om-only').checked ? `${formats.join(', ')} · $${v('bet-amount')} a bet` : 'None'],
                     ['Skins', +v('skins-amount') ? `$${v('skins-amount')}` : 'None'],
-                    ['Our Match', om ? `$${v('om-nassau')} Nassau · $${v('om-ball')} 1st→2nd${$('om-nassau-net').checked ? ' · net' : ''}` : 'Off'],
+                    ['Big 💰 Match', om ? `$${v('om-nassau')} Nassau · $${v('om-ball')} 1st→2nd${$('om-nassau-net').checked ? ' · net' : ''}` : 'Off'],
                     ['Side bets', sb ? `${sb}` : 'None'],
                     ['Carts', v('is-scrambled') === 'yes' ? 'Scramble' : 'Ride with team'],
                     ['Entry fee', ($('live-buyin-display')?.innerText || '').replace(/entry fee/i, '').trim()],
@@ -7972,8 +7980,8 @@ function hideCartHoleHeader() {
 
             // ---------- Standings / Results tabs ----------
             const TABS = {
-                'step-dashboard': { top: ['dashboard-all-games', 'dashboard-scorecards'], Board: ['dashboard-cart-progress', 'dashboard-payouts', 'dashboard-more'], 'Our Match': ['dashboard-our-match'], 'Side bets': ['dashboard-side-bets'], Cards: ['rv-cards-step-dashboard'] },
-                'step-9': { top: ['archived-all-games', 'archived-card-container'], Board: ['archived-payout-summary-container', 'archived-more'], 'Our Match': ['archived-our-match-container'], 'Side bets': ['archived-side-bets'], Cards: ['rv-cards-step-9'] },
+                'step-dashboard': { top: ['dashboard-all-games', 'dashboard-scorecards'], Board: ['dashboard-cart-progress', 'dashboard-payouts', 'dashboard-more'], 'Big 💰 Match': ['dashboard-our-match'], 'Side bets': ['dashboard-side-bets'], Cards: ['rv-cards-step-dashboard'] },
+                'step-9': { top: ['archived-all-games', 'archived-card-container'], Board: ['archived-payout-summary-container', 'archived-more'], 'Big 💰 Match': ['archived-our-match-container'], 'Side bets': ['archived-side-bets'], Cards: ['rv-cards-step-9'] },
             };
             const tabPick = {};
             window.rvTab = function (screen, name) { tabPick[screen] = name; applyTabs(screen); };
@@ -7985,7 +7993,7 @@ function hideCartHoleHeader() {
                 // An Our Match round has its own buttons (1st ball / Nassau / Scorecards): no tabs here
                 if (isOurMatchOnly(rd)) {
                     $('rv-dtabs-' + screen)?.remove(); $('rv-cards-' + screen)?.remove();
-                    ['Board', 'Our Match', 'Side bets'].forEach(n => cfg[n].forEach(id => { let el = $(id); if (el) el.style.display = ''; }));
+                    ['Board', 'Big 💰 Match', 'Side bets'].forEach(n => cfg[n].forEach(id => { let el = $(id); if (el) el.style.display = ''; }));
                     return;
                 }
                 // Cards get their own tab; the folded copies elsewhere are hidden by CSS
@@ -7995,13 +8003,13 @@ function hideCartHoleHeader() {
                 // the top box keeps only the Our Match result, not a second set of cards
                 let topCards = $(cfg.top[1]);
                 if (topCards && !topCards.querySelector('.om-final-banner')) topCards.innerHTML = '';
-                let names = ['Board', 'Our Match', 'Side bets', 'Cards'].filter(n => n === 'Cards' || cfg[n].some(hasContent));
+                let names = ['Board', 'Big 💰 Match', 'Side bets', 'Cards'].filter(n => n === 'Cards' || cfg[n].some(hasContent));
                 let spectator = new URLSearchParams(location.search).get('spectator') === 'true';
                 let pick = names.includes(tabPick[screen]) ? tabPick[screen] : spectator ? 'Cards' : names[0];
                 let bar = $('rv-dtabs-' + screen);
                 if (!bar) { bar = document.createElement('div'); bar.id = 'rv-dtabs-' + screen; bar.className = 'rv-dtabs'; $(cfg.Board[0]).before(bar); }
                 bar.innerHTML = names.map(n => `<button type="button" class="${n === pick ? 'on' : ''}" onclick="rvTab('${screen}', '${n}')">${n}</button>`).join('');
-                ['Board', 'Our Match', 'Side bets', 'Cards'].forEach(n => cfg[n].forEach(id => { let el = $(id); if (el) el.style.display = n === pick ? '' : 'none'; }));
+                ['Board', 'Big 💰 Match', 'Side bets', 'Cards'].forEach(n => cfg[n].forEach(id => { let el = $(id); if (el) el.style.display = n === pick ? '' : 'none'; }));
             }
             let _view = window.viewDashboard;
             window.viewDashboard = function () { let r = _view.apply(this, arguments); try { applyTabs('step-dashboard'); } catch (e) { console.error(e); } return r; };
@@ -8018,7 +8026,7 @@ function hideCartHoleHeader() {
                     let everyone = allRealPlayers(), seq = getHoleSequence();
                     let thru = 0; for (let h of seq) { if (!everyone.every(x => scoresDb[x.g]?.[x.p]?.[h])) break; thru++; }
                     today = `<div class="rv-today"><div class="rv-today-top"><span>Round in progress</span><span class="rv-pill">${thru ? `thru ${thru}` : 'just started'}</span></div>
-                        <h3>${roundData.course.name.replace(/\s*\(.*\)$/, '')}</h3><p>${formatRoundDate(roundData.date)} · ${roundData.groups.length} teams of ${Math.max(...roundData.groups.map(g => g.players.length))}${roundData.ourMatch ? ' · Our Match on' : ''}</p>
+                        <h3>${roundData.course.name.replace(/\s*\(.*\)$/, '')}</h3><p>${formatRoundDate(roundData.date)} · ${roundData.groups.length} teams of ${Math.max(...roundData.groups.map(g => g.players.length))}${roundData.ourMatch ? ' · Big 💰 Match on' : ''}</p>
                         <div class="rv-today-btns"><button type="button" onclick="goLiveScoring()">Continue scoring</button><button type="button" class="ghost" onclick="goLiveStandings()">Standings</button></div></div>`;
                 } else if (signupIsCurrent()) {
                     let r = Object.values(signup.responses || {}), ins = r.filter(x => x.status === 'in').length, outs = r.filter(x => x.status === 'out').length;
@@ -8027,7 +8035,7 @@ function hideCartHoleHeader() {
                         <div class="rv-today-btns"><button type="button" onclick="startNewRound('tournament')">Start round</button><button type="button" class="ghost" onclick="whosBack = 'step-home'; openWhosPlaying()">Who's playing</button></div></div>`;
                 } else {
                     today = `<div class="rv-today"><div class="rv-today-top"><span>No round going</span></div><h3>Ready when you are</h3><p>Send a sign-up link from Who's playing, or start one now.</p>
-                        <div class="rv-today-btns"><button type="button" onclick="startNewRound('tournament')">＋ Tournament</button><button type="button" class="ghost" onclick="startNewRound('om')">Our Match</button></div></div>`;
+                        <div class="rv-today-btns"><button type="button" onclick="startNewRound('tournament')">＋ Tournament</button><button type="button" class="ghost" onclick="startNewRound('om')">Big 💰 Match</button></div></div>`;
                 }
                 let last = Object.entries(roundHistory).filter(([, r]) => !r.excluded).sort((a, b) => (b[1].at || 0) - (a[1].at || 0))[0];
                 let lastHTML = '';

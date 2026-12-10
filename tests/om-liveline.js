@@ -40,7 +40,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
       ok(!r.redLine && /press available for Brent & Bart/.test(r.red) && r.plain, `${tag} the red box only says a press is available; the Nassau line is in its own plain box`);
       ok(r.keypadBottom <= r.h, `${tag} keypad still fits: ends at ${r.keypadBottom}px of ${r.h}px`);
       const nav = await page.evaluate(() => ({ arrows: [...document.querySelectorAll('#step-3 .hole-nav-btn')].some(b => b.offsetParent), big: !!document.getElementById('current-hole-display-top').offsetParent, label: document.getElementById('current-par-display-top').textContent, cur: document.querySelector('#admin-hole-strip .strip-hole.current')?.getBoundingClientRect().height }));
-      ok(!nav.arrows && !nav.big && nav.label === `Our Match · Hole ${seq[12]} · Par ${await page.evaluate(h => roundData.course.pars[h - 1], seq[12])}` && nav.cur >= 50, `${tag} no arrows or big number; label "${nav.label}", current hole circle ${nav.cur}px`);
+      ok(!nav.arrows && !nav.big && nav.label === `Big 💰 Match · Hole ${seq[12]} · Par ${await page.evaluate(h => roundData.course.pars[h - 1], seq[12])}` && nav.cur >= 50, `${tag} no arrows or big number; label "${nav.label}", current hole circle ${nav.cur}px`);
       // Brent & Bart press the back: nothing left to press → no red box, the line stays
       await page.evaluate(k => { matchPresses = { ...matchPresses, [k]: { B: getHoleSequenceFor(roundData)[10] } }; activeTournamentRef.update({ matchPresses }); updateOurMatchAlert(); }, seq[0] === 10 ? 'front' : 'back');
       await page.waitForTimeout(200);

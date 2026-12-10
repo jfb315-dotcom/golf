@@ -28,7 +28,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // Same player twice: blocked
   await page.selectOption('#om-b2', '2-1');
   await page.click('#btn-step2-next'); await page.waitForTimeout(200);
-  ok(dialogs.some(d => d.includes('Our Match needs 4')), 'blocked when a player is picked twice');
+  ok(dialogs.some(d => d.includes('Big 💰 Match needs 4')), 'blocked when a player is picked twice');
   await page.selectOption('#om-a1', '1-1'); await page.selectOption('#om-a2', '1-3');
   await page.selectOption('#om-b1', '2-1'); await page.selectOption('#om-b2', '2-2');
   await page.screenshot({ path: __dirname + '/shots/om-roster.png', fullPage: true });

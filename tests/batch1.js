@@ -71,7 +71,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.evaluate(() => document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active')));
   ok(Object.keys(await page.evaluate(() => window.__docs.archive_index.rounds)).length === 1 && await page.evaluate(() => JSON.parse(localStorage.getItem('tournamentArchive')).length) === 1, 're-finalize replaces the round, no duplicate');
   // money screen
-  await page.evaluate(() => showScreen('step-home')); await page.click('.home-tile:has-text("Money")'); await page.waitForTimeout(200);
+  await page.evaluate(() => showScreen('step-home')); await page.click('.home-tile[onclick="openMoneyScreen()"]'); await page.waitForTimeout(200);
   const rows = await page.$$eval('.money-row', e => e.map(x => x.querySelector('.dash-row-line').textContent.replace(/\s+/g, ' ').trim()));
   console.log(rows);
   ok(rows.length === 6, 'money ledger lists 6 players');

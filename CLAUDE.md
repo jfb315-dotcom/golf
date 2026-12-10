@@ -9,7 +9,7 @@ A phone web app John uses to run golf for his group: sign-ups, balanced teams, l
 - **Users:** John (the organizer, non-technical) on an iPhone, and his players on iPhones. Everything is judged on a phone screen.
 
 ## Home (real app)
-- **Every item is a square**, 3 across (`.home-tiles` / `.home-tile`): ＋ New tournament is a wide bar above, then Our Match, Players, Money, Past rounds, Courses & tees, Alerts, How it works, Change PIN, Color theme. Color theme's real `<select>` sits invisibly over its square, so a tap opens the phone's own list. **Sign out** is a small link under the squares with the signed-in email (`#signout-row`). `tests/home-squares.js`.
+- **Every item is a square**, 3 across (`.home-tiles` / `.home-tile`): ＋ New tournament is a wide bar above, then Big Money 2v2 (Our Match), Players, Money, Past rounds, Courses & tees, Alerts, How it works, Change PIN, Color theme. Color theme's real `<select>` sits invisibly over its square, so a tap opens the phone's own list. **Sign out** is a small link under the squares with the signed-in email (`#signout-row`). `tests/home-squares.js`.
 - **Who's playing is off Home** (Dec 2026: John doesn't use the sign-up link). It is still reached from New tournament's **✓ Who's playing?** button and the test copy. He may want the square back; it's one line in `#step-home .home-tiles`.
 
 ## Scoring screen look (real app)
@@ -57,7 +57,7 @@ A phone web app John uses to run golf for his group: sign-ups, balanced teams, l
 - Comments say *why*, in plain words, one line. Match the surrounding style (long single-line CSS rules, `let`, arrow functions).
 - Adding a file the app loads: add it to `APP_FILES` in `sw.js` and bump `CACHE`. Changing a `card-*.png`: add `?v=N` to its `og:image` so Messages refetches it.
 - Saved-player lists share one order, `playerOrder()` from `playerSort` (Played = most rounds, default; A–Z; Index, best first; Recent), remembered in `localStorage.jbGolfPlayerSort`: Players, **+ Add from saved players** (the roster picker, which has the same `[data-sortbar]` buttons) and Who's playing (after the ones who said In). Players rows show rounds played. Our Match roster has one tee time (Team 1's); both carts get it.
-- Past rounds: the list shows the 5 newest rounds, then **See all N rounds** (`#past-more`, `pastAll`, reset each time it's opened from Home, kept while looking at a round). It has a sticky `‹ Home` (`#past-home-top`); a round's `‹ Past rounds` is sticky (`#archived-top`) and `backToPastRounds()` restores the list's scroll (`pastListScroll`). Both bars are solid from the very top with 14px above the link, because on an iPhone the top of the screen is a grey status-bar blur and a link stuck at `top: 0` sat under it.
+- Past rounds: the list shows the 4 newest rounds (John's pick), then **See all N rounds** (`#past-more`, `pastAll`, reset each time it's opened from Home, kept while looking at a round). It has a sticky `‹ Home` (`#past-home-top`); a round's `‹ Past rounds` is sticky (`#archived-top`) and `backToPastRounds()` restores the list's scroll (`pastListScroll`). Both bars are solid from the very top with 14px above the link, because on an iPhone the top of the screen is a grey status-bar blur and a link stuck at `top: 0` sat under it. The list's box has 22px above it so the logo doesn't sit on its gold edge.
 - Courses: built-in cards are `courseDatabase` (pars) and `builtInTees`, checked against the club's printed card. Courses added or changed on the phone are `localStorage.customCourses` (phone only); an entry with a built-in key replaces that card until **↺ Use the original card**. Add / change / delete live in Courses & tees (`startCourseEdit`, `deleteCourse`). Tee changes are shared through `course_tees`.
 - Never add `start_url` to a manifest: each Home Screen icon must keep the link it was saved from.
 
@@ -73,6 +73,7 @@ A phone web app John uses to run golf for his group: sign-ups, balanced teams, l
 - The scoring screen must never scroll or shift while scores are entered (no `scrollIntoView`, no smooth scrolling there).
 
 ## Words to use (John's vocabulary)
+- **Big 💰 Match** is what the app calls Our Match everywhere people see it (Dec 2026, John's pick); the Home square alone says **Big Money · 2v2** (gold $ coin, dollar bills drifting behind, `.home-om .bm-*`). Code, ids and comments still say Our Match / `om`. Tests match the wording, so a rename means updating them.
 - **Pair**, never "side" (side means front/back nine). **Our Match**, **1st ball goes to 2nd ball**, **Nassau**, **press**, **Standings**, **How it works**, **JB Golf** (scoring icon), **JB Live** (follow-along icon; was "JB Watch"), **test copy**.
 
 ## Our Match facts

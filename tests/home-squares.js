@@ -22,7 +22,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(tiles.every(t => t.right <= w), `${w}px: nothing runs off the screen`);
     ok(!(await page.$$eval('#step-home button, #step-home label', els => els.some(e => e.offsetParent && /Who's playing/.test(e.textContent)))), `${w}px: Who's playing is not on Home`);
     ok(!(await page.$('#step-home .list-row')), `${w}px: no line links left at the bottom`);
-    for (const n of ['Our Match', 'Players', 'Money', 'Past rounds', 'Courses & tees', 'How it works', 'Change PIN', 'Color theme']) ok(tiles.some(t => t.t === n), `${w}px: ${n} square`);
+    for (const n of ['Big Money', 'Players', 'Money', 'Past rounds', 'Courses & tees', 'How it works', 'Change PIN', 'Color theme']) ok(tiles.some(t => t.t === n), `${w}px: ${n} square`);
+    const bm = await page.evaluate(() => { const t = document.querySelector('#step-home .home-om'); return { coin: t.querySelector('.bm-coin')?.textContent, pill: t.querySelector('.bm-pill')?.textContent, bills: t.querySelectorAll('.bm-float em').length, anim: getComputedStyle(t.querySelector('.bm-float em')).animationName, pillColor: getComputedStyle(t.querySelector('.bm-pill')).color, pillBg: getComputedStyle(t.querySelector('.bm-pill')).backgroundColor }; });
+    ok(bm.coin === '$' && bm.pill === '2v2' && bm.bills >= 4 && bm.anim === 'bm-drift' && bm.pillColor !== bm.pillBg, `${w}px: Big Money square has the gold $ coin, a 2v2 tag and dollar bills drifting behind: ` + JSON.stringify(bm));
+    ok(!(await page.evaluate(() => document.getElementById('step-home').innerText.includes('Our Match'))), `${w}px: Home no longer says Our Match`);
     // theme square: the select covers it and changing it updates the label
     const cover = await page.evaluate(() => { const l = document.querySelector('.home-theme').getBoundingClientRect(), s = document.getElementById('app-theme-selector').getBoundingClientRect(); return Math.abs(l.width - s.width) <= 3 && Math.abs(l.height - s.height) <= 3; });
     ok(cover, `${w}px: tapping anywhere on Color theme opens the theme list`);
@@ -41,7 +44,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(h >= 44, `${w}px: Sign out is easy to tap (${h}px)`);
     await page.screenshot({ path: __dirname + `/shots/home-squares-${w}.png`, fullPage: true });
     // squares still open their screens
-    await page.click('#step-home .home-tile.home-om'); ok(await page.isVisible('#step-1'), `${w}px: Our Match opens setup`);
+    await page.click('#step-home .home-tile.home-om'); ok(await page.isVisible('#step-1'), `${w}px: Big Money opens the match setup`);
     await page.click('#step-1 .back-link-top');
     await page.click('.home-new'); ok(await page.isVisible('#step-1 .whos-btn'), `${w}px: Who's playing still in New tournament`);
     await page.click('#step-1 .back-link-top');
