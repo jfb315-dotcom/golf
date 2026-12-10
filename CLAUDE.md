@@ -73,7 +73,7 @@ A phone web app John uses to run golf for his group: sign-ups, balanced teams, l
 - The scoring screen must never scroll or shift while scores are entered (no `scrollIntoView`, no smooth scrolling there).
 
 ## Words to use (John's vocabulary)
-- **Big 💰 Match** is what the app calls Our Match everywhere people see it (Dec 2026, John's pick); the Home square alone says **Big Money · 2v2** (gold $ coin, dollar bills drifting behind, `.home-om .bm-*`). Code, ids and comments still say Our Match / `om`. Tests match the wording, so a rename means updating them.
+- **Big 💰 Match** is what the app calls Our Match everywhere people see it (Dec 2026, John's pick); the Home square says **Big Money Match** on two lines with a **2v2** tag (Dec 10, John's pick "A"): 10 dollar bills falling, the gold $ coin flipping every 3 s and a gold shine sweeping across every 3.5 s (`.home-om .bm-*`, `bm-fall`/`bm-flip`/`bm-shine`; off with reduced motion). The old slow drift was too subtle to see. Code, ids and comments still say Our Match / `om`. Tests match the wording, so a rename means updating them.
 - **Pair**, never "side" (side means front/back nine). **Our Match**, **1st ball goes to 2nd ball**, **Nassau**, **press**, **Standings**, **How it works**, **JB Golf** (scoring icon), **JB Live** (follow-along icon; was "JB Watch"), **test copy**.
 
 ## Our Match facts
