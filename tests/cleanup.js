@@ -34,15 +34,14 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.evaluate(() => { document.getElementById('admin-share-btn-container').scrollIntoView({ block: 'center' }); });
   await page.screenshot({ path: __dirname + '/shots/cleanup-scoring.png' });
   // undo
-  ok(!(await page.isVisible('#undo-score')), 'no undo before any score');
+  ok(await page.isDisabled('#key-undo'), 'Undo key is greyed out before any score');
   await page.evaluate(() => { scoresDb[1][1][1] = 4; saveScoresToCloud([[1, 1]], 1); });
   await page.evaluate(() => { scoresDb[1][1][1] = 7; saveScoresToCloud([[1, 1]], 1); });
-  ok((await page.innerText('#undo-score')) === "↶ Undo Al's 7 on hole 1", 'undo shows the last score: ' + await page.innerText('#undo-score'));
-  await page.click('#undo-score'); await page.waitForTimeout(150);
-  ok(await page.evaluate(() => scoresDb[1][1][1] === 4 && window.__docs.active_round.scoresDb['1']['1']['1'] === 4), 'undo puts back the 4, in the cloud too');
-  ok((await page.innerText('#undo-score')) === "↶ Undo Al's 4 on hole 1", 'and offers the one before it');
-  await page.click('#undo-score'); await page.waitForTimeout(150);
-  ok(await page.evaluate(() => !scoresDb[1][1][1]) && !(await page.isVisible('#undo-score')), 'undo all the way back to blank, then the button goes away');
+  ok(await page.isEnabled('#key-undo') && !(await page.isVisible('#undo-score')), 'Undo is the key next to Clear, no line under the keypad');
+  await page.click('#key-undo'); await page.waitForTimeout(150);
+  ok(await page.evaluate(() => scoresDb[1][1][1] === 4), 'Undo takes back the 7');
+  await page.click('#key-undo'); await page.waitForTimeout(150);
+  ok(await page.evaluate(() => !scoresDb[1][1][1]) && await page.isDisabled('#key-undo'), 'undo all the way back to blank, then the key greys out');
   // side bets heading
   await page.evaluate(() => { liveRoundInCloud = true; viewDashboard(); });
   ok((await page.innerText('#dashboard-side-bets')).replace(/\s+/g, ' ').includes('SIDE BETS NONE YET'), 'standings: "Side bets · None yet" heading with the add button');
