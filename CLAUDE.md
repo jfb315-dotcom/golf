@@ -13,7 +13,7 @@ A phone web app John uses to run golf for his group: sign-ups, balanced teams, l
 - **Who's playing is off Home** (Dec 2026: John doesn't use the sign-up link). It is still reached from New tournament's **✓ Who's playing?** button and the test copy. He may want the square back; it's one line in `#step-home .home-tiles`.
 
 ## Scoring screen look (real app)
-- Number keys are rounded squares like Home (`--fill-soft`, radius 16); **par stays orange** (`.par-key`), so it is the only orange key. Under Standings, the old line links are a row of 4 squares (`#admin-share-btn-container.score-links`, reusing `.home-tile`): Share & message (`#share-hub-label`, says **Send the match** in an Our Match round), Home, Edit setup, Finalize round (red). Tests click them by `onclick`.
+- Number keys are rounded squares like Home (`--fill-soft`, radius 16); **par stays orange** (`.par-key`), so it is the only orange key. Under Standings, the old line links are a row of 4 squares (`#admin-share-btn-container.score-links`, reusing `.home-tile`): in John's order Home, Edit setup, Share & message (`#share-hub-label`, says **Send the match** in an Our Match round), Finalize round (red). Tests click them by `onclick`.
 
 ## Map
 - `index.html` — the app. Order inside: `<style>` → screens (`<div id="step-…" class="screen">`) → modals (`.modal-overlay`) → one big `<script>` → a second `<script>` for the test copy's layouts.
@@ -62,7 +62,7 @@ A phone web app John uses to run golf for his group: sign-ups, balanced teams, l
 - Never add `start_url` to a manifest: each Home Screen icon must keep the link it was saved from.
 
 ## Design rules
-- **Colours come from theme variables only:** `--bg-dark` (page), `--bg-card`, `--text-main`, `--text-muted`, `--accent-gold` (the one accent), `--on-accent` (text on the accent), `--fill-soft` / `--fill` / `--fill-strong` (panels), `--line` (dividers), `--good`, `--bad`, `--border-color`, `--band-*`, `--head-bg`. Seven themes in `appThemes` (five dark, two light); a hard-coded colour will break on the light ones. For a tint use `color-mix(in srgb, var(--accent-gold) 16%, transparent)`. Team colours: `teamColor(group)`, never `group.color`.
+- **Colours come from theme variables only:** `--bg-dark` (page), `--bg-card`, `--text-main`, `--text-muted`, `--accent-gold` (the one accent), `--on-accent` (text on the accent), `--fill-soft` / `--fill` / `--fill-strong` (panels), `--line` (dividers), `--good`, `--bad`, `--border-color`, `--band-*`, `--head-bg`. Seven themes in `appThemes` (five dark, two light); Clubhouse's page is a deeper cream (`#e9e5da`) with near-white squares and firmer lines because John found it "too white, no definition"; a hard-coded colour will break on the light ones. For a tint use `color-mix(in srgb, var(--accent-gold) 16%, transparent)`. Team colours: `teamColor(group)`, never `group.color`.
 - **Font:** `'Segoe UI', Tahoma, sans-serif` (system font on iPhone); `ui-monospace` only for bet strings like `+2 +1 E`.
 - **Type:** page title `.clean-title` 34px; section labels (`.clean-eyebrow`, `.field-label`, `.dash-section-title`) 13px bold uppercase, letter-spacing .12–.14em, muted; rows 16–17px; notes (`.payout-note`, `.clean-sub`) 13–15px muted. Money: `+$50` / `−$50` via `formatMatchMoney` (real minus sign).
 - **Spacing:** page padding 15px; `.screen.clean` max-width 600px (Standings 1000px); new section `margin-top` 24–28px; rows divided by `1px solid var(--line)`; gaps 8/12/14px.

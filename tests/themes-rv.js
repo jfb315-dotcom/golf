@@ -42,7 +42,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.reload(); await page.waitForTimeout(400);
   ok(await bg() === '#153243' && await page.inputValue('#rv-theme') === 'coastal', 'pick is remembered in the test copy');
   await page.goto('http://app.test/?beta=0'); await page.waitForTimeout(400);
-  ok(await bg() === '#f7f6f1', 'real app keeps its own theme (Clubhouse)');
+  ok(await bg() === '#e9e5da', 'real app keeps its own theme (Clubhouse)');
   await browser.close();
   console.log(fails ? `${fails} FAILED` : 'ALL PASS'); process.exit(fails ? 1 : 0);
 })();
