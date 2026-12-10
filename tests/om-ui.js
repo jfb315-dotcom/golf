@@ -77,7 +77,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 
   // Edit setup mid-round, save, presses and sides survive
   await page.click('text=BACK TO SCORING');
-  await page.click('text=Edit setup / rosters'); await page.waitForTimeout(150);
+  await page.click('#step-3 [onclick="editMidRound()"]'); await page.waitForTimeout(150);
   ok(await page.isChecked('#om-enabled'), 'edit: switch restored');
   await page.click('#step-1 .bar-primary[onclick="goToStep2()"]'); await page.waitForTimeout(150);
   ok(await page.inputValue('#om-a2') === '1-2' && (await page.$eval('#om-a2', s => s.selectedOptions[0].text)).startsWith('Ace'), 'edit: Ace still picked');

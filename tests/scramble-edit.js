@@ -35,7 +35,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // A different phone (fresh storage, no roster cache) edits mid-round
   page = await open(before);
   await page.evaluate(() => localStorage.clear());
-  await page.click('text=Edit setup / rosters'); await page.waitForTimeout(200);
+  await page.click('#step-3 [onclick="editMidRound()"]'); await page.waitForTimeout(200);
   ok(await page.inputValue('#group-count') === '2' && await page.inputValue('#players-per-group') === '4', 'setup shows the live 2 teams of 4');
   await page.fill('#skins-amount', '15');
   await page.click('#step-1 .bar-primary[onclick="goToStep2()"]'); await page.waitForTimeout(200);

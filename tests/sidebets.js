@@ -81,7 +81,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // Edit setup brings it back onto the roster
   await page.evaluate(() => switchScreen('step-dashboard', 'step-3'));
   const rid = await page.evaluate(() => roundData.roundId);
-  await page.click('text=Edit setup / rosters'); await page.waitForTimeout(150);
+  await page.click('#step-3 [onclick="editMidRound()"]'); await page.waitForTimeout(150);
   await page.click('#step-1 .bar-primary[onclick="goToStep2()"]'); await page.waitForTimeout(150);
   ok(await page.evaluate(() => [...document.querySelectorAll('#side-bets-list select')].map(s => s.value).join()) === '1-1,2-1,1-2,2-2' && await page.isChecked('#sb-birdies-0'), 'edit setup shows the side bet as set');
   await page.click('#btn-step2-next'); await page.waitForTimeout(300);

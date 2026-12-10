@@ -22,7 +22,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.click('#btn-step2-next'); await page.waitForTimeout(300);
   ok(!(await page.evaluate(() => window.__doc.roundData.ourMatch)), 'round started without Our Match');
   // Turn it on mid-round
-  await page.click('text=Edit setup / rosters'); await page.waitForTimeout(150);
+  await page.click('#step-3 [onclick="editMidRound()"]'); await page.waitForTimeout(150);
   await page.check('#om-enabled');
   await page.click('#step-1 .bar-primary[onclick="goToStep2()"]'); await page.waitForTimeout(150);
   await page.screenshot({ path: __dirname + '/shots/om-default.png', fullPage: true });

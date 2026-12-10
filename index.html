@@ -165,8 +165,8 @@
         .stroke-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); margin-left: 6px; vertical-align: middle; }
         .team-tag { font-size: 12px; font-weight: bold; margin-left: 6px; }
         .score-keypad { position: sticky; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: var(--bg-dark); }
-        .score-keypad button { height: 48px; border: 2px solid var(--accent-gold); border-radius: 24px; background: transparent; color: var(--accent-gold); font-size: 24px; font-weight: 800; margin: 0; padding: 0; cursor: pointer; }
-        .score-keypad button:active, .score-keypad button.par-key { background: var(--accent-gold); color: var(--on-accent); }
+        .score-keypad button { height: 48px; border: 1px solid var(--line); border-radius: 16px; background: var(--fill-soft); color: var(--text-main); font-size: 24px; font-weight: 800; margin: 0; padding: 0; cursor: pointer; }
+        .score-keypad button:active, .score-keypad button.par-key { background: var(--accent-gold); border-color: transparent; color: var(--on-accent); }
         .score-keypad .key-clear { grid-column: span 2; background: transparent; border-color: var(--border-color); color: var(--text-muted); font-size: 16px; font-weight: 700; }
         .score-keypad .key-clear:active { background: var(--fill); color: var(--text-main); }
 
@@ -339,6 +339,11 @@
         .home-tile.home-om { background: var(--bg-card); border: 0; box-shadow: inset 0 0 0 2px var(--accent-gold); }
         /* The real theme list sits invisibly over the whole square, so a tap opens the phone's own picker */
         .clean .home-theme select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+        .score-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+        .score-links .home-tile { padding: 4px; }
+        .score-links .home-tile i { font-size: 24px; }
+        .score-links .home-tile b { font-size: 12.5px; }
+        .score-links .home-tile.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
         .home-signout { margin: 4px 0 0; text-align: center; font-size: 15px; color: var(--text-muted); }
         .home-signout .text-link { display: inline; width: auto; min-height: 44px; margin: 0; padding: 0 4px; background: none; border: 0; color: var(--text-main); font-size: 15px; text-decoration: underline; text-transform: none; }
         .reopen-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--fill); color: var(--text-main); font-size: 14px; }
@@ -1107,11 +1112,12 @@
             <button type="button" class="list-row" onclick="shareSpectatorLink()">Share live leaderboard (watch only) <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         </div>
         
-        <div id="admin-share-btn-container" class="list-rows">
-            <button type="button" class="list-row" id="share-hub-row" onclick="openShareHub()"><span id="share-hub-label">📣 Share &amp; message</span> <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
-            <button type="button" class="list-row" onclick="showHome()">Home · players, money, past rounds <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
-            <button type="button" class="list-row" onclick="editMidRound()">Edit setup / rosters <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
-            <button type="button" class="list-row danger-row" onclick="validateAndFinalize()">Finalize / archive round <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        <!-- Same squares as Home -->
+        <div id="admin-share-btn-container" class="score-links">
+            <button type="button" class="home-tile" id="share-hub-row" onclick="openShareHub()"><i>📣</i><b id="share-hub-label">Share &amp; message</b></button>
+            <button type="button" class="home-tile" onclick="showHome()"><i>🏠</i><b>Home</b></button>
+            <button type="button" class="home-tile" onclick="editMidRound()"><i>✏️</i><b>Edit setup</b></button>
+            <button type="button" class="home-tile danger" onclick="validateAndFinalize()"><i>🏁</i><b>Finalize round</b></button>
         </div>
     </div>
 
@@ -1225,7 +1231,7 @@
             <p><b>When the match is over</b>, tap <b>🃏 Scorecard · view or send</b> on Standings (or on the round in Past rounds): a course-style scorecard with every player's scores, a <b>1st/2nd</b> line for each nine showing how every 1st ball bet finished (<i>+2 +1 E</i>) and who won it, the Nassau bets with every press (even ones say <i>Even</i>) and who won each, and the final amount big in the corner. A round that started on 10 is marked in gold. Turn the phone sideways to see it bigger; <b>Send</b> texts it as a picture. Each player's link shows it from their own pair.</p>
             <p><b>On Standings:</b> the top box and the money table say <b>if it ended now</b>: every bet, presses included, counted for whoever is ahead right now (final once the last score is in). Under them, tap <b>1st ball → 2nd</b>, <b>Nassau</b> or <b>Scorecards</b> to see that part. <b>Nassau</b> opens with one box listing every bet, nine by nine in the order you play them (start on 10 and the Back 9 comes first), then Overall: the main bet and each press (who pressed and from which hole), who's up and by how much (<b>+1</b> = your pair up, <b>AS</b> = all square) and what it's worth. At the bottom it counts the bets for your pair (<i>ahead on 2 · behind on 3 · all square on 1</i>) and says <b>Down 1 bet · −$50</b>: every Nassau bet is the same amount. Below that, hole by hole, where every bet stood after each hole (<i>JM 2</i> = Jordia &amp; Mike 2 up), including the Overall bets through both nines. The nine you're playing shows first (once the match is over, the front nine is first again). The number that won each hole is in bold. <b>↑ Pick another view</b> at the end takes you back up to the buttons.</p>
             <p>You keep all four scores. On the scoring screen, tap a hole in the strip of hole numbers to go to it (the one you're on is the big circle; the line above says the hole and its par). A line under the hole numbers says where every Nassau bet still being played stands for your pair, like <i>Back +1 │ Overall −1 · press 5 +1</i> (+1 = up 1, AS = all square); a separate red box appears only when a pair can press. When a pair can press, a <b>PRESS</b> button shows under the money table. Tapping it asks which hole the press <b>starts on</b>: the next hole, or an earlier one if you're putting it in late. Wrong hole? Open <b>Presses made</b> at the bottom and tap <b>Change hole</b>; pressed by mistake, tap <b>Undo</b>. Forgot one altogether? Tap <b>＋ Add a missed press</b> there, pick the pair, the bet and the hole it started on: it only goes in if that pair could have pressed then (behind on that bet, and no press on it yet), otherwise it says why. Only you see these.</p>
-            <p><b>Let the others follow along:</b> on the scoring screen, tap <b>📣 Send the match to the other players</b>. The four players are listed. Tap <b>💬 Text</b> next to each player; each gets a short text with <b>his own link</b>. A player with no number in Players gets <b>Copy link</b> instead.</p>
+            <p><b>Let the others follow along:</b> on the scoring screen, tap the <b>📣 Send the match</b> square under the keypad. The four players are listed. Tap <b>💬 Text</b> next to each player; each gets a short text with <b>his own link</b>. A player with no number in Players gets <b>Copy link</b> instead.</p>
             <p>His link always shows the match <b>from his pair's side</b> (his names first, + when they're up), whoever he's partnered with that day. It's watch only: no scoring, no presses, no alerts. See <b>JB Live</b> below to keep it on his Home Screen.</p>
         </details>
 
@@ -4764,7 +4770,7 @@ function processStep2() {
             container.style.display = omOnly ? 'none' : '';
             document.getElementById('cart-links-row').style.display = omOnly ? 'none' : '';
             // Our Match has one thing to share, so the row says so and goes straight to the players
-            document.getElementById('share-hub-label').textContent = omOnly ? '📣 Send the match to the other players' : '📣 Share & message';
+            document.getElementById('share-hub-label').textContent = omOnly ? 'Send the match' : 'Share & message';
             if (omOnly) { currentTeamFilter = "ALL"; return; }
             
             // We ensure classes are assigned correctly
@@ -7850,7 +7856,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-09.1';
+        const APP_VERSION = '2026-12-09.2';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {

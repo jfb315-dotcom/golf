@@ -25,7 +25,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const cloudBefore = await page.evaluate(() => JSON.stringify(window.__doc));
 
   for (const where of ['setup', 'rosters', 'pairings']) {
-    await page.click('text=Edit setup / rosters'); await page.waitForTimeout(150);
+    await page.click('#step-3 [onclick="editMidRound()"]'); await page.waitForTimeout(150);
     ok(await page.isVisible('#step-1 .edit-round-banner'), `${where}: editing banner shows on setup`);
     if (where === 'setup') await page.screenshot({ path: __dirname + '/shots/edit-banner.png' });
     ok(await page.innerText('#step-1 .edit-round-banner button') === 'Cancel edit', `${where}: banner button says Cancel edit`);
@@ -45,7 +45,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(await page.evaluate(() => sessionStorage.getItem('isEditingMidRound') === null && !document.body.classList.contains('editing-round')), `${where}: no longer in edit mode`);
   }
   // A real edit still works afterwards
-  await page.click('text=Edit setup / rosters'); await page.waitForTimeout(150);
+  await page.click('#step-3 [onclick="editMidRound()"]'); await page.waitForTimeout(150);
   await page.fill('#bet-amount', '30');
   await page.click('#step-1 .bar-primary[onclick="goToStep2()"]'); await page.waitForTimeout(150);
   ok(await page.inputValue('#g1-p1-name') === 'Al', 'roster shows live names again after a cancelled edit');

@@ -88,7 +88,7 @@ async function write(op) {
   await admin.reload(); await admin.evaluate(d => window.__receiveDocs(d), JSON.parse(JSON.stringify(docs))); await admin.waitForTimeout(400);
   const before = JSON.parse(JSON.stringify(docs.active_round.roundData));
   const editing = (async () => {
-    await admin.click('text=Edit setup / rosters');
+    await admin.click('#step-3 [onclick="editMidRound()"]');
     await admin.waitForTimeout(300);
     await admin.fill('#bet-amount', '25');
     await admin.click('text=Next: Rosters'); await admin.waitForTimeout(300);

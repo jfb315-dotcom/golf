@@ -52,7 +52,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const now1 = await page.evaluate(() => calculateOurMatch(roundData, scoresDb, matchPresses).nowMoney);
   ok((await page.innerText('.om-final-banner')).includes(`Brent & John up $${now1} per person`) && (await page.innerText('.om-grid-sum')).includes(`+$${now1}`) && /1st ball goes[\s\S]*\+\$25/.test(await page.innerText('.om-grid')), 'per person: 1st ball $25, and the top box and money table agree on if-it-ended-now ($' + now1 + ')');
   // Edit round keeps Only Our Match on
-  await page.click('text=BACK TO SCORING'); await page.click('text=Edit setup / rosters'); await page.waitForTimeout(150);
+  await page.click('text=BACK TO SCORING'); await page.click('#step-3 [onclick="editMidRound()"]'); await page.waitForTimeout(150);
   ok(await page.isChecked('#om-only'), 'edit: Only Our Match still on');
   // Share results goes to Our Match text
   await page.click('text=Cancel edit').catch(() => {}); await page.waitForTimeout(150);
