@@ -81,7 +81,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   cart.on('pageerror', e => { console.log('PAGE ERROR', e.message); fails++; }); cart.on('dialog', d => d.accept());
   await route(cart); await cart.addInitScript(d => { window.__docsInit = d; }, docs);
   await cart.goto(`http://app.test/?cart=2&r=${rid}`); await cart.waitForTimeout(900);
-  ok(await cart.isVisible('#cart-whole-card') && await cart.evaluate(() => { let r = document.getElementById('cart-whole-card').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height >= 44; }), 'cart phone: Whole card button is on the first screen, no scrolling');
+  ok(await cart.isVisible('#cart-whole-card') && await cart.evaluate(() => { let r = document.getElementById('cart-whole-card').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height >= 60; }), 'cart phone: Whole card button is on the first screen, no scrolling');
   await cart.evaluate(() => { if (typeof closeHomeScreenAsk === 'function') closeHomeScreenAsk(); });
   await cart.click('#cart-whole-card'); await cart.waitForTimeout(200);
   const names = await cart.$$eval('#wholecard-body .qc-head b', x => x.map(e => e.textContent));

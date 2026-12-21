@@ -37,7 +37,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   // Tapping a hole in the list opens it, and the list stays put if scores arrive meanwhile
   await page.click('.hole-list-row >> nth=3'); await page.waitForTimeout(200);
   ok(await page.innerText('.cart-band-hole') === 'Hole 4', 'tapping hole 4 in the list opens hole 4');
-  await page.click('text=‹ All holes / scores'); await page.waitForTimeout(150);
+  await page.click('#cart-all-holes'); await page.waitForTimeout(150);
   await page.evaluate(() => renderScoreEntry()); await page.waitForTimeout(150);
   ok(await page.isVisible('#cart-scorecard-list'), 'list stays open when the screen refreshes');
   await browser.close();

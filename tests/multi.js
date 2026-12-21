@@ -61,7 +61,7 @@ async function write(op) {
       const g = i + 1;
       const onHole = await page.evaluate(() => document.querySelector('.cart-band-hole')?.offsetParent ? document.querySelector('.cart-band-hole').innerText : null);
       if (onHole !== `Hole ${from}`) {
-        if (onHole) await page.click('text=‹ All holes / scores');
+        if (onHole) await page.click('#cart-all-holes');
         await page.click(`.hole-list-row >> nth=${from - 1}`);
       }
       for (let h = from; h <= to; h++) {
