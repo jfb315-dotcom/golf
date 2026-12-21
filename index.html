@@ -365,6 +365,8 @@
         .score-links { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 18px; }
         /* Whole card: a box per hole like the paper card, Front 9 / Back 9 in the order played */
         #wholecard-modal { padding: 8px; }
+        /* At the top of a cart's hole list, so a cart sees it without scrolling past 18 holes */
+        .wc-open { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 52px; margin: 0 0 14px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--accent-gold); background: color-mix(in srgb, var(--accent-gold) 12%, var(--fill-soft)); color: var(--text-main); font-size: 16px; font-weight: 500; text-transform: none; text-align: left; letter-spacing: 0; cursor: pointer; }
         .modal-content.qc-sheet { max-width: 520px; padding: 18px 12px 0; }
         .qc-sheet h2 { margin: 0 0 4px; font-size: 24px; color: var(--text-main); }
         .qc-sub { margin: 0 0 12px; font-size: 14px; color: var(--text-muted); line-height: 1.35; }
@@ -1158,7 +1160,6 @@
 
         <!-- Carts can pass the watch-only leaderboard link along too -->
         <div id="cart-share-row" class="list-rows" style="display:none;">
-            <button type="button" class="list-row" id="cart-whole-card" onclick="openWholeCard()">📝 Whole card · enter or check your card <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
             <button type="button" class="list-row" onclick="shareSpectatorLink()">Share live leaderboard (watch only) <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         </div>
         
@@ -1290,7 +1291,7 @@
             <p>Each cart enters its own scores. You can score any team from your phone with the <b>CART</b> tabs.</p>
             <p><b>Keypad:</b> tap the number and it moves to the next player, then the next hole once everyone has a score. Tap a player's box and a new number to fix a score. <b>Clear</b> empties the box you're on.</p>
             <p><b>↶ Undo</b> (next to Clear on the keypad, or between the hole buttons on a cart phone) takes back the last score you entered, even after it moved to the next hole: it goes back to that hole and that player so you can tap the right number.</p>
-            <p><b>📝 Whole card</b> (a square under Standings on your scoring screen; on a cart phone, a line under the holes) shows every player's card like the paper one: a box per hole, Front 9 and Back 9 in the order you play them (start on 10 and the Back 9 is first). Scores already in are filled in, so it's also a quick check. Tap a box and type: it jumps to the next hole (a 1 waits for a second number, so 10 and up work). A score you change turns gold and says what it was. Emptying a box puts its score back. <b>Save</b> puts them all in at once (no alerts for these); <b>Looks good · Close</b> if nothing changed. You see everyone; a cart sees its own players.</p>
+            <p><b>📝 Whole card</b> (a square under Standings on your scoring screen; on a cart phone, and on your CART tabs, a gold-edged button at the top of the list of holes) shows every player's card like the paper one: a box per hole, Front 9 and Back 9 in the order you play them (start on 10 and the Back 9 is first). Scores already in are filled in, so it's also a quick check. Tap a box and type: it jumps to the next hole (a 1 waits for a second number, so 10 and up work). A score you change turns gold and says what it was. Emptying a box puts its score back. <b>Save</b> puts them all in at once (no alerts for these); <b>Looks good · Close</b> if nothing changed. You see everyone (on a CART tab, just that cart); a cart sees its own players.</p>
             <p><b>All holes / scores</b> lists every hole; tap one to open it. <b>Standings</b> is on the scoring screen too.</p>
             <p><b>Standings:</b> during play, the <b>Live</b> box at the top shows each team's score in each game and how far through they are. Then the <b>purse</b>, the <b>leaderboard</b>, <b>team bets won</b> and <b>skins won</b>, then Big 💰 Match and side bets. At the bottom, three buttons open <b>See all the math</b>, <b>Scorecards</b> and <b>Rules</b> (one at a time; tap again to close). Past rounds look the same. Big 💰 Match shows which pair won and how much per person.</p>
             <p><b>📣 Share &amp; message › Text live links to carts</b> lists each cart's players. Tap <b>💬 Text</b> next to each one: he gets <b>his own</b> scorecard link (no number on file? <b>Copy link</b>). Each cart also has <b>Share to a group text</b> if you'd rather send one link to the cart.</p>
@@ -4985,7 +4986,8 @@ function showCartHoleList() {
     let seq = getHoleSequence();
     let html = `<div class="clean-eyebrow">Cart ${cart.id}</div>
         <h2 class="clean-title" style="margin-bottom: 4px;">Scorecard</h2>
-        <p class="clean-sub" style="margin-bottom: 12px;">Tap a hole to enter or fix scores</p>`;
+        <p class="clean-sub" style="margin-bottom: 12px;">Tap a hole to enter or fix scores</p>
+        <button type="button" class="wc-open" id="cart-whole-card" onclick="openWholeCard()"><span>📝 <b>Whole card</b> · type in or check the card</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>`;
 
     // Player names over their score columns, pinned while the holes scroll
     let names = cart.players.map(cp => {
@@ -8006,7 +8008,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-21.2';
+        const APP_VERSION = '2026-12-21.3';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
