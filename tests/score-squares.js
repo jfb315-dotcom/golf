@@ -1,4 +1,4 @@
-// Scoring screen matches Home: square number keys (par orange) and a row of 4 squares instead of line links
+// Scoring screen matches Home: square number keys (par orange) and a row of 5 squares instead of line links
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const fs = require('fs');
 const stub = fs.readFileSync(__dirname + '/stub.js', 'utf8');
@@ -21,7 +21,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     await page.evaluate(() => saveRosterCache());
     await page.click('#btn-step2-next'); await page.waitForTimeout(500);
     const sq = await page.$$eval('#admin-share-btn-container > button', els => els.filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, y: Math.round(r.y), right: r.right }; }));
-    ok(sq.length === 4 && sq.every(s => Math.abs(s.w - s.h) <= 1) && new Set(sq.map(s => s.y)).size === 1 && sq.every(s => s.right <= w), `${w}px: 4 squares in one row under Standings`);
+    ok(sq.length === 5 && sq.every(s => Math.abs(s.w - s.h) <= 1) && new Set(sq.map(s => s.y)).size === 1 && sq.every(s => s.right <= w), `${w}px: 5 squares in one row under Standings`);
     ok(!(await page.$('#admin-share-btn-container .list-row')), `${w}px: no line links left`);
     for (const fn of ['openShareHub()', 'showHome()', 'editMidRound()', 'validateAndFinalize()']) ok(await page.isVisible(`#admin-share-btn-container [onclick="${fn}"]`), `${w}px: square for ${fn}`);
     const keys = await page.$$eval('.score-keypad > button:not(.key-clear)', els => els.map(e => { const c = getComputedStyle(e); return { r: parseFloat(c.borderTopLeftRadius), bg: c.backgroundColor, par: e.classList.contains('par-key') }; }));
