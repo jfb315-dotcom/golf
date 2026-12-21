@@ -51,6 +51,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     ok(r.balls.startsWith(start === 'back' ? 'Back 9:' : 'Front 9:') && r.ballsOk, `${tag} 1st/2nd line for each nine, in play order, bets as they finished: ${r.balls}`);
     ok(r.start === (start === 'back' ? 10 : 1), `${tag} the card knows where the round started (${r.start})`);
     ok(r.even === 1, `${tag} a press that came out even is still listed`);
+    // Send: a small JPEG, picture only (a big PNG with a title showed in Messages but failed to send)
+    await page.waitForTimeout(300);
+    const sh = await page.evaluate(async () => { let got = null; navigator.canShare = () => true; navigator.share = d => { got = d; return Promise.resolve(); };
+      sendScorecardImage(); let f = got?.files?.[0]; return { keys: got ? Object.keys(got).join() : 'none', type: f?.type, name: f?.name, size: f?.size || 0, save: !!document.getElementById('card-save') }; });
+    ok(sh.keys === 'files' && sh.type === 'image/jpeg' && /\.jpg$/.test(sh.name) && sh.size > 20000 && sh.size < 1000000 && sh.save, `${tag} Send shares only a JPEG under 1 MB (${sh.keys}, ${sh.type}, ${Math.round(sh.size / 1024)} KB), Save to Photos button there`);
     fs.writeFileSync(__dirname + `/shots/om-scorecard-${start === 'back' ? 10 : 1}.png`, Buffer.from(r.src.split(',')[1], 'base64'));
     await page.evaluate(() => document.getElementById('card-modal').classList.remove('active'));
     // a player's link: his pair first
