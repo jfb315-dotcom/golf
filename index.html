@@ -824,7 +824,7 @@
         .card-sheet { width: 100%; max-width: 1000px; max-height: 100%; overflow-y: auto; padding: calc(10px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
         .card-sheet img { display: block; width: 100%; height: auto; border-radius: 10px; }
         .card-hint { margin: 0 4px 8px; font-size: 14px; color: var(--text-muted); text-align: center; }
-        .card-actions { display: flex; gap: 10px; margin-top: 10px; } .card-actions > * { flex: 1; margin: 0; }
+        .card-actions { display: flex; gap: 8px; margin-top: 10px; } .card-actions > * { flex: 1; width: auto; height: 56px; min-height: 0; margin: 0; padding: 0 8px; border-radius: 28px; font-size: 16px; font-weight: 700; line-height: 1.1; text-transform: none; letter-spacing: 0; } .card-actions #card-save { flex: 1.3; }
         .nas-title { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin: 12px 2px 8px; }
         .nas-box { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
         .nas-head { display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px; background: var(--fill-strong); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--text-main); }
@@ -1279,7 +1279,7 @@
                 <li><b>Team birdies:</b> real birdies only, no strokes; eagle counts 2. Each one pays that nine's 1st ball amount.</li>
                 <li><b>The second nine you play is double.</b> Start on 1: $25 on 1–9, $50 on 10–18. Start on 10: $25 on 10–18, $50 on 1–9.</li>
             </ul>
-            <p><b>When the match is over</b>, tap <b>🃏 Scorecard · view or send</b> on Standings (or on the round in Past rounds): a course-style scorecard with every player's scores, a <b>1st/2nd</b> line for each nine showing how every 1st ball bet finished (<i>+2 +1 E</i>) and who won it, the Nassau bets with every press (even ones say <i>Even</i>) and who won each, and the final amount big in the corner. A round that started on 10 is marked in gold. Turn the phone sideways to see it bigger; <b>Send</b> texts it as a picture. Each player's link shows it from their own pair.</p>
+            <p><b>When the match is over</b>, tap <b>🃏 Scorecard · view or send</b> on Standings (or on the round in Past rounds): a course-style scorecard with every player's scores, a <b>1st/2nd</b> line for each nine showing how every 1st ball bet finished (<i>+2 +1 E</i>) and who won it, the Nassau bets with every press (even ones say <i>Even</i>) and who won each, and the final amount big in the corner. A round that started on 10 is marked in gold. Turn the phone sideways to see it bigger; <b>Send</b> texts it as a picture. If a text with it won't go through, tap <b>Save to Photos</b>, pick <b>Save Image</b>, and send it from Photos. Each player's link shows it from their own pair.</p>
             <p><b>On Standings:</b> the top box and the money table say <b>if it ended now</b>: every bet, presses included, counted for whoever is ahead right now (final once the last score is in). Under them, tap <b>1st ball → 2nd</b>, <b>Nassau</b> or <b>Scorecards</b> to see that part. <b>Nassau</b> opens with one box listing every bet, nine by nine in the order you play them (start on 10 and the Back 9 comes first), then Overall: the main bet and each press (who pressed and from which hole), who's up and by how much (<b>+1</b> = your pair up, <b>AS</b> = all square) and what it's worth. At the bottom it counts the bets for your pair (<i>ahead on 2 · behind on 3 · all square on 1</i>) and says <b>Down 1 bet · −$50</b>: every Nassau bet is the same amount. Below that, hole by hole, where every bet stood after each hole (<i>JM 2</i> = Jordia &amp; Mike 2 up), including the Overall bets through both nines. The nine you're playing shows first (once the match is over, the front nine is first again). The number that won each hole is in bold. <b>↑ Pick another view</b> at the end takes you back up to the buttons.</p>
             <p>You keep all four scores. On the scoring screen, tap a hole in the strip of hole numbers to go to it (the one you're on is the big circle; the line above says the hole and its par). A line under the hole numbers says where every Nassau bet still being played stands for your pair, like <i>Back +1 │ Overall −1 · press 5 +1</i> (+1 = up 1, AS = all square); a separate red box appears only when a pair can press. When a pair can press, a <b>PRESS</b> button shows under the money table. Tapping it asks which hole the press <b>starts on</b>: the next hole, or an earlier one if you're putting it in late. Wrong hole? Open <b>Presses made</b> at the bottom and tap <b>Change hole</b>; pressed by mistake, tap <b>Undo</b>. Forgot one altogether? Tap <b>＋ Add a missed press</b> there, pick the pair, the bet and the hole it started on: it only goes in if that pair could have pressed then (behind on that bet, and no press on it yet), otherwise it says why. Only you see these.</p>
             <p><b>Let the others follow along:</b> on the scoring screen, tap the <b>📣 Send the match</b> square under the keypad. The four players are listed. Tap <b>💬 Text</b> next to each player; each gets a short text with <b>his own link</b>. A player with no number in Players gets <b>Copy link</b> instead.</p>
@@ -1611,9 +1611,9 @@
 
     <div id="card-modal" class="modal-overlay card-modal">
         <div class="card-sheet">
-            <p class="card-hint">Turn your phone sideways to see it bigger. Press and hold the picture to save it.</p>
+            <p class="card-hint">Turn your phone sideways to see it bigger. Text not going through? Tap <b>Save to Photos</b>, pick <b>Save Image</b>, then send it from Photos.</p>
             <img id="card-img" alt="Scorecard">
-            <div class="card-actions"><button type="button" class="bar-primary" id="card-send" onclick="sendScorecardImage()">Send</button><button type="button" class="btn-secondary" onclick="document.getElementById('card-modal').classList.remove('active')">Close</button></div>
+            <div class="card-actions"><button type="button" class="bar-primary" id="card-send" onclick="sendScorecardImage()">Send</button><button type="button" class="btn-secondary" id="card-save" onclick="sendScorecardImage()">Save to Photos</button><button type="button" class="btn-secondary" onclick="document.getElementById('card-modal').classList.remove('active')">Close</button></div>
         </div>
     </div>
     <div id="press-modal" class="modal-overlay">
@@ -6393,17 +6393,20 @@ function hideCartHoleHeader() {
             if (!omCardSource) return;
             let d = scorecardData(omCardSource.rData, omCardSource.sDb, omCardSource.presses);
             if (!d) return;
-            let show = logo => { cardCanvas = drawScorecard(d, logo); document.getElementById('card-img').src = cardCanvas.toDataURL('image/png'); document.getElementById('card-modal').classList.add('active'); };
+            let show = logo => { cardCanvas = drawScorecard(d, logo); document.getElementById('card-img').src = cardCanvas.toDataURL('image/png'); document.getElementById('card-modal').classList.add('active'); makeCardFile(); };
             let logo = new Image(); logo.onload = () => show(logo); logo.onerror = () => show(null); logo.src = 'logo.png';
         }
-        // Text it as a picture where the phone can share files; otherwise press and hold the picture to save it
+        // Texts as a small JPEG made ahead of the tap: a big PNG made after the tap sometimes showed in Messages but failed to send
+        let cardFile = null;
+        function makeCardFile() {
+            cardFile = null;
+            if (cardCanvas) cardCanvas.toBlob(blob => { if (blob) cardFile = new File([blob], 'scorecard.jpg', { type: 'image/jpeg' }); }, 'image/jpeg', 0.85);
+        }
+        // Picture only, no title: Messages gets one simple thing to send. The same sheet has Save Image (Photos)
         function sendScorecardImage() {
-            if (!cardCanvas) return;
-            cardCanvas.toBlob(blob => {
-                let file = blob && new File([blob], 'scorecard.png', { type: 'image/png' });
-                if (file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: 'Scorecard' }).catch(() => {});
-                else alert('Press and hold the scorecard picture, then tap Share or Save to Photos.');
-            }, 'image/png');
+            if (!cardFile) { alert('One moment, the picture is still being made. Tap again.'); makeCardFile(); return; }
+            if (navigator.canShare && navigator.canShare({ files: [cardFile] })) navigator.share({ files: [cardFile] }).catch(() => {});
+            else alert('Press and hold the scorecard picture, then tap Share or Save to Photos.');
         }
 
         function generateOurMatchHTML(rData, sDb, presses, live, opts = {}) {
@@ -8003,7 +8006,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-21.1';
+        const APP_VERSION = '2026-12-21.2';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
