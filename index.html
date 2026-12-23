@@ -1327,6 +1327,7 @@
             <p>Tap a player for their <b>index</b>, average, best score and their 3 newest rounds; <b>See all</b> opens every round they've played. The index works like a handicap: the average of their best rounds out of their last 20 rounds of 18, each adjusted for the tees' rating and slope (the <b>Diff</b> column). It isn't an official USGA index.</p>
             <p>Add numbers fast: in Contacts make a list of the guys, export it, then <b>Add phone numbers from a contacts file</b>. Two cards for the same person? Merge them from the duplicates box.</p>
             <p>Fix a spelling (Daymon → Damon) by tapping the player and changing the name: Money, stats and every past round's scorecard change to the new spelling too (a nickname that was just the old spelling changes with it).</p>
+            <p>Two players with the same first name in a round? Everywhere names are short (scorecards, Standings, texts) they show the last initial too, like <b>John S.</b> and <b>John B.</b>. A nickname always shows instead.</p>
         </details>
 
         <details class="help"><summary><div>Money <span>season totals</span></div><span class="fold-hint">Tap to open</span></summary>
@@ -3301,7 +3302,7 @@ function toggle9HoleOptions() {
         function showCartPicker() {
             document.getElementById('cartpick-sub').textContent = [roundData.course?.name, formatRoundDate(roundData.date)].filter(Boolean).join(' · ');
             document.getElementById('cartpick-list').innerHTML = roundData.carts.map(c => {
-                let names = realPlayersOf(c).map(x => x.player.name.split(' ')[0]).join(', ');
+                let names = realPlayersOf(c).map(x => firstName(x.player.name)).join(', ');
                 return `<button type="button" class="cartpick" onclick="pickCartForRound(${c.id})"><b>Cart ${c.id}${c.time ? ` · ${formatFriendlyTime(c.time)}` : ''}</b><span>${names || 'No players yet'}</span></button>`;
             }).join('') || '<p class="clean-sub">No carts are set up yet. Check back once the round starts.</p>';
             document.querySelectorAll('.screen').forEach(sc => sc.classList.remove('active'));
@@ -4697,7 +4698,7 @@ function processStep2() {
         // (with Our Match on it when the round has one)
         // Our Match links are made for one side: pick whose view it is first
         function askOurMatchView(rd, then) {
-            let [a, b] = ourMatchSides(rd.ourMatch).map(side => side.map(cp => rd.groups.find(g => g.id === cp.g)?.players.find(p => p.id === cp.p)?.name.split(' ')[0] || '?').join(' & '));
+            let [a, b] = ourMatchSides(rd.ourMatch).map(side => side.map(cp => firstName(rd.groups.find(g => g.id === cp.g)?.players.find(p => p.id === cp.p)?.name || '?', rd)).join(' & '));
             document.getElementById('om-view-a').textContent = a;
             document.getElementById('om-view-b').textContent = b;
             omViewThen = then;
@@ -5541,7 +5542,7 @@ function hideCartHoleHeader() {
                             if (currentTeamFilter === "ALL") document.getElementById('complete-modal').classList.add('active'); 
                             else {
                                 let cartObj = roundData.carts.find(c => c.id == currentTeamFilter);
-                                let names = (cartObj?.players || []).map(cp => roundData.groups.find(g => g.id === cp.g)?.players.find(x => x.id === cp.p)).filter(x => x && !x.isGhost).map(x => x.name.split(' ')[0]);
+                                let names = (cartObj?.players || []).map(cp => roundData.groups.find(g => g.id === cp.g)?.players.find(x => x.id === cp.p)).filter(x => x && !x.isGhost).map(x => firstName(x.name));
                                 sendAlert('cartDone', `🏁 Cart ${currentTeamFilter} finished`, `${names.join(', ')} · see the standings`, 'standings', `done-${currentTeamFilter}`);
                                 viewDashboard();
                             }
@@ -5603,7 +5604,7 @@ function hideCartHoleHeader() {
             rd.groups.forEach(g => {
                 g.players.forEach(p => {
                     if (!p.isGhost && p.strokeHoles && p.strokeHoles.length > 0) {
-                        rulesHTML += `<div class="dash-row"><span>${p.name.split(' ')[0]} gets strokes</span><span>Hole ${p.strokeHoles.join(', ')}</span></div>`;
+                        rulesHTML += `<div class="dash-row"><span>${firstName(p.name)} gets strokes</span><span>Hole ${p.strokeHoles.join(', ')}</span></div>`;
                     }
                 });
             });
@@ -5704,7 +5705,7 @@ function hideCartHoleHeader() {
         function generateScoreChangesHTML(rData) {
             let rows = Object.values(scoreLog).sort((a, b) => b.at - a.at);
             if (!rows.length) return '';
-            let name = x => rData.groups.find(g => g.id == x.g)?.players.find(p => p.id == x.p)?.name.split(' ')[0] || 'Player';
+            let name = x => firstName(rData.groups.find(g => g.id == x.g)?.players.find(p => p.id == x.p)?.name || 'Player', rData);
             let clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
             return fold('live-changes', `See score changes (${rows.length})`, rows.map(x => `<div class="dash-row-line change-row"><span>${clock(x.at)} · <b>${x.by}</b> changed ${name(x)}'s ${x.from} to ${x.to || 'blank'} on ${x.hole}</span></div>`).join(''));
         }
@@ -5728,11 +5729,11 @@ function hideCartHoleHeader() {
 
                 let missing = [];
                 for (let i = 0; i <= lastScoredIdx; i++) {
-                    let names = players.filter(pl => !hasScore(pl, seq[i])).map(pl => pl.p.name.split(' ')[0]);
+                    let names = players.filter(pl => !hasScore(pl, seq[i])).map(pl => firstName(pl.p.name));
                     if (names.length > 0) missing.push(`Hole ${seq[i]} (${names.join(', ')})`);
                 }
 
-                let driver = players[0].p.name.split(' ')[0];
+                let driver = firstName(players[0].p.name);
                 let thruText = thruIdx === seq.length - 1 ? 'Finished' : (thruIdx >= 0 ? `Thru ${seq[thruIdx]}` : 'Not started');
                 let pace = cartPace(cart, seq, thruIdx);
                 html += `<div class="dash-row stacked">
@@ -5860,7 +5861,7 @@ function hideCartHoleHeader() {
             // Draw the scores for each team with the Pulsing animations
             rData.groups.forEach(g => {
                 summaryHTML += `<tr>
-                    <td class="name-col" style="color:${teamColor(g)};">T${g.id}<span class="board-capt">${g.captain.split(' ')[0]}</span></td>`;
+                    <td class="name-col" style="color:${teamColor(g)};">T${g.id}<span class="board-capt">${firstName(g.captain)}</span></td>`;
 
                 rData.formats.forEach(f => {
                     orderedSegments.forEach((seg, idx) => {
@@ -5922,7 +5923,7 @@ function hideCartHoleHeader() {
             fullHTML += `<p class="dash-footnote" style="margin-top: 24px;">Swipe a scorecard sideways for the back nine and totals.</p>`;
             rData.groups.forEach(g => {
                 fullHTML += `<section class="dash-section">
-                    <div class="dash-section-title team-head"><span style="color: ${teamColor(g)};">Team ${g.id}</span><span>Capt ${g.captain.split(' ')[0]}</span></div>
+                    <div class="dash-section-title team-head"><span style="color: ${teamColor(g)};">Team ${g.id}</span><span>Capt ${firstName(g.captain)}</span></div>
                     <div class="table-wrapper"><table class="score-table"><thead><tr>`;
                 
                 let headerRow = `<th class="name-col">Hole</th>`;
@@ -5944,7 +5945,7 @@ function hideCartHoleHeader() {
                 fullHTML += parRow + `</tr>`;
 
                 g.players.forEach(p => {
-                    let playerRow = `<tr><td class="name-col">${p.tee ? `<span class="tee-dot" style="background:${teeColor(p.tee)};" title="${p.tee} tees"></span>` : ''}<b>${p.nick || p.name.split(' ')[0]}</b></td>`;
+                    let playerRow = `<tr><td class="name-col">${p.tee ? `<span class="tee-dot" style="background:${teeColor(p.tee)};" title="${p.tee} tees"></span>` : ''}<b>${p.nick || firstName(p.name)}</b></td>`;
                     let totalScore = 0; let playedAll = true;
 
                     orderedSegments.forEach(seg => {
@@ -6063,7 +6064,7 @@ function hideCartHoleHeader() {
                         }
                     });
                     
-                    const displayName = g.captain ? g.captain.split(' ')[0] : `Team ${g.id}`;
+                    const displayName = g.captain ? firstName(g.captain) : `Team ${g.id}`;
                     segmentsHTML += `<div class="dash-row"><b style="color:${teamColor(g)};">Team ${g.id} · ${displayName}</b><b>${wins}</b></div>`;
                 });
                 segmentsHTML += `</section>`;
@@ -6194,7 +6195,7 @@ function hideCartHoleHeader() {
             let lookup = cp => rData.groups.find(g => g.id === cp.g)?.players.find(p => p.id === cp.p);
             let sides = ourMatchSides(om).map(side => side.map(cp => ({ g: cp.g, p: cp.p, player: lookup(cp) })));
             if (sides.some(side => side.some(x => !x.player))) return null;
-            let sideName = side => side.map(x => x.player.name.split(' ')[0]).join(' & ');
+            let sideName = side => side.map(x => firstName(x.player.name)).join(' & ');
             let names = [sideName(sides[0]), sideName(sides[1])];
 
             let order = getHoleSequenceFor(rData); // play order, so a round starting on 10 counts 10-18 first
@@ -7011,9 +7012,9 @@ function hideCartHoleHeader() {
                 let won = pay.bets.reduce((a, b) => a + (b.winners.includes(team.id) ? 1 / b.winners.length : 0), 0);
                 let members = pay.players.filter(p => p.gid === team.id);
                 html += `<div class="team-payout">
-                    <div class="dash-row-line"><b style="color:${teamColor(team)};">T${team.id} · ${team.captain.split(' ')[0]}</b><b class="payout-amount">${formatCents(pay.teamWinCents[team.id])}</b></div>
+                    <div class="dash-row-line"><b style="color:${teamColor(team)};">T${team.id} · ${firstName(team.captain)}</b><b class="payout-amount">${formatCents(pay.teamWinCents[team.id])}</b></div>
                     <div class="payout-note" style="margin: 2px 0 6px;">Won ${formatBetsWon(won)} of ${pay.totalBets}${won > 0 ? ` × ${formatCents(pay.betPotCents)}, split ${members.length} ways` : ''}</div>`;
-                if (won > 0) members.forEach(p => { html += `<div class="payout-row sub"><span>${p.name.split(' ')[0]}</span><span>${formatCents(p.teamCents)}</span></div>`; });
+                if (won > 0) members.forEach(p => { html += `<div class="payout-row sub"><span>${firstName(p.name)}</span><span>${formatCents(p.teamCents)}</span></div>`; });
                 html += `</div>`;
             });
             return html + `</section>`;
@@ -7108,7 +7109,7 @@ function hideCartHoleHeader() {
                 let parts = [];
                 if (p.teamCents) parts.push(`team ${formatCents(p.teamCents)}`);
                 if (p.skinsCents) parts.push(`skins ${formatCents(p.skinsCents)}`);
-                html += `<div class="payout-row"><span><b style="color:${p.color};">${p.name.split(' ')[0]}</b> <span class="payout-note">${parts.join(' + ')}</span></span><b class="payout-amount">${formatCents(p.wonCents)}</b></div>`;
+                html += `<div class="payout-row"><span><b style="color:${p.color};">${firstName(p.name)}</b> <span class="payout-note">${parts.join(' + ')}</span></span><b class="payout-amount">${formatCents(p.wonCents)}</b></div>`;
             });
             return html;
         }
@@ -7165,7 +7166,7 @@ function hideCartHoleHeader() {
             let rData = activeViewRoundData; 
             let sDb = activeViewScoresDb;
             let pay = calculatePayouts(rData, sDb);
-            let first = name => name.split(' ')[0];
+            let first = name => firstName(name);
 
             let st = `JB Golf · Final Results\n${formatRoundDate(rData.date)} · ${rData.course.name}\n\n`;
             st += `Purse ${formatCents(pay.teamPotCents + pay.skinsPotCents)} · Team bets ${formatCents(pay.teamPotCents)} · Skins ${formatCents(pay.skinsPotCents)}\n`;
@@ -7628,7 +7629,14 @@ function hideCartHoleHeader() {
         function allRealPlayers() { return roundData.groups.flatMap(g => g.players.filter(p => !p.isGhost).map(p => ({ g: g.id, p: p.id, player: p }))); }
         function holeDoneBy(list, sDb, h) { return list.length > 0 && list.every(x => sDb[x.g]?.[x.p]?.[h]); }
         function cartIsDone(cid, sDb) { let list = realPlayersOf(roundData.carts.find(c => c.id == cid)); return getHoleSequence().every(h => holeDoneBy(list, sDb, h)); }
-        function firstName(x) { return x.split(' ')[0]; }
+        // First name, plus last initial when someone else in the round has the same first name (John S. / John B.)
+        function firstName(x, rd) {
+            let name = String(x || '').trim(), parts = name.split(/\s+/), first = parts[0];
+            if (parts.length < 2) return first;
+            let r = (rd ? [rd] : [activeViewRoundData, roundData]).find(r => r?.groups?.some(g => (g.players || []).some(p => p.name === name)));
+            let clash = r && r.groups.some(g => (g.players || []).some(p => !p.isGhost && p.name && p.name !== name && p.name.trim().split(/\s+/)[0].toLowerCase() === first.toLowerCase()));
+            return clash ? `${first} ${parts[parts.length - 1][0]}.` : first;
+        }
 
         // Team bet leaders over the whole round (one team, or several when tied)
         function teamLeaders(sDb) {
@@ -7656,7 +7664,7 @@ function hideCartHoleHeader() {
             players.forEach(([g, p]) => {
                 let player = roundData.groups.find(x => x.id == g)?.players.find(x => x.id == p);
                 if (!player || player.isGhost) return;
-                let name = firstName(player.name);
+                let name = firstName(player.name, roundData);
                 let score = after[g]?.[p]?.[hole], old = before[g]?.[p]?.[hole];
                 if (!score) return;
 
@@ -7684,7 +7692,7 @@ function hideCartHoleHeader() {
                     let mates = realPlayersOf(cart);
                     let missing = seq.slice(0, seq.indexOf(hole)).find(h => mates.some(x => !after[x.g]?.[x.p]?.[h]));
                     if (missing) {
-                        let who = mates.filter(x => !after[x.g]?.[x.p]?.[missing]).map(x => firstName(x.player.name)).join(', ');
+                        let who = mates.filter(x => !after[x.g]?.[x.p]?.[missing]).map(x => firstName(x.player.name, roundData)).join(', ');
                         sendAlert('missedHole', `⚠️ Cart ${cart.id}: hole ${missing} is missing a score`, `${who} · tap to fix it`, `hole-${missing}`, `miss-${cart.id}-${missing}`, null, { cart: cart.id, self: true });
                     }
                 }
@@ -7695,7 +7703,7 @@ function hideCartHoleHeader() {
                 let scores = everyone.map(x => ({ ...x, s: after[x.g][x.p][hole] }));
                 let low = Math.min(...scores.map(x => x.s));
                 let won = scores.filter(x => x.s === low);
-                if (low < par && won.length === 1) sendAlert('skins', `💰 ${firstName(won[0].player.name)} wins the skin on ${hole}`, `${low} on a par ${par} · Team ${won[0].g}`, 'standings', `skin-${hole}`);
+                if (low < par && won.length === 1) sendAlert('skins', `💰 ${firstName(won[0].player.name, roundData)} wins the skin on ${hole}`, `${low} on a par ${par} · Team ${won[0].g}`, 'standings', `skin-${hole}`);
             }
 
             // Lead change in each team game
@@ -7706,7 +7714,7 @@ function hideCartHoleHeader() {
                 if (prev.length === 1 && prev[0] === lead.winners[0]) return;
                 if (prev.length === 0) return; // first scores of the day, nobody to take it from
                 let team = roundData.groups.find(x => x.id === lead.winners[0]);
-                sendAlert('leadChange', `📈 Team ${team.id} (${firstName(team.captain)}) takes the lead in ${f}-Ball`, `${formatNetToPar(lead.net)} overall`, 'standings', `lead-${f}-${team.id}-${Date.now()}`);
+                sendAlert('leadChange', `📈 Team ${team.id} (${firstName(team.captain, roundData)}) takes the lead in ${f}-Ball`, `${formatNetToPar(lead.net)} overall`, 'standings', `lead-${f}-${team.id}-${Date.now()}`);
             });
 
             // At the turn: everyone through the first nine (18-hole rounds)
@@ -8099,7 +8107,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-23.2';
+        const APP_VERSION = '2026-12-23.3';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
