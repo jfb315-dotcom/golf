@@ -76,7 +76,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   console.log(rows);
   ok(rows.length === 6, 'money ledger lists 6 players');
   await page.click('.money-row'); await page.screenshot({ path: __dirname + '/shots/money.png' });
-  page.click('#money-settle'); await pin(); await page.waitForTimeout(300);
+  await page.click('#money-range button[data-range="season"]'); page.click('#money-settle'); await pin(); await page.waitForTimeout(300);
   ok((await page.$$('.money-row')).length === 0 && await page.evaluate(() => window.__docs.ledger.settledAt > 0), 'settle up clears the season');
   await page.click('#money-range button[data-range="all"]');
   ok((await page.$$('.money-row')).length === 6, 'all time still has them');

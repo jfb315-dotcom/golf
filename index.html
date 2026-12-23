@@ -1237,11 +1237,12 @@
             <button type="button" class="text-link back-link-top" onclick="showScreen('step-home')">‹ Home</button>
         </div>
         <h2 class="clean-title">Money</h2>
-        <div class="segmented" id="money-range"><button type="button" data-range="season" onclick="setMoneyRange('season')">Since last settle-up</button><button type="button" data-range="all" onclick="setMoneyRange('all')">All time</button></div>
+        <div class="segmented" id="money-range"></div>
         <p class="clean-sub" id="money-sub"></p>
+        <button type="button" class="om-card-btn" id="money-share" onclick="openMoneyImage()">📤 Share these totals · picture</button>
         <div id="money-list"></div>
         <button type="button" class="bar-primary players-add" id="money-settle" onclick="settleUp()">Settle up · start fresh</button>
-        <p class="dash-footnote">Team bets and skins less each buy-in, plus Big 💰 Match. Every finalized round counts.</p>
+        <p class="dash-footnote">Team bets and skins less each buy-in, plus Big 💰 Match. Every finalized round counts. Each year starts fresh on Jan 1; last year's totals stay under its own button.</p>
     </div>
 
     <div id="step-help" class="screen clean">
@@ -1329,7 +1330,9 @@
 
         <details class="help"><summary><div>Money <span>season totals</span></div><span class="fold-hint">Tap to open</span></summary>
             <p>Every finalized round adds each player's winnings: team bets and skins less their buy-in, plus Big 💰 Match and side bets. Tap a name to see each round.</p>
-            <p><b>Settle up</b> is for when everyone has paid up. The season totals start back at $0, and <b>All time</b> still has every round. Nothing is deleted.</p>
+            <p>It opens on <b>this year</b>. On Jan 1 the year starts fresh at $0 by itself; last year's totals stay under their own button (like <b>2026</b>), and <b>All time</b> has every round, older years included. Nothing is deleted.</p>
+            <p><b>📤 Share these totals · picture</b> makes one picture of the whole list (whatever button is picked) to text the group. Text not going through? Tap <b>Save to Photos</b> and send it from Photos.</p>
+            <p><b>Settle up</b> (under <b>Since settle-up</b>) is for when everyone has paid up partway through a year: that view starts back at $0 from then.</p>
         </details>
 
         <details class="help"><summary><div>Alerts <span>phone notifications</span></div><span class="fold-hint">Tap to open</span></summary>
@@ -1615,7 +1618,7 @@
 
     <div id="card-modal" class="modal-overlay card-modal">
         <div class="card-sheet">
-            <p class="card-hint">Turn your phone sideways to see it bigger. Text not going through? Tap <b>Save to Photos</b>, pick <b>Save Image</b>, then send it from Photos.</p>
+            <p class="card-hint" id="card-hint">Turn your phone sideways to see it bigger. Text not going through? Tap <b>Save to Photos</b>, pick <b>Save Image</b>, then send it from Photos.</p>
             <img id="card-img" alt="Scorecard">
             <div class="card-actions"><button type="button" class="bar-primary" id="card-send" onclick="sendScorecardImage()">Send</button><button type="button" class="btn-secondary" id="card-save" onclick="sendScorecardImage()">Save to Photos</button><button type="button" class="btn-secondary" onclick="document.getElementById('card-modal').classList.remove('active')">Close</button></div>
         </div>
@@ -3611,7 +3614,9 @@ function toggle9HoleOptions() {
         }
 
         // ===== Season money ledger =====
-        let moneyRange = 'season', ledger = { settledAt: 0 };
+        let moneyRange = 'year', ledger = { settledAt: 0 }, moneyShown = null;
+        // The year a round was played, from its date (a Jan 1 date parsed as UTC would land in the year before)
+        function roundYear(r) { let m = /^(\d{4})/.exec(r.date || ''); return m ? +m[1] : new Date(r.at || Date.now()).getFullYear(); }
         function openMoneyScreen() {
             try { ledger = JSON.parse(localStorage.getItem('ledger')) || ledger; } catch (e) {}
             renderMoney();
@@ -3645,11 +3650,17 @@ function toggle9HoleOptions() {
         }
         function setMoneyRange(r) { moneyRange = r; renderMoney(); }
         function renderMoney() {
-            document.querySelectorAll('#money-range button').forEach(b => b.setAttribute('aria-pressed', b.dataset.range === moneyRange));
             let since = moneyRange === 'season' ? (ledger.settledAt || 0) : 0;
             let at = r => r.at || Date.parse(r.date) || 0;
             let counts = r => !r.excluded && r.money && Object.keys(r.money).length && (moneySettled(Object.values(r.money).map(m => Number(m.games))) || Object.values(r.money).some(m => Number(m.om) || Number(m.side)));
-            let rounds = Object.values(roundHistory).filter(r => counts(r) && at(r) > since).sort((a, b) => at(b) - at(a));
+            let all = Object.values(roundHistory).filter(counts);
+            // This year, then last year if it had money rounds; older ones are in All time
+            let thisYear = new Date().getFullYear();
+            let years = [thisYear, ...[...new Set(all.map(roundYear))].filter(y => y === thisYear - 1)];
+            let year = moneyRange === 'year' ? thisYear : /^y\d{4}$/.test(moneyRange) ? +moneyRange.slice(1) : null;
+            let ranges = [...years.map(y => [y === thisYear ? 'year' : 'y' + y, String(y)]), ['season', 'Since settle-up'], ['all', 'All time']];
+            document.getElementById('money-range').innerHTML = ranges.map(([k, l]) => `<button type="button" data-range="${k}" aria-pressed="${k === moneyRange || (k === 'year' && year === thisYear)}" onclick="setMoneyRange('${k}')">${l}</button>`).join('');
+            let rounds = all.filter(r => year ? roundYear(r) === year : at(r) > since).sort((a, b) => at(b) - at(a));
             let totals = {};
             rounds.forEach(r => Object.entries(r.money).forEach(([rawKey, m]) => {
                 let k = canonicalKey(rawKey);
@@ -3660,8 +3671,13 @@ function toggle9HoleOptions() {
             }));
             let fmt = c => (c > 0 ? '+' : c < 0 ? '−' : '') + formatCents(c);
             let cls = c => c > 0 ? 'pos' : c < 0 ? 'neg' : '';
-            document.getElementById('money-sub').textContent = since ? `Since ${new Date(since).toLocaleDateString([], { month: 'short', day: 'numeric' })} · ${rounds.length} round${rounds.length === 1 ? '' : 's'}` : `${rounds.length} round${rounds.length === 1 ? '' : 's'}`;
+            let nRounds = `${rounds.length} round${rounds.length === 1 ? '' : 's'}`;
+            let title = year ? (year === thisYear ? `${year} so far` : `${year} final`) : since ? `Since ${new Date(since).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}` : 'All time';
+            document.getElementById('money-sub').textContent = year || since ? `${title} · ${nRounds}` : nRounds;
             let rows = Object.values(totals).sort((a, b) => b.net - a.net);
+            let last = rounds[0]?.date ? formatRoundDate(rounds[0].date).replace(/^\w+, /, '') : '';
+            moneyShown = { title, sub: `${nRounds}${last ? ` · through ${last}` : ''}`, rows: rows.map(t => ({ name: t.name, rounds: t.rounds.length, net: t.net })) };
+            document.getElementById('money-share').style.display = rows.length ? '' : 'none';
             document.getElementById('money-list').innerHTML = rows.map(t => `<button type="button" class="money-row" onclick="this.classList.toggle('open')">
                     <div class="dash-row-line"><span>${t.name} <span class="payout-note">${t.rounds.length} rd${t.rounds.length === 1 ? '' : 's'}</span></span><b class="${cls(t.net)}">${fmt(t.net)}</b></div>
                     <div class="money-detail">
@@ -3671,6 +3687,42 @@ function toggle9HoleOptions() {
                         ${t.rounds.map(r => `<div><span>${formatRoundDate(r.date)} · ${r.course.replace(/\s*\(.*\)$/, '')}</span><span>${fmt(r.cents)}</span></div>`).join('')}
                     </div></button>`).join('') || '<p class="clean-sub">No money rounds yet.</p>';
             document.getElementById('money-settle').style.display = moneyRange === 'season' && rows.length ? '' : 'none';
+        }
+        // The Money totals as one picture: the page is too long for one screenshot
+        function drawMoneyCard(d, logoImg) {
+            const W = 600, S = 2, ink = '#1d2b22', green = '#1f5a35', dark = '#174428', paper = '#fbfaf4', rule = '#d5ddd7', red = '#b3261e', win = '#1d7a3e', muted = '#5a6a60';
+            const font = (w, px) => `${w} ${px}px -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif`;
+            const fmt = c => (c > 0 ? '+' : c < 0 ? '−' : '') + formatCents(c);
+            const RH = 40, HEAD = 96, COLS = 30;
+            let H = HEAD + COLS + d.rows.length * RH + 44;
+            let c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+            let g = c.getContext('2d'); g.scale(S, S); g.textBaseline = 'middle';
+            let text = (t, x, y, align = 'left', max) => { g.textAlign = align; g.fillText(t, x, y, max); };
+            g.fillStyle = paper; g.fillRect(0, 0, W, H);
+            g.fillStyle = dark; g.fillRect(0, 0, W, HEAD);
+            let lx = 20; if (logoImg) { g.drawImage(logoImg, 18, 16, 64, 64); lx = 96; }
+            g.fillStyle = '#ffffff'; g.font = font(800, 30); text(`Money · ${d.title}`, lx, 40, 'left', W - lx - 20);
+            g.font = font(500, 16); g.fillStyle = '#d7e6dc'; text(d.sub, lx, 70, 'left', W - lx - 20);
+            let y = HEAD + COLS / 2 + 2; g.fillStyle = muted; g.font = font(800, 12); g.letterSpacing = '1.5px';
+            text('PLAYER', 24, y); text('ROUNDS', W - 170, y, 'right'); text('TOTAL', W - 24, y, 'right'); g.letterSpacing = '0px';
+            d.rows.forEach((r, i) => {
+                let top = HEAD + COLS + i * RH, mid = top + RH / 2;
+                if (i % 2 === 0) { g.fillStyle = '#eef3ef'; g.fillRect(0, top, W, RH); }
+                g.fillStyle = muted; g.font = font(700, 15); text(String(i + 1), 24, mid);
+                g.fillStyle = ink; g.font = font(700, 18); text(r.name, 52, mid, 'left', W - 270);
+                g.fillStyle = muted; g.font = font(500, 16); text(String(r.rounds), W - 170, mid, 'right');
+                g.fillStyle = r.net > 0 ? win : r.net < 0 ? red : ink; g.font = font(800, 19); text(fmt(r.net), W - 24, mid, 'right');
+            });
+            let fy = HEAD + COLS + d.rows.length * RH; g.fillStyle = green; g.fillRect(0, fy, W, 2);
+            g.fillStyle = muted; g.font = font(400, 13); text('Team bets and skins less each buy-in, plus Big Money Match · JB Golf', W / 2, fy + 23, 'center', W - 40);
+            return c;
+        }
+        function openMoneyImage() {
+            if (!moneyShown?.rows.length) return;
+            let show = logo => { cardCanvas = drawMoneyCard(moneyShown, logo); let img = document.getElementById('card-img'); img.src = cardCanvas.toDataURL('image/png'); img.alt = 'Money totals';
+                document.getElementById('card-hint').innerHTML = 'Text not going through? Tap <b>Save to Photos</b>, pick <b>Save Image</b>, then send it from Photos.';
+                document.getElementById('card-modal').classList.add('active'); makeCardFile(); };
+            let logo = new Image(); logo.onload = () => show(logo); logo.onerror = () => show(null); logo.src = 'logo.png';
         }
         async function settleUp() {
             if (!(await askPin('Enter PIN to settle up'))) return;
@@ -6390,14 +6442,16 @@ function hideCartHoleHeader() {
             if (!omCardSource) return;
             let d = scorecardData(omCardSource.rData, omCardSource.sDb, omCardSource.presses);
             if (!d) return;
-            let show = logo => { cardCanvas = drawScorecard(d, logo); document.getElementById('card-img').src = cardCanvas.toDataURL('image/png'); document.getElementById('card-modal').classList.add('active'); makeCardFile(); };
+            let show = logo => { cardCanvas = drawScorecard(d, logo); let img = document.getElementById('card-img'); img.src = cardCanvas.toDataURL('image/png'); img.alt = 'Scorecard';
+                document.getElementById('card-hint').innerHTML = 'Turn your phone sideways to see it bigger. Text not going through? Tap <b>Save to Photos</b>, pick <b>Save Image</b>, then send it from Photos.';
+                document.getElementById('card-modal').classList.add('active'); makeCardFile(); };
             let logo = new Image(); logo.onload = () => show(logo); logo.onerror = () => show(null); logo.src = 'logo.png';
         }
         // Texts as a small JPEG made ahead of the tap: a big PNG made after the tap sometimes showed in Messages but failed to send
         let cardFile = null;
         function makeCardFile() {
             cardFile = null;
-            if (cardCanvas) cardCanvas.toBlob(blob => { if (blob) cardFile = new File([blob], 'scorecard.jpg', { type: 'image/jpeg' }); }, 'image/jpeg', 0.85);
+            if (cardCanvas) cardCanvas.toBlob(blob => { if (blob) cardFile = new File([blob], document.getElementById('card-img').alt === 'Money totals' ? 'money.jpg' : 'scorecard.jpg', { type: 'image/jpeg' }); }, 'image/jpeg', 0.85);
         }
         // Picture only, no title: Messages gets one simple thing to send. The same sheet has Save Image (Photos)
         function sendScorecardImage() {
@@ -8003,7 +8057,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-21.4';
+        const APP_VERSION = '2026-12-22.1';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
