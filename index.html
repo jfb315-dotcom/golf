@@ -1326,7 +1326,7 @@
             <p><b>Players</b> are listed by most rounds played (<b>Played</b>); tap <b>A–Z</b>, <b>Index</b> or <b>Recent</b> to sort them another way. The same order (and the same buttons) is used in <b>+ Add from saved players</b> on the roster and in <b>Who's playing</b>, and the app remembers your pick. Each player has first and last name, a nickname for the scoring screen, usual tees, a <b>mobile number</b> (green dot when saved; needed for the Text buttons) and <b>Usually shoots</b> until they have rounds.</p>
             <p>Tap a player for their <b>index</b>, average, best score and their 3 newest rounds; <b>See all</b> opens every round they've played. The index works like a handicap: the average of their best rounds out of their last 20 rounds of 18, each adjusted for the tees' rating and slope (the <b>Diff</b> column). It isn't an official USGA index.</p>
             <p>Add numbers fast: in Contacts make a list of the guys, export it, then <b>Add phone numbers from a contacts file</b>. Two cards for the same person? Merge them from the duplicates box.</p>
-            <p>Fix a spelling (Daymon → Damon) by tapping the player and changing the name: Money, stats and every past round's scorecard change to the new spelling too.</p>
+            <p>Fix a spelling (Daymon → Damon) by tapping the player and changing the name: Money, stats and every past round's scorecard change to the new spelling too (a nickname that was just the old spelling changes with it).</p>
         </details>
 
         <details class="help"><summary><div>Money <span>season totals</span></div><span class="fold-hint">Tap to open</span></summary>
@@ -2735,12 +2735,14 @@ function toggle9HoleOptions() {
             let name = `${first}${last ? ' ' + last : ''}`, key = name.toLowerCase();
             if (key !== editingPlayerKey && savedPlayers[key]) { alert(`${name} is already in your players.`); return; }
             let usual = parseFloat(v('usual'));
-            let rec = { ...(editingPlayerKey ? savedPlayers[editingPlayerKey] : {}), name, first, last, nick: v('nick'), tee: v('tee'), usual: isNaN(usual) ? null : usual, phone: formatPhone(v('phone')) };
+            let oldFirst = editingPlayerKey ? (playerInfo(savedPlayers[editingPlayerKey]).first || '') : '';
+            let nick = v('nick'); if (nick && oldFirst && first !== oldFirst && nick.toLowerCase() === oldFirst.toLowerCase()) nick = first; // a nickname that was just the old spelling follows the new one
+            let rec = { ...(editingPlayerKey ? savedPlayers[editingPlayerKey] : {}), name, first, last, nick, tee: v('tee'), usual: isNaN(usual) ? null : usual, phone: formatPhone(v('phone')) };
             if (!rec.strokes) rec.strokes = {};
             let renamedFrom = editingPlayerKey && editingPlayerKey !== key ? editingPlayerKey : null;
             // Worked out before the old entry goes: which past-round names (like a first-name-only "Daymon") meant him
             let snap = { ...savedPlayers };
-            let wasHim = k => k === renamedFrom || (!snap[k] && !k.includes(' ') && (same => same.length === 1 && same[0] === renamedFrom)(Object.keys(snap).filter(sk => { let i = playerInfo(snap[sk]); return (i.first || '').toLowerCase() === k || (i.last && (i.nick || '').toLowerCase() === k); })));
+            let wasHim = k => k === (renamedFrom || key) || (!snap[k] && !k.includes(' ') && (same => same.length === 1 && same[0] === renamedFrom)(Object.keys(snap).filter(sk => { let i = playerInfo(snap[sk]); return (i.first || '').toLowerCase() === k || (i.last && (i.nick || '').toLowerCase() === k); })));
             if (editingPlayerKey && editingPlayerKey !== key) {
                 delete savedPlayers[editingPlayerKey];
                 savedPlayersRef.update(new firebase.firestore.FieldPath('players', editingPlayerKey), firebase.firestore.FieldValue.delete()).catch(() => {});
@@ -2749,14 +2751,14 @@ function toggle9HoleOptions() {
             savedPlayers[key] = rec;
             localStorage.setItem('savedPlayers', JSON.stringify(savedPlayers));
             writePlayers({ [key]: rec });
-            if (renamedFrom) renameInPastRounds(wasHim, key, name);
+            if (renamedFrom || (oldFirst && first !== oldFirst)) renameInPastRounds(wasHim, key, name, oldFirst, first);
             document.getElementById('player-modal').classList.remove('active');
             renderPlayersList(); renderSavedPlayersList();
             if (document.getElementById('step-whos').classList.contains('active')) { whosIn.add(key); renderWhosPlaying(); }
         }
 
         // A new spelling (Daymon → Damon) carries into money, stats and every past round's scorecard
-        function renameInPastRounds(wasHim, toKey, name) {
+        function renameInPastRounds(wasHim, toKey, name, oldFirst = '', newFirst = '') {
             let paths = [];
             Object.entries(roundHistory).forEach(([id, r]) => ['players', 'money'].forEach(f => {
                 Object.keys(r[f] || {}).filter(k => k !== toKey && wasHim(k)).forEach(k => {
@@ -2768,7 +2770,13 @@ function toggle9HoleOptions() {
             }));
             localStorage.setItem('roundHistory', JSON.stringify(roundHistory));
             if (paths.length) historyRef.update(...paths).catch(err => console.error('Renaming in rounds failed', err));
-            let fix = rd => { let n = 0; (rd?.groups || []).forEach(g => (g.players || []).forEach(p => { let k = (p.name || '').trim().toLowerCase(); if (k && p.name !== name && (k === toKey || wasHim(k))) { p.name = name; n++; } })); return n; };
+            let fix = rd => { let n = 0; (rd?.groups || []).forEach(g => (g.players || []).forEach(p => {
+                let k = (p.name || '').trim().toLowerCase();
+                if (!k || !(k === toKey || wasHim(k))) return;
+                if (g.captain === p.name && p.name !== name) { g.captain = name; n++; }
+                if (p.name !== name) { p.name = name; n++; }
+                if (p.nick && oldFirst && p.nick.toLowerCase() === oldFirst.toLowerCase() && p.nick !== newFirst) { p.nick = newFirst; n++; } // the scorecard shows the nickname first
+            })); return n; };
             let local = localArchive();
             if (local.reduce((n, a) => n + fix(a.roundData), 0)) localStorage.setItem('tournamentArchive', JSON.stringify(local));
             (async () => {
@@ -8091,7 +8099,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-23.1';
+        const APP_VERSION = '2026-12-23.2';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
