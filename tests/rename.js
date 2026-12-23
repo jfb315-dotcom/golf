@@ -18,12 +18,12 @@ const grp = names => [{ id: 1, players: names.map((n, i) => ({ id: i + 1, name: 
   await page.addInitScript(() => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', 1);
     const m = (n, c) => ({ name: n, games: c, om: 0 });
     window.__docsInit = {
-      saved_players: { players: { 'daymon smith': { name: 'Daymon Smith', first: 'Daymon', last: 'Smith', strokes: {} }, 'al adams': { name: 'Al Adams', first: 'Al', last: 'Adams', strokes: {} } } },
+      saved_players: { players: { 'daymon smith': { name: 'Daymon Smith', first: 'Daymon', last: 'Smith', nick: 'Daymon', strokes: {} }, 'al adams': { name: 'Al Adams', first: 'Al', last: 'Adams', strokes: {} } } },
       player_history: { rounds: {
         r1: { date: '2026-05-01', at: 1, course: 'X', holes: 18, players: { 'daymon smith': { name: 'Daymon Smith', gross: 80 }, 'al adams': { name: 'Al Adams', gross: 90 } }, money: { 'daymon smith': m('Daymon Smith', 1000), 'al adams': m('Al Adams', -1000) } },
         r2: { date: '2026-06-01', at: 2, course: 'X', holes: 18, players: { 'daymon': { name: 'Daymon', gross: 82 }, 'al adams': { name: 'Al Adams', gross: 88 } }, money: { 'daymon': m('Daymon', 500), 'al adams': m('Al Adams', -500) } } } },
       archive_index: { rounds: { r1: { date: '2026-05-01', course: 'X', at: 1 }, r2: { date: '2026-06-01', course: 'X', at: 2 } } },
-      archive_r1: { id: 'r1', date: '2026-05-01', roundData: { groups: [{ id: 1, players: [{ id: 1, name: 'Daymon Smith' }, { id: 2, name: 'Al Adams' }] }] } },
+      archive_r1: { id: 'r1', date: '2026-05-01', roundData: { groups: [{ id: 1, players: [{ id: 1, name: 'Daymon Smith', nick: 'Daymon' }, { id: 2, name: 'Al Adams' }], captain: 'Daymon Smith' }] } },
       archive_r2: { id: 'r2', date: '2026-06-01', roundData: { groups: [{ id: 1, players: [{ id: 1, name: 'Daymon' }, { id: 2, name: 'Al Adams' }] }] } } }; });
   await page.goto('http://app.test/'); await page.waitForTimeout(600);
   await page.evaluate(() => { openPlayerEditor('daymon smith'); });
@@ -38,6 +38,8 @@ const grp = names => [{ id: 1, players: names.map((n, i) => ({ id: i + 1, name: 
   ok(h.r1.money['al adams'].name === 'Al Adams', 'other players untouched');
   ok(d.archive_r1.roundData.groups[0].players[0].name === 'Damon Smith' && d.archive_r2.roundData.groups[0].players[0].name === 'Damon Smith' && d.archive_r1.roundData.groups[0].players[1].name === 'Al Adams', 'past rounds scorecards use the new spelling');
   ok(await page.evaluate(() => playerRounds('damon smith').length) === 2, 'stats find both rounds');
+  ok(d.archive_r1.roundData.groups[0].players[0].nick === 'Damon' && d.archive_r1.roundData.groups[0].captain === 'Damon Smith', 'old nickname and captain on the scorecard follow: ' + JSON.stringify(d.archive_r1.roundData.groups[0]));
+  ok(d.saved_players.players['damon smith'].nick === 'Damon', 'his nickname that was the old spelling follows');
   await page.evaluate(() => openMoneyScreen()); await page.waitForTimeout(400);
   const money = await page.innerText('#money-list');
   ok(money.includes('Damon Smith') && !money.includes('Daymon'), 'Money shows the new spelling: ' + money.replace(/\s+/g, ' ').slice(0, 80));
