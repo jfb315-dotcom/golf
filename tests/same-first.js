@@ -1,0 +1,43 @@
+// Two players with the same first name: scorecards, Standings and Past rounds add the last initial (John S. / John B.)
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const fs = require('fs');
+const stub = fs.readFileSync(__dirname + '/stub.js', 'utf8');
+const html = fs.readFileSync(process.argv[2] || __dirname + '/../index.html', 'utf8');
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', e => { console.log('PAGE ERROR', e.message); fails++; });
+  page.on('dialog', d => d.accept());
+  await page.route('**/*', r => { const u = r.request().url();
+    if (u.includes('gstatic')) return r.fulfill({ contentType: 'text/javascript', body: u.includes('app-compat') ? stub : '' });
+    if (u.startsWith('http://app.test/')) return r.fulfill({ contentType: 'text/html', body: html });
+    return r.abort(); });
+  const pin = async () => { await page.waitForTimeout(150); for (const d of '1234') await page.click(`.pin-pad button:text-is("${d}")`); await page.waitForTimeout(300); };
+  await page.goto('http://app.test/'); await page.waitForTimeout(500);
+  await page.click('.home-new');
+  await page.evaluate(() => { document.getElementById('group-count').value = 2; document.getElementById('players-per-group').value = 2; document.getElementById('fmt-3').checked = false; });
+  await page.click('#step-1 .bar-primary[onclick="goToStep2()"]');
+  await page.fill('#g1-p1-name', 'John Smith'); await page.fill('#g1-p2-name', 'Al Adams'); await page.fill('#g2-p1-name', 'John Brown'); await page.fill('#g2-p2-name', 'Di Dunn'); await page.evaluate(() => saveRosterCache());
+  await page.click('#btn-step2-next'); await page.waitForTimeout(400);
+  await page.evaluate(() => { roundData.groups.forEach((g, i) => g.players.forEach(p => roundData.course.pars.forEach((par, h) => { scoresDb[g.id][p.id] = scoresDb[g.id][p.id] || {}; scoresDb[g.id][p.id][h + 1] = par + i; }))); viewDashboard(); });
+  await page.waitForTimeout(400);
+  const cards = await page.$$eval('#step-dashboard .score-table td.name-col b', e => e.map(x => x.textContent.trim()));
+  console.log(cards);
+  ok(cards.includes('John S.') && cards.includes('John B.') && cards.includes('Al') && cards.includes('Di'), 'scorecards: John S. and John B., others first name only');
+  const dash = await page.$eval('#step-dashboard', e => e.textContent);
+  ok(/capt john s\./i.test(dash) && /capt john b\./i.test(dash), 'team headings say Capt John S. / John B.');
+  ok(!/\bJohn\b(?! [SB]\.)/i.test(dash), 'no bare "John" on Standings');
+  page.evaluate(() => validateAndFinalize()); await pin(); await page.evaluate(() => { closeShareModal(); document.getElementById('text-modal').classList.remove('active'); });
+  await page.click('.home-tile:has-text("Past rounds")'); await page.waitForTimeout(300);
+  await page.evaluate(() => showArchivedCard(0)); await page.waitForTimeout(400);
+  const past = await page.$$eval('#step-9 .score-table td.name-col b', e => e.map(x => x.textContent.trim()));
+  ok(past.includes('John S.') && past.includes('John B.'), 'Past rounds scorecards too: ' + past.join(', '));
+  await page.evaluate(() => document.querySelector('#step-9 .score-table').scrollIntoView()); await page.screenshot({ path: __dirname + '/shots/same-first.png' });
+  // a round without a repeated first name stays as it was
+  ok(await page.evaluate(() => firstName('Al Adams', { groups: [{ players: [{ name: 'Al Adams' }, { name: 'Bo Brown' }] }] })) === 'Al', 'no repeat: just the first name');
+  await browser.close();
+  console.log(fails ? `${fails} FAILED` : 'ALL PASS');
+  process.exit(fails ? 1 : 0);
+})();
