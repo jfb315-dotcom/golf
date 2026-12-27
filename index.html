@@ -1225,7 +1225,7 @@
         <div id="players-list" class="list-rows"></div>
         <button type="button" class="bar-primary players-add" onclick="openPlayerEditor()">+ Add a player</button>
         <button type="button" class="text-link players-import contacts-btn" style="display:none;" onclick="importContacts()">📇 Add players from contacts</button>
-        <button type="button" class="text-link players-import" onclick="document.getElementById('vcf-file').click()">📇 Add phone numbers from a contacts file</button>
+        <button type="button" class="text-link players-import" onclick="document.getElementById('vcf-file').click()">📇 Add players from a contacts file</button>
         <input type="file" id="vcf-file" accept=".vcf,text/vcard,text/x-vcard,text/directory" multiple style="display:none;" onchange="importVcf(this.files); this.value = ''">
         <p class="dash-footnote">Index is handicap-style: the best scores of each player's last 20 rounds, adjusted for the tee's rating and slope. It is not an official USGA index.</p>
         <p class="dash-footnote">Stats update on their own: every round you finalize is added for each player in it.</p>
@@ -1330,7 +1330,7 @@
         <details class="help"><summary><div>Players <span>names, numbers, stats</span></div><span class="fold-hint">Tap to open</span></summary>
             <p><b>Players</b> are listed by most rounds played (<b>Played</b>); tap <b>A–Z</b>, <b>Index</b> or <b>Recent</b> to sort them another way. The same order (and the same buttons) is used in <b>+ Add from saved players</b> on the roster and in <b>Who's playing</b>, and the app remembers your pick. Each player has first and last name, a nickname for the scoring screen, usual tees, a <b>mobile number</b> (green dot when saved; needed for the Text buttons) and <b>Usually shoots</b> until they have rounds.</p>
             <p>Tap a player for their <b>index</b>, average, best score and their 3 newest rounds; <b>See all</b> opens every round they've played. The index works like a handicap: the average of their best rounds out of their last 20 rounds of 18, each adjusted for the tees' rating and slope (the <b>Diff</b> column). It isn't an official USGA index.</p>
-            <p>Add numbers fast: in Contacts make a list of the guys, export it, then <b>Add phone numbers from a contacts file</b>. Two cards for the same person? Merge them from the duplicates box.</p>
+            <p>Add players fast: in Contacts tap <b>‹ Lists</b>, <b>Add List</b> and name it (like Golf); press and hold each guy, <b>Add to List</b>. Then press and hold the list, <b>Export</b>, save it to Files, and in Players tap <b>Add players from a contacts file</b>. New people are added (it lists them and asks first); people you already have get their number. One person works too: in his contact tap <b>Share Contact</b>, <b>Save to Files</b>. Two cards for the same person? Merge them from the duplicates box.</p>
             <p>Fix a spelling (Daymon → Damon) by tapping the player and changing the name: Money, stats and every past round's scorecard change to the new spelling too (a nickname that was just the old spelling changes with it).</p>
             <p>Two players with the same first name in a round? Everywhere names are short (scorecards, Standings, texts) they show the last initial too, like <b>John S.</b> and <b>John B.</b>. A nickname always shows instead.</p>
         </details>
@@ -3630,12 +3630,12 @@ function toggle9HoleOptions() {
                 if (n && !document.getElementById('pl-first').value) { let x = splitName(n); document.getElementById('pl-first').value = x.first; document.getElementById('pl-last').value = x.last; }
             } catch (e) {}
         }
-        // A contacts file (.vcf) exported from the phone's Contacts: fill in numbers for players we already have
+        // A contacts file (.vcf) exported from the phone's Contacts (one person or a whole list): fills in numbers, and adds anyone new after a check
         async function importVcf(files) {
             let text = '';
             for (let f of files || []) text += '\n' + await f.text();
             let cards = text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split(/BEGIN:VCARD/i).slice(1);
-            let added = 0, had = 0, unknown = 0, updates = {};
+            let added = 0, had = 0, newOnes = [], updates = {};
             cards.forEach(card => {
                 let lines = card.split('\n');
                 let get = re => lines.find(l => re.test(l));
@@ -3644,19 +3644,28 @@ function toggle9HoleOptions() {
                 let name = fn || [n[1], n[0]].filter(Boolean).join(' ');
                 let tels = lines.filter(l => /^(item\d+\.)?TEL/i.test(l));
                 let tel = (tels.find(l => /CELL|IPHONE|MOBILE/i.test(l)) || tels[0] || '').replace(/^[^:]*:/, '').trim();
-                if (!name || !tel) return;
-                let key = canonicalKey(name.toLowerCase().replace(/\s+/g, ' '));
+                name = name.replace(/\s+/g, ' ').trim();
+                if (!name) return;
+                let key = canonicalKey(name.toLowerCase());
                 if (!savedPlayers[key] && n[0] && n[1]) key = canonicalKey(`${n[1]} ${n[0]}`.toLowerCase().trim());
-                if (!savedPlayers[key]) { unknown++; return; }
+                if (!savedPlayers[key]) { if (!newOnes.some(x => x.key === name.toLowerCase())) newOnes.push({ key: name.toLowerCase(), name, phone: tel ? formatPhone(tel) : '' }); return; }
+                if (!tel) return;
                 if (savedPlayers[key].phone) { had++; return; }
                 tel = formatPhone(tel);
                 savedPlayers[key].phone = tel; updates[key] = { phone: tel }; added++;
             });
-            if (added) {
+            // A whole address book could slip in, so new players are listed and asked about first
+            let made = 0;
+            if (newOnes.length && confirm(`Add ${newOnes.length} new player${newOnes.length === 1 ? '' : 's'}?\n\n${newOnes.slice(0, 30).map(x => x.name).join('\n')}${newOnes.length > 30 ? `\n…and ${newOnes.length - 30} more` : ''}`)) {
+                newOnes.forEach(x => { savedPlayers[x.key] = { name: x.name, ...splitName(x.name), nick: '', tee: '', phone: x.phone, strokes: {} }; updates[x.key] = savedPlayers[x.key]; made++; });
+            }
+            if (added || made) {
                 localStorage.setItem('savedPlayers', JSON.stringify(savedPlayers));
                 writePlayers(updates);
+                renderPlayersList(); renderSavedPlayersList();
             }
-            alert(cards.length ? `Added numbers for ${added} player${added === 1 ? '' : 's'}.${had ? ` ${had} already had one.` : ''}${unknown ? ` ${unknown} contact${unknown === 1 ? '' : 's'} didn't match a player (add them in Players first).` : ''}` : 'No contacts found in that file.');
+            let bits = [made && `Added ${made} new player${made === 1 ? '' : 's'}.`, added && `Added numbers for ${added} player${added === 1 ? '' : 's'}.`, had && `${had} already had one.`, newOnes.length && !made && `${newOnes.length} new contact${newOnes.length === 1 ? '' : 's'} not added.`].filter(Boolean);
+            alert(cards.length ? (bits.join(' ') || 'Nothing new in that file.') : 'No contacts found in that file.');
         }
         async function importContacts() {
             let list = [];
@@ -8160,7 +8169,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-27.2';
+        const APP_VERSION = '2026-12-27.3';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
