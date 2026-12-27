@@ -1,7 +1,7 @@
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const fs = require('fs');
 const stub = fs.readFileSync(__dirname + '/stub.js', 'utf8');
-const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
+const html = fs.readFileSync(process.argv[2] || __dirname + '/../index.html', 'utf8');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
@@ -18,7 +18,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     'mike watson': { name: 'Mike Watson', first: 'Mike', last: 'Watson', phone: '423-555-7777' } } } }; });
   await page.goto('http://app.test/'); await page.waitForTimeout(500);
   await page.click('.home-tile[onclick="openPlayersScreen()"]'); await page.waitForTimeout(200);
-  console.log(await page.evaluate(() => [document.querySelector('.screen.active').id, getComputedStyle(document.querySelector('[onclick*=vcf-file]')).display])); ok(await page.isVisible('button:has-text("Add phone numbers from a contacts file")'), 'import button on Players');
+  console.log(await page.evaluate(() => [document.querySelector('.screen.active').id, getComputedStyle(document.querySelector('[onclick*=vcf-file]')).display])); ok(await page.isVisible('button:has-text("Add players from a contacts file")'), 'import button on Players');
   await page.setInputFiles('#vcf-file', __dirname + '/vcfdir/golf.vcf'); await page.waitForTimeout(400);
   const ph = await page.evaluate(() => window.__docs.admin_private.phones);
   const p = Object.fromEntries(Object.entries(ph).map(([k, v]) => [k, { phone: v }]));
@@ -26,13 +26,20 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(p['bart hamilton'].phone === '(423) 555-0111', 'Bart gets his mobile (not home) number: ' + p['bart hamilton'].phone);
   ok(p['joe king'].phone === '(423) 555-0122', 'Joe gets his number, formatted: ' + p['joe king'].phone);
   ok(p['mike watson'].phone === '423-555-7777', 'Mike keeps the number he had');
-  ok(!p['dave plumber'] && !(await page.evaluate(() => window.__docs.saved_players.players['dave plumber'])), 'other contacts are not added');
-  ok(msgs.some(m => m.includes('Added numbers for 2 players. 1 already had one. 1 contact didn\'t match')), 'summary: ' + msgs.join(' | '));
+  ok(msgs.some(m => m.startsWith('Add 1 new player?') && m.includes('Dave Plumber')), 'asks before adding the new contact, by name');
+  ok(await page.evaluate(() => window.__docs.saved_players.players['dave plumber']?.name === 'Dave Plumber') && p['dave plumber'].phone === '(423) 555-9999', 'new contact added as a player, with his number kept private: ' + JSON.stringify(p['dave plumber']));
+  ok(msgs.some(m => m.includes('Added 1 new player. Added numbers for 2 players. 1 already had one.')), 'summary: ' + msgs.join(' | '));
+  // one person's card, saying No to the question: nothing added
+  fs.writeFileSync('/tmp/one.vcf', 'BEGIN:VCARD\nVERSION:3.0\nN:Zed;Ann;;;\nFN:Ann Zed\nTEL;type=CELL:423-555-4444\nEND:VCARD\n');
+  page.removeAllListeners('dialog'); page.on('dialog', d => { msgs.push(d.message()); d.type() === 'confirm' ? d.dismiss() : d.accept(); });
+  await page.setInputFiles('#vcf-file', '/tmp/one.vcf'); await page.waitForTimeout(400);
+  ok(!(await page.evaluate(() => window.__docs.saved_players.players['ann zed'])) && msgs[msgs.length - 1].includes('1 new contact not added'), 'saying No adds nobody: ' + msgs[msgs.length - 1]);
+  page.removeAllListeners('dialog'); page.on('dialog', d => { msgs.push(d.message()); d.accept(); });
   // green dot for players with a number, and a count
   await page.evaluate(() => renderPlayersList());
   const dots = await page.$$eval('.player-row', e => e.map(x => [x.querySelector('b').textContent, x.querySelector('.phone-dot').classList.contains('on')]));
-  ok(JSON.stringify(dots) === JSON.stringify([['Bart Hamilton', true], ['Joe King', true], ['Mike Watson', true]]), 'green dots: ' + JSON.stringify(dots));
-  ok((await page.textContent('#players-phones')).includes('3 of 3 have a mobile number'), 'count of players with numbers');
+  ok(dots.length === 4 && dots.every(d => d[1]), 'green dots: ' + JSON.stringify(dots));
+  ok((await page.textContent('#players-phones')).includes('4 of 4 have a mobile number'), 'count of players with numbers');
   // typing a number formats it
   await page.evaluate(() => { savedPlayers['amy z'] = { name: 'Amy Z', first: 'Amy', last: 'Z' }; renderPlayersList(); });
   ok(!(await page.$eval('.player-row:has-text("Amy") .phone-dot', e => e.classList.contains('on'))), 'no number: empty dot');
