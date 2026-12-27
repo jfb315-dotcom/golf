@@ -1,0 +1,75 @@
+// Select shot: one team score per hole, saved for every player; one line per team; skins and bets split among the team
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const fs = require('fs');
+const stub = fs.readFileSync(__dirname + '/stub.js', 'utf8');
+const html = fs.readFileSync(process.argv[2] || __dirname + '/../index.html', 'utf8');
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', e => { console.log('PAGE ERROR', e.message); fails++; });
+  page.on('dialog', d => d.accept());
+  await page.route('**/*', r => { const u = r.request().url();
+    if (u.includes('gstatic')) return r.fulfill({ contentType: 'text/javascript', body: u.includes('app-compat') ? stub : '' });
+    if (u.startsWith('http://app.test/')) return r.fulfill({ contentType: 'text/html', body: html });
+    return r.abort(); });
+  const pin = async () => { await page.waitForTimeout(150); for (const d of '1234') await page.click(`.pin-pad button:text-is("${d}")`); await page.waitForTimeout(300); };
+  await page.goto('http://app.test/'); await page.waitForTimeout(500);
+  await page.click('.home-new');
+  await page.evaluate(() => { document.getElementById('group-count').value = 2; document.getElementById('players-per-group').value = 3; document.getElementById('start-type').value = 'front'; calculateLiveBuyIn(); });
+  await page.click('#select-shot'); await page.waitForTimeout(150);
+  ok(!(await page.isVisible('#fmt-2')) && !(await page.isVisible('#fmt-3')) && await page.isChecked('#fmt-1'), 'setup: only the team score game (1-Ball) is left, and it is on');
+  ok(!(await page.isVisible('#om-enabled')), 'setup: no Big Money Match in a select shot');
+  ok((await page.innerText('#live-buyin-display')).includes('$70'), 'entry fee: 3 × $20 + $10 skins = $70: ' + await page.innerText('#live-buyin-display'));
+  await page.screenshot({ path: __dirname + '/shots/ss-setup.png', fullPage: true });
+  await page.click('#step-1 .bar-primary[onclick="goToStep2()"]');
+  for (const [id, n] of [['g1-p1', 'Al Adams'], ['g1-p2', 'Bo Brown'], ['g1-p3', 'Cy Cole'], ['g2-p1', 'Di Dunn'], ['g2-p2', 'Ed Evans'], ['g2-p3', 'Fy Ford']]) await page.fill(`#${id}-name`, n);
+  await page.evaluate(() => saveRosterCache());
+  ok(!(await page.isVisible('#g1-p1-strokes')), 'rosters: no strokes boxes');
+  await page.click('#btn-step2-next'); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => roundData.selectShot === true && roundData.formats.join() === '1'), 'round is select shot with the team score game');
+  const rows = await page.$$eval('#entry-container .score-row .player-name', e => e.map(x => x.textContent.trim()));
+  console.log(rows);
+  ok(rows.length === 2 && rows[0].startsWith('Team 1') && rows[0].includes('Al, Bo, Cy'), 'scoring screen: one row per team, with who is on it');
+  await page.screenshot({ path: __dirname + '/shots/ss-scoring.png' });
+  // the cart's own view
+  await page.evaluate(() => { currentTeamFilter = 1; openHoleForScoring(1); });
+  const cartRows = await page.$$eval('#entry-container .score-row .player-name', e => e.map(x => x.textContent.trim()));
+  ok(cartRows.length === 1 && cartRows[0].startsWith('Team 1'), 'cart 1: one row for its team: ' + cartRows.join('|'));
+  await page.screenshot({ path: __dirname + '/shots/ss-cart.png' });
+  await page.evaluate(() => { currentTeamFilter = 'ALL'; renderScoreEntry(); });
+  // Team 1: birdie on 1 then pars; Team 2: bogeys
+  await page.evaluate(() => {
+    let seq = getHoleSequence();
+    seq.forEach(h => roundData.groups.forEach(g => { let lead = ssLead(g); let par = roundData.course.pars[h - 1];
+      scoresDb[g.id] = scoresDb[g.id] || {}; scoresDb[g.id][lead.id] = scoresDb[g.id][lead.id] || {};
+      scoresDb[g.id][lead.id][h] = g.id === 1 ? (h === 1 ? par - 1 : par) : par + 1; saveScoresToCloud([[g.id, lead.id]], h); }));
+  });
+  ok(await page.evaluate(() => roundData.groups.every(g => g.players.every(p => getHoleSequence().every(h => scoresDb[g.id][p.id][h] === scoresDb[g.id][ssLead(g).id][h])))), 'every player on the team got the team score');
+  const pay = await page.evaluate(() => { let p = calculatePayouts(roundData, scoresDb); return { skins: p.skins.length, players: p.players.map(x => [x.name, x.skinsCents, x.teamCents, x.netCents]), byP: skinsByPlayer(p).map(w => [w.label, w.cents]) }; });
+  console.log(JSON.stringify(pay));
+  ok(pay.skins === 1, 'one skin (team 1 birdie on 1)');
+  ok(pay.players.filter(x => ['Al Adams', 'Bo Brown', 'Cy Cole'].includes(x[0])).every(x => x[1] === 2000 && x[2] === 12000 && x[3] === 7000), 'team 1 players each get a third of the $60 skins pot and of the 3 × $120 team bets');
+  ok(pay.byP.length === 1 && pay.byP[0][0] === 'Team 1' && pay.byP[0][1] === 6000, 'skins list: Team 1, $60');
+  await page.evaluate(() => viewDashboard()); await page.waitForTimeout(400);
+  const cards = await page.$$eval('#step-dashboard .score-table td.name-col b', e => e.map(x => x.textContent.trim()));
+  ok(cards.length === 2 && cards.every(c => c === 'Team score'), 'scorecards: one Team score line per team: ' + cards.join(', '));
+  const dash = await page.$eval('#step-dashboard', e => e.textContent);
+  ok(dash.includes('Select shot'), 'rules say Select shot');
+  await page.screenshot({ path: __dirname + '/shots/ss-standings.png', fullPage: true });
+  page.evaluate(() => validateAndFinalize()); await pin(); await page.evaluate(() => { closeShareModal(); document.getElementById('text-modal').classList.remove('active'); });
+  const hist = await page.evaluate(() => Object.values(window.__docs.player_history.rounds)[0]);
+  ok(hist && !Object.keys(hist.players || {}).length && hist.money['al adams'] && hist.money['al adams'].games === 7000, 'Past rounds: money saved per player, but no personal scores for stats: ' + JSON.stringify(hist && hist.money['al adams']));
+  await page.click('.home-tile:has-text("Past rounds")'); await page.waitForTimeout(400); await page.evaluate(() => showArchivedCard(0)); await page.waitForTimeout(400);
+  const past = await page.$eval('#step-9', e => e.textContent);
+  ok(/Team score/.test(past) && /Team 1/.test(past), 'Past rounds: shows the team score game and Team 1 skin');
+  await page.screenshot({ path: __dirname + '/shots/ss-past.png', fullPage: true });
+  await page.evaluate(() => showScreen('step-home'));
+  // a normal tournament still starts with select shot off
+  await page.click('.home-new');
+  ok(!(await page.isChecked('#select-shot')) && await page.isVisible('#fmt-2'), 'next New tournament: select shot is off again');
+  await browser.close();
+  console.log(fails ? `${fails} FAILED` : 'ALL PASS');
+  process.exit(fails ? 1 : 0);
+})();
