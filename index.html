@@ -883,6 +883,8 @@
         .dupes-box { margin: 10px 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--fill-soft); border-left: 4px solid var(--accent-gold); }
         .dupes-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
         .dupes-row:first-of-type { border-top: 0; }
+        .dupes-btns { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .dupes-no { min-height: 44px; padding: 0 4px; font-size: 14px; white-space: nowrap; }
         .dupes-btn { width: auto; min-width: 0; padding: 8px 16px; margin: 0; font-size: 14px; flex-shrink: 0; }
         .pl-merge-row { margin: 6px 0 4px; }
         .pl-merge-row select { flex: 1; }
@@ -1330,7 +1332,7 @@
         <details class="help"><summary><div>Players <span>names, numbers, stats</span></div><span class="fold-hint">Tap to open</span></summary>
             <p><b>Players</b> are listed by most rounds played (<b>Played</b>); tap <b>A–Z</b>, <b>Index</b> or <b>Recent</b> to sort them another way. The same order (and the same buttons) is used in <b>+ Add from saved players</b> on the roster and in <b>Who's playing</b>, and the app remembers your pick. Each player has first and last name, a nickname for the scoring screen, usual tees, a <b>mobile number</b> (green dot when saved; needed for the Text buttons) and <b>Usually shoots</b> until they have rounds.</p>
             <p>Tap a player for their <b>index</b>, average, best score and their 3 newest rounds; <b>See all</b> opens every round they've played. The index works like a handicap: the average of their best rounds out of their last 20 rounds of 18, each adjusted for the tees' rating and slope (the <b>Diff</b> column). It isn't an official USGA index.</p>
-            <p>Add players fast: in Contacts tap <b>‹ Lists</b>, <b>Add List</b> and name it (like Golf); press and hold each guy, <b>Add to List</b>. Then press and hold the list, <b>Export</b>, save it to Files, and in Players tap <b>Add players from a contacts file</b>. New people are added (it lists them and asks first); people you already have get their number. One person works too: in his contact tap <b>Share Contact</b>, <b>Save to Files</b>. Two cards for the same person? Merge them from the duplicates box.</p>
+            <p>Add players fast: in Contacts tap <b>‹ Lists</b>, <b>Add List</b> and name it (like Golf); press and hold each guy, <b>Add to List</b>. Then press and hold the list, <b>Export</b>, save it to Files, and in Players tap <b>Add players from a contacts file</b>. New people are added (it lists them and asks first); people you already have get their number. One person works too: in his contact tap <b>Share Contact</b>, <b>Save to Files</b>. Adding someone who looks like a player you have (same phone number, or a name nearly alike: Daymon / Damon, Mike / Michael, Bart H. / Bart Hamilton) asks first whether it's the same person. Any that slip through show in the <b>Same person twice?</b> box at the top of Players: <b>Merge</b> keeps one player with all their rounds and money, <b>Not the same</b> stops asking about that pair.</p>
             <p>Fix a spelling (Daymon → Damon) by tapping the player and changing the name: Money, stats and every past round's scorecard change to the new spelling too (a nickname that was just the old spelling changes with it).</p>
             <p>Two players with the same first name in a round? Everywhere names are short (scorecards, Standings, texts) they show the last initial too, like <b>John S.</b> and <b>John B.</b>. A nickname always shows instead.</p>
         </details>
@@ -2724,8 +2726,8 @@ function toggle9HoleOptions() {
             let esc = k => k.replace(/'/g, "\\'");
             let dupes = duplicatePlayers();
             document.getElementById('players-dupes').innerHTML = dupes.length ? `<div class="dupes-box"><b>Same person twice?</b>
-                ${dupes.map(([f, t]) => `<div class="dupes-row"><span>"${savedPlayers[f].name}" looks like <b>${savedPlayers[t].name}</b></span><button type="button" class="bar-primary dupes-btn" onclick="mergeDuplicate('${esc(f)}','${esc(t)}')">Merge</button></div>`).join('')}
-                <p class="dash-footnote" style="margin:6px 0 0;">From typing a first name on a roster. Merging keeps one player with all their rounds and money.</p></div>` : '';
+                ${dupes.map(([f, t]) => `<div class="dupes-row"><span>"${savedPlayers[f].name}" looks like <b>${savedPlayers[t].name}</b></span><span class="dupes-btns"><button type="button" class="text-link dupes-no" onclick="markNotSame('${esc(f)}','${esc(t)}')">Not the same</button><button type="button" class="bar-primary dupes-btn" onclick="mergeDuplicate('${esc(f)}','${esc(t)}')">Merge</button></span></div>`).join('')}
+                <p class="dash-footnote" style="margin:6px 0 0;">Same phone number, or names nearly alike. Merging keeps one player with all their rounds and money.</p></div>` : '';
             let withPhone = rows.filter(r => savedPlayers[r.key].phone).length;
             document.getElementById('players-phones').innerHTML = rows.length ? `<span class="phone-dot on"></span>${withPhone} of ${rows.length} have a mobile number` : '';
             let c = document.getElementById('players-count'); if (c) c.textContent = rows.length ? `${rows.length}` : '';
@@ -2756,6 +2758,10 @@ function toggle9HoleOptions() {
             if (!first) { alert('Add at least a first name.'); return; }
             let name = `${first}${last ? ' ' + last : ''}`, key = name.toLowerCase();
             if (key !== editingPlayerKey && savedPlayers[key]) { alert(`${name} is already in your players.`); return; }
+            if (key !== editingPlayerKey) { // a new player (or a new spelling) that looks like someone already saved
+                let like = similarPlayer(name, v('phone'), editingPlayerKey);
+                if (like && confirm(`"${name}" looks like ${savedPlayers[like].name}${lookAlike({ name, first, last, phone: v('phone') }, savedPlayers[like]) === 'phone' ? ' (same phone number)' : ''}.\n\nOK = don't add, open ${savedPlayers[like].name}\nCancel = save ${name} anyway`)) { openPlayerEditor(like); return; }
+            }
             let usual = parseFloat(v('usual'));
             let oldFirst = editingPlayerKey ? (playerInfo(savedPlayers[editingPlayerKey]).first || '') : '';
             let nick = v('nick'); if (nick && oldFirst && first !== oldFirst && nick.toLowerCase() === oldFirst.toLowerCase()) nick = first; // a nickname that was just the old spelling follows the new one
@@ -2848,9 +2854,46 @@ function toggle9HoleOptions() {
             renderPlayersList(); renderSavedPlayersList();
         }
         // Players screen: first-name-only entries that clearly mean someone already saved
+        // Pairs that look like one person: first-name-only entries, plus same number / near-same name (unless marked "not the same")
         function duplicatePlayers() {
-            return Object.keys(savedPlayers).filter(k => !playerInfo(savedPlayers[k]).last).map(k => [k, savedPlayerFor(savedPlayers[k].name)]).filter(([, to]) => to);
+            let pairs = Object.keys(savedPlayers).filter(k => !playerInfo(savedPlayers[k]).last).map(k => [k, savedPlayerFor(savedPlayers[k].name)]).filter(([, to]) => to);
+            let keys = Object.keys(savedPlayers), seen = new Set(pairs.map(([a, b]) => [a, b].sort().join('~')));
+            let rounds = k => playerRounds(k).length;
+            keys.forEach((a, i) => keys.slice(i + 1).forEach(b => {
+                let id = [a, b].sort().join('~');
+                if (seen.has(id) || notSameList().includes(id) || !lookAlike(savedPlayers[a], savedPlayers[b])) return;
+                seen.add(id); pairs.push(rounds(a) > rounds(b) ? [b, a] : [a, b]); // the one with more rounds is kept
+            }));
+            return pairs;
         }
+        // Nicknames that are the same first name (Mike = Michael)
+        const SAME_FIRST = [['mike', 'michael', 'mick', 'mickey'], ['bill', 'billy', 'will', 'willie', 'william', 'liam'], ['bob', 'bobby', 'rob', 'robbie', 'robert', 'bert'], ['jim', 'jimmy', 'jamie', 'james'], ['tom', 'tommy', 'thomas'], ['dave', 'davey', 'david'], ['dan', 'danny', 'daniel'], ['chris', 'christopher', 'kris'], ['matt', 'matthew'], ['joe', 'joey', 'joseph'], ['steve', 'steven', 'stephen'], ['rick', 'ricky', 'rich', 'richie', 'richard', 'dick'], ['tony', 'anthony'], ['andy', 'drew', 'andrew'], ['ben', 'benny', 'benjamin'], ['sam', 'sammy', 'samuel'], ['nick', 'nicky', 'nicholas'], ['greg', 'gregory'], ['jeff', 'jeffrey', 'geoff'], ['ron', 'ronnie', 'ronald'], ['don', 'donnie', 'donald'], ['ken', 'kenny', 'kenneth'], ['jon', 'john', 'johnny', 'jonathan', 'jack'], ['pat', 'patrick'], ['ed', 'eddie', 'edward', 'ted', 'teddy'], ['larry', 'lawrence'], ['jerry', 'gerald', 'gerry'], ['charlie', 'charles', 'chuck'], ['zach', 'zack', 'zachary'], ['alex', 'alexander'], ['tim', 'timmy', 'timothy'], ['jake', 'jacob'], ['josh', 'joshua'], ['brad', 'bradley'], ['doug', 'douglas'], ['frank', 'frankie', 'francis'], ['hank', 'henry'], ['gene', 'eugene'], ['phil', 'phillip', 'philip'], ['ray', 'raymond'], ['russ', 'russell'], ['terry', 'terrence'], ['walt', 'walter'], ['jay', 'jason']];
+        // One letter changed, added or dropped (Daymon / Damon, Hamilton / Hamiltn)
+        function oneOff(a, b) {
+            if (a === b) return true;
+            if (Math.abs(a.length - b.length) > 1) return false;
+            let i = 0; while (i < a.length && a[i] === b[i]) i++;
+            return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1);
+        }
+        // Two players that are probably one person: same mobile number, or a near-same first name with the same (or a shortened) last name
+        function lookAlike(x, y) {
+            let digits = p => String(p || '').replace(/\D/g, '').slice(-10);
+            if (digits(x.phone).length === 10 && digits(x.phone) === digits(y.phone)) return 'phone';
+            let a = playerInfo(x), b = playerInfo(y);
+            let f1 = (a.first || '').toLowerCase(), f2 = (b.first || '').toLowerCase(), l1 = (a.last || '').toLowerCase().replace(/\./g, ''), l2 = (b.last || '').toLowerCase().replace(/\./g, '');
+            if (!f1 || !f2 || !l1 || !l2) return false; // first-name-only entries are handled above
+            let sameFirst = f1 === f2 || (f1.length > 3 && f2.length > 3 && oneOff(f1, f2)) || SAME_FIRST.some(g => g.includes(f1) && g.includes(f2)) || (Math.min(f1.length, f2.length) >= 3 && (f1.startsWith(f2) || f2.startsWith(f1)));
+            let sameLast = l1 === l2 || (l1.length > 3 && l2.length > 3 && oneOff(l1, l2)) || ((l1.length === 1 || l2.length === 1) && l1[0] === l2[0]);
+            return sameFirst && sameLast && 'name';
+        }
+        // The saved player a new name or number looks like, if any
+        function similarPlayer(name, phone, except) {
+            let probe = { name, ...splitName(name), phone };
+            return Object.keys(savedPlayers).find(k => k !== except && k !== name.toLowerCase() && lookAlike(probe, savedPlayers[k])) || null;
+        }
+        function sameAskText(name, k, why) { return `"${name}" looks like ${savedPlayers[k].name}${why === 'phone' ? ' (same phone number)' : ''}.\n\nOK = same person (keep ${savedPlayers[k].name})\nCancel = add ${name} as a new player`; }
+        function notSameList() { try { return JSON.parse(localStorage.getItem('jbGolfNotSame')) || []; } catch (e) { return []; } }
+        function markNotSame(a, b) { let l = notSameList(); l.push([a, b].sort().join('~')); localStorage.setItem('jbGolfNotSame', JSON.stringify(l)); renderPlayersList(); }
         function mergeDuplicate(fromKey, toKey) {
             if (!confirm(`Merge "${savedPlayers[fromKey].name}" into ${savedPlayers[toKey].name}?\n\nTheir rounds, money, tees and number move to ${savedPlayers[toKey].name}, and "${savedPlayers[fromKey].name}" is removed.`)) return;
             mergePlayers(fromKey, toKey);
@@ -3654,6 +3697,13 @@ function toggle9HoleOptions() {
                 tel = formatPhone(tel);
                 savedPlayers[key].phone = tel; updates[key] = { phone: tel }; added++;
             });
+            // Look-alikes are asked about one at a time; "same person" just fills in the number
+            newOnes = newOnes.filter(x => {
+                let like = similarPlayer(x.name, x.phone);
+                if (!like || !confirm(sameAskText(x.name, like, lookAlike({ name: x.name, ...splitName(x.name), phone: x.phone }, savedPlayers[like])))) return true;
+                if (x.phone && !savedPlayers[like].phone) { savedPlayers[like].phone = x.phone; updates[like] = { phone: x.phone }; added++; }
+                return false;
+            });
             // A whole address book could slip in, so new players are listed and asked about first
             let made = 0;
             if (newOnes.length && confirm(`Add ${newOnes.length} new player${newOnes.length === 1 ? '' : 's'}?\n\n${newOnes.slice(0, 30).map(x => x.name).join('\n')}${newOnes.length > 30 ? `\n…and ${newOnes.length - 30} more` : ''}`)) {
@@ -3675,6 +3725,7 @@ function toggle9HoleOptions() {
                 let name = (c.name?.[0] || '').trim().replace(/\s+/g, ' '), phone = formatPhone(c.tel?.[0] || '');
                 if (!name) return;
                 let key = name.toLowerCase();
+                if (!savedPlayers[key]) { let like = similarPlayer(name, phone); if (like && confirm(sameAskText(name, like, lookAlike({ name, ...splitName(name), phone }, savedPlayers[like])))) key = like; }
                 if (savedPlayers[key]) { if (phone && !savedPlayers[key].phone) { savedPlayers[key].phone = phone; updates[key] = { phone }; updated++; } return; }
                 savedPlayers[key] = { name, ...splitName(name), nick: '', tee: '', phone, strokes: {} };
                 updates[key] = savedPlayers[key]; added++;
@@ -8169,7 +8220,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-27.3';
+        const APP_VERSION = '2026-12-27.4';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
