@@ -1266,7 +1266,7 @@
         <details class="help"><summary><div>2 · Make the teams <span>Who's playing</span></div><span class="fold-hint">Tap to open</span></summary>
             <p><b>Who's playing</b> is your own checklist. Everyone who tapped In is already checked. Check or uncheck anyone else.</p>
             <p>Pick <b>players per team</b> and tap <b>Make teams</b>. The teams come out balanced by handicap.</p>
-            <p>On the roster: tap a player's <b>number</b>, then another's, to swap them. <b>Try another</b> deals a different even split, <b>Undo</b> takes back the last change, and <b>Clear all</b> starts over.</p>
+            <p>On the roster: tap a player's <b>number</b>, then another's, to swap them. <b>Try another</b> deals the next fairest teams you haven't seen yet (each tap is new; the team totals show how close they are), <b>Undo</b> takes back the last change, and <b>Clear all</b> starts over.</p>
         </details>
 
         <details class="help"><summary><div>3 · Start a tournament <span>＋ New tournament</span></div><span class="fold-hint">Tap to open</span></summary>
@@ -3900,6 +3900,7 @@ function toggle9HoleOptions() {
         }
 
         let teamsUndo = null, teamsBalanced = false;
+        let teamsSeen = []; // splits Try another has shown, so each tap gives new teams
         function balanceTeams(another = false) {
             saveRosterCache();
             const gCount = parseInt(document.getElementById('group-count').value);
@@ -3935,15 +3936,22 @@ function toggle9HoleOptions() {
             let sig = teams => teams.map(t => t.map(x => x.name).sort().join('|')).sort().join('/');
             let best = improve(deal(players.slice().sort((a, b) => a.v - b.v)));
             let pick = best;
-            if (another) { // a different split that is nearly as even
+            if (!another) teamsSeen = [sig(best)];
+            if (another) { // the next fairest split not shown yet; a fixed "nearly as even" limit often found none (John, Dec 27)
                 let current = sig(Array.from({ length: gCount }, (_, i) => players.filter(x => x.g === i + 1)));
-                let options = [];
-                for (let n = 0; n < 60; n++) {
-                    let t = improve(deal(players.slice().sort(() => Math.random() - 0.5)));
-                    if (sig(t) !== current && spreadOf(t) <= spreadOf(best) + 1.5 && !options.some(o => sig(o) === sig(t))) options.push(t);
+                if (!teamsSeen.includes(current)) teamsSeen.push(current);
+                let options = {};
+                let even = order => { let teams = Array.from({ length: gCount }, () => []); order.forEach((x, i) => teams[i % gCount].push(x)); return teams; };
+                for (let n = 0; n < 400; n++) {
+                    let shuffled = players.slice().sort(() => Math.random() - 0.5);
+                    [even(shuffled), n % 4 ? null : improve(deal(shuffled))].forEach(t => { if (t && t.every(x => x.length <= pCount)) options[sig(t)] = t; });
                 }
-                if (!options.length) { alert('These are the only even teams with this group.'); return; }
-                pick = options[Math.floor(Math.random() * options.length)];
+                let fresh = Object.entries(options).filter(([k]) => !teamsSeen.includes(k));
+                if (!fresh.length) { teamsSeen = [current]; fresh = Object.entries(options).filter(([k]) => k !== current); } // shown them all: start the round of options again
+                if (!fresh.length) { alert('These are the only teams this group can make.'); return; }
+                fresh.sort((x, y) => spreadOf(x[1]) - spreadOf(y[1]));
+                let k = Math.floor(Math.random() * Math.min(2, fresh.length));
+                pick = fresh[k][1]; teamsSeen.push(fresh[k][0]);
             }
             pick.forEach(t => t.sort((a, b) => a.v - b.v)); // lowest handicap is captain
             applyTeams(pick);
@@ -8152,7 +8160,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-27.1';
+        const APP_VERSION = '2026-12-27.2';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
