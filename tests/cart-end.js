@@ -28,6 +28,9 @@ const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
   await page.waitForTimeout(200);
   for (let i = 0; i < 2; i++) { await page.click('.score-keypad button:text-is("4")'); await page.waitForTimeout(150); }
   await page.waitForTimeout(500);
+  // the check-the-cart reminder comes first (Dec 28)
+  ok(await page.isVisible('#complete-modal') && (await page.innerText('#cc-title')) === 'Cart 1 is done!', 'last score: check-the-cart reminder');
+  await page.click('#cc-btn'); await page.waitForTimeout(200);
   console.log('after 18 screen:', await page.evaluate(() => document.querySelector('.screen.active').id));
   console.log('title:', await page.innerText('#dashboard-title').catch(() => ''));
   await page.click('text=BACK TO SCORING'); await page.waitForTimeout(200);
