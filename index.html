@@ -883,6 +883,15 @@
         .dupes-box { margin: 10px 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--fill-soft); border-left: 4px solid var(--accent-gold); }
         .dupes-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
         .dupes-row:first-of-type { border-top: 0; }
+        .cc-box { max-width: 420px; text-align: center; padding: 22px 18px 18px; }
+        .cc-flag { font-size: 40px; line-height: 1; }
+        .cc-title { font-size: 26px; font-weight: 800; margin: 6px 0 2px; color: var(--text-main); }
+        .cc-sub { font-size: 15px; color: var(--text-muted); margin: 0 0 14px; }
+        .cc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .cc-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 96px; border: 1px solid var(--line); border-radius: 16px; background: var(--fill-soft); color: var(--accent-gold); }
+        .cc-item span { color: var(--text-main); font-size: 14px; font-weight: 600; line-height: 1.2; }
+        .cc-btn { width: 100%; margin-top: 16px; }
+        @media (max-height: 700px) { .cc-item { min-height: 82px; } .cc-item svg { width: 38px; height: 38px; } .cc-flag { font-size: 32px; } }
         .dupes-btns { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
         .dupes-no { min-height: 44px; padding: 0 4px; font-size: 14px; white-space: nowrap; }
         .dupes-btn { width: auto; min-width: 0; padding: 8px 16px; margin: 0; font-size: 14px; flex-shrink: 0; }
@@ -1303,6 +1312,7 @@
             <p><b>Keypad:</b> tap the number and it moves to the next player, then the next hole once everyone has a score. Tap a player's box and a new number to fix a score. <b>Clear</b> empties the box you're on.</p>
             <p><b>↶ Undo</b> (next to Clear on the keypad) takes back the last score you entered, even after it moved to the next hole: it goes back to that hole and that player so you can tap the right number.</p>
             <p><b>📝 Whole card</b> (a square under Standings on your scoring screen; on a cart phone, and on your CART tabs, a gold-edged button at the top of the list of holes) shows every player's card like the paper one: a box per hole, Front 9 and Back 9 in the order you play them (start on 10 and the Back 9 is first). Scores already in are filled in, so it's also a quick check. Tap a box and type: it jumps to the next hole (a 1 waits for a second number, so 10 and up work). A score you change turns gold and says what it was. Emptying a box puts its score back. <b>Save</b> puts them all in at once (no alerts for these); <b>Looks good · Close</b> if nothing changed. You see everyone (on a CART tab, just that cart); a cart sees its own players.</p>
+            <p><b>Last score in:</b> when a cart puts in its last score (or you put in the last score of the round), a box pops up: <b>check the cart</b> for the range finder, speaker, towels, phone, keys, wallet, sunglasses, head covers and drinks. Tap <b>Got it</b> to see Standings.</p>
             <p><b>☰ All holes</b> (the gold button above the names on a cart phone) lists every hole; tap one to open it. There are no hole buttons under the number pad: it moves to the next hole by itself once everyone has a score, and <b>↶ Undo</b> sits next to <b>Clear</b>. <b>Standings</b> is on the scoring screen too.</p>
             <p><b>Standings:</b> during play, the <b>Live</b> box at the top shows each team's score in each game and how far through they are. Then the <b>purse</b>, the <b>leaderboard</b>, <b>team bets won</b> and <b>skins won</b>, then Big 💰 Match and side bets. At the bottom, three buttons open <b>See all the math</b>, <b>Scorecards</b> and <b>Rules</b> (one at a time; tap again to close). Past rounds look the same. Big 💰 Match shows which pair won and how much per person.</p>
             <p><b>📣 Share &amp; message › Text live links to carts</b> lists each cart's players. Tap <b>💬 Text</b> next to each one: he gets <b>his own</b> scorecard link (no number on file? <b>Copy link</b>). Each cart also has <b>Share to a group text</b> if you'd rather send one link to the cart.</p>
@@ -1775,12 +1785,14 @@
         </div>
     </div>
 
+    <!-- Last score in: a reminder to check the cart (organizer and cart phones) -->
     <div id="complete-modal" class="modal-overlay">
-        <div class="modal-content" style="text-align: center; max-width: 400px;">
-            <h1 style="color: var(--accent-gold); font-size: 2.5em; margin: 10px 0;">⛳</h1>
-            <h2 style="margin-top: 0; color: var(--text-main);">Round Complete!</h2>
-            <p style="color: var(--text-muted);">All scores have been entered for this round.</p>
-            <button class="btn-success" onclick="closeCompleteModalAndView()">Review Final Scorecards</button>
+        <div class="modal-content cc-box">
+            <div class="cc-flag" aria-hidden="true">🏁</div>
+            <h2 class="cc-title" id="cc-title">Round complete!</h2>
+            <p class="cc-sub">Before you walk away, check the cart for:</p>
+            <div class="cc-grid" id="cc-grid"></div>
+            <button type="button" class="bar-primary cc-btn" id="cc-btn" onclick="closeCompleteModalAndView()">Got it · final scorecards</button>
         </div>
     </div>
 
@@ -5646,12 +5658,12 @@ function hideCartHoleHeader() {
                             el.value = ''; 
                             alert(`⚠️ Missing Scores!\nYou skipped Hole ${firstMissingHole}. Go back and enter Hole ${firstMissingHole} first.`);
                         } else { 
-                            if (currentTeamFilter === "ALL") document.getElementById('complete-modal').classList.add('active'); 
+                            if (currentTeamFilter === "ALL") showCartCheck(null); 
                             else {
                                 let cartObj = roundData.carts.find(c => c.id == currentTeamFilter);
                                 let names = (cartObj?.players || []).map(cp => roundData.groups.find(g => g.id === cp.g)?.players.find(x => x.id === cp.p)).filter(x => x && !x.isGhost).map(x => firstName(x.name));
                                 sendAlert('cartDone', `🏁 Cart ${currentTeamFilter} finished`, `${names.join(', ')} · see the standings`, 'standings', `done-${currentTeamFilter}`);
-                                viewDashboard();
+                                showCartCheck(currentTeamFilter);
                             }
                         }
                     } else { 
@@ -5673,6 +5685,24 @@ function hideCartHoleHeader() {
                     }
                 }
             }
+        }
+        const CART_ITEMS_ICONS = { // simple line drawings in the theme's accent colour
+ rangefinder: '<rect x="6" y="16" width="30" height="18" rx="6"/><path d="M36 19h4a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-4"/><circle cx="14" cy="25" r="4"/><path d="M24 16v-4h8v4"/>',
+ speaker: '<rect x="14" y="8" width="20" height="34" rx="6"/><circle cx="24" cy="31" r="6"/><circle cx="24" cy="17" r="3"/><path d="M38 18c3 3 3 9 0 12M42 14c5 5 5 15 0 20"/>',
+ towel: '<path d="M6 10h36"/><path d="M12 10v26c0 3 2 4 4 4h16c2 0 4-1 4-4V10"/><path d="M20 10v22M28 10v22"/><path d="M14 44v-4M19 44v-4M24 44v-4M29 44v-4M34 44v-4"/>',
+ phone: '<rect x="15" y="5" width="18" height="38" rx="4"/><path d="M21 9h6"/><circle cx="24" cy="38" r="1.5"/>',
+ keys: '<circle cx="15" cy="15" r="8"/><circle cx="15" cy="15" r="3"/><path d="M21 21l17 17M32 32l4-4M36 36l4-4"/>',
+ wallet: '<rect x="6" y="14" width="36" height="24" rx="4"/><path d="M10 14l20-7 3 7"/><rect x="30" y="22" width="12" height="8" rx="3"/><circle cx="35" cy="26" r="1.5"/>',
+ glasses: '<circle cx="14" cy="26" r="8"/><circle cx="34" cy="26" r="8"/><path d="M22 25c1.3-1.5 2.7-1.5 4 0M6 24L3 16M42 24l3-8"/>',
+ headcover: '<path d="M18 42V22c0-8 3-14 9-14s9 5 9 12v22z"/><path d="M18 30h18M18 36h18"/><circle cx="27" cy="16" r="2"/>',
+ bottle: '<path d="M20 4h8v6h-8z"/><path d="M19 10h10l3 7v24a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V17z"/><path d="M16 24h16"/>' };
+        const CART_ITEMS = [['rangefinder', 'Range finder'], ['speaker', 'Speaker'], ['towel', 'Towels'], ['phone', 'Phone'], ['keys', 'Keys'], ['wallet', 'Wallet'], ['glasses', 'Sunglasses'], ['headcover', 'Head covers'], ['bottle', 'Drinks & cups']];
+        // John: when the last score is in, remind everyone not to leave their gear on the cart
+        function showCartCheck(cartId) {
+            document.getElementById('cc-title').textContent = cartId == null ? 'Round complete!' : `Cart ${cartId} is done!`;
+            document.getElementById('cc-btn').textContent = cartId == null ? 'Got it · final scorecards' : 'Got it · see Standings';
+            document.getElementById('cc-grid').innerHTML = CART_ITEMS.map(([k, label]) => `<div class="cc-item"><svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CART_ITEMS_ICONS[k]}</svg><span>${label}</span></div>`).join('');
+            document.getElementById('complete-modal').classList.add('active');
         }
         function closeCompleteModalAndView() { 
             document.getElementById('complete-modal').classList.remove('active'); 
@@ -8220,7 +8250,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-27.4';
+        const APP_VERSION = '2026-12-28.1';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
