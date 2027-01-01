@@ -55,7 +55,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     let at = re => { let m = t.search(re); return m < 0 ? 1e9 : m; };
     let btns = document.getElementById(tabs);
     return { pays: (t.match(/.{0,60}\bpays\b.{0,30}/gi) || []).join(' | '), allGames: !!sc.querySelector('.all-games'),
-      order: [at(/Purse/i), at(/Purse/i) + t.slice(at(/Purse/i)).search(/Leaderboard/i), at(/Team bets won/i), at(/Skins ·/i), btns ? t.indexOf(btns.innerText.trim().split('\n')[0]) : -1],
+      order: [at(/Leaderboard/i), at(/Team bets won/i), at(/Skins ·/i), at(/Purse/i), btns ? t.indexOf(btns.innerText.trim().split('\n')[0]) : -1], // John's pick B, Jan 2027
       buttons: btns ? [...btns.querySelectorAll('button')].map(b => b.id) : [],
       cardsUp: [...sc.querySelectorAll('.team-scorecard, details[data-fold$="cards"]')].filter(e => e.offsetParent && !e.closest('.view-pane')).length,
       rulesUp: !!sc.querySelector('details[data-fold="live-rules"]') };
@@ -64,7 +64,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   let L = await layout(page, 'step-dashboard', 'live-tabs');
   console.log(JSON.stringify(L));
   ok(!L.pays && !L.allGames, 'standings: no who pays who anywhere (tournament + Our Match + side bets)');
-  ok(inOrder(L.order), 'standings: purse, leaderboard, team bets won, skins, then the buttons: ' + L.order);
+  ok(inOrder(L.order), 'standings: leaderboard, team bets won, skins, purse, then the buttons: ' + L.order);
   ok(L.buttons.join() === 'live-tabs-math,live-tabs-cards,live-tabs-rules', 'three buttons across: See all the math, Scorecards, Rules');
   ok(L.cardsUp === 0 && !L.rulesUp, 'no scorecards at the top and no rules dropdown');
   const panes = () => page.evaluate(() => [...document.querySelectorAll('.view-pane[data-view="live-tabs"]')].filter(p => !p.hidden).map(p => p.dataset.tab).join());

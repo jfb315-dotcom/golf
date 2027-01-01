@@ -286,6 +286,11 @@
         @keyframes back-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(198, 40, 40, 0.6); } 50% { box-shadow: 0 0 0 8px transparent; } }
         @media (prefers-reduced-motion: reduce) { .back-to-scoring { animation: none; } }
         .dash .top-row { position: sticky; top: 0; z-index: 50; background: var(--bg-dark); }
+        #step-dashboard .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; } #step-dashboard .top-row .back-to-scoring { white-space: nowrap; flex-shrink: 0; } #step-dashboard .top-row .alerts-banner { margin: 0; min-width: 0; flex: 1 1 140px; } #step-dashboard .top-row .alerts-banner:has(.ab-big) { flex-basis: 100%; margin-bottom: 8px; } #step-dashboard .top-row .ab-chip button { font-size: 13px; padding: 8px 12px; white-space: normal; }
+        .purse .payout-row { min-height: 34px; font-size: 15px; } .purse .payout-row .payout-note { font-size: 13px; }
+        /* John, Jan 2027: firmer, easier-to-see lines on Standings */
+        #step-dashboard, #step-9 { --line: color-mix(in srgb, var(--text-muted) 55%, transparent); }
+        #step-dashboard :is(.payout-row, .team-payout, .dash-row, td, th, .side-bet, .om-sum-row), #step-9 :is(.payout-row, .team-payout, .dash-row, td, th, .side-bet, .om-sum-row) { border-bottom-width: 2px; }
         #step-8 .past-top { position: sticky; top: 0; z-index: 50; background: var(--bg-card); margin: -20px -6px 4px; padding: 14px 6px 0; } /* always one tap from Home; the solid top keeps the link below the iPhone's grey status-bar blur */
         #archived-top { padding-top: 14px; }
         #step-8.card { margin-top: 22px; } /* room under the logo, so it doesn't sit on the box's gold edge */ /* same for ‹ Past rounds on a round */
@@ -863,7 +868,7 @@
         .om-card-btn { display: block; width: 100%; min-height: 52px; margin: 14px 0 4px; border: 2px solid var(--accent-gold); border-radius: 14px; background: var(--fill); color: var(--text-main); font-size: 17px; font-weight: 800; }
         .card-modal { align-items: center; justify-content: center; }
         .card-sheet { width: 100%; max-width: 1000px; max-height: 100%; overflow-y: auto; padding: calc(10px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
-        .card-sheet img { display: block; width: 100%; height: auto; border-radius: 10px; }
+        .card-sheet img { display: block; width: 100%; height: auto; border-radius: 10px; } #card-more img { margin-top: 10px; }
         .card-hint { margin: 0 4px 8px; font-size: 14px; color: var(--text-muted); text-align: center; }
         .card-actions { display: flex; gap: 8px; margin-top: 10px; } .card-actions > * { flex: 1; width: auto; height: 56px; min-height: 0; margin: 0; padding: 0 8px; border-radius: 28px; font-size: 16px; font-weight: 700; line-height: 1.1; text-transform: none; letter-spacing: 0; } .card-actions #card-save { flex: 1.3; }
         .nas-title { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin: 12px 2px 8px; }
@@ -1227,11 +1232,12 @@
 <div id="step-dashboard" class="screen clean dash">
         <div class="top-row">
             <button type="button" class="back-to-scoring" onclick="switchScreen('step-dashboard', 'step-3')">‹ BACK TO SCORING</button>
+            <div class="alerts-banner" style="display:none;"></div>
         </div>
         <div class="clean-eyebrow" id="dashboard-eyebrow">Live</div>
         <h2 class="clean-title" id="dashboard-title">Standings</h2>
         <p class="clean-sub round-where" id="dashboard-sub"></p>
-        <div class="alerts-banner" style="display:none;"></div>
+        <div class="dash-anchor"></div>
         <div id="dashboard-all-games"></div>
         <div id="dashboard-cart-progress"></div>
         <div id="dashboard-scorecards"></div>
@@ -1349,8 +1355,9 @@
             <p><b>↶ Undo</b> (next to Clear on the keypad) takes back the last score you entered, even after it moved to the next hole: it goes back to that hole and that player so you can tap the right number.</p>
             <p><b>📝 Whole card</b> (a square under Standings on your scoring screen; on a cart phone, and on your CART tabs, a gold-edged button at the top of the list of holes) shows every player's card like the paper one: a box per hole, Front 9 and Back 9 in the order you play them (start on 10 and the Back 9 is first). Scores already in are filled in, so it's also a quick check. Tap a box and type: it jumps to the next hole (a 1 waits for a second number, so 10 and up work). A score you change turns gold and says what it was. Emptying a box puts its score back. <b>Save</b> puts them all in at once (no alerts for these); <b>Looks good · Close</b> if nothing changed. You see everyone (on a CART tab, just that cart); a cart sees its own players.</p>
             <p><b>Last score in:</b> when a cart puts in its last score (or you put in the last score of the round), a box pops up: <b>check the cart</b> for the range finder, speaker, towels, phone, keys, wallet, sunglasses, head covers and drinks. Tap <b>Got it</b> to see Standings.</p>
+            <p><b>🃏 Team scorecards · view or send</b> shows on Standings once every score is in (and on Past rounds and the results link): one card per team with every player's scores, the team score on each hole for each game, the team bets and skins the team won, and what the team won in all. <b>Send</b> puts every team's card in one text.</p>
             <p><b>💰 Money standings · year to date</b> near the bottom of Standings opens the same Money list (look only) for anyone on the page, cart scorers too; <b>‹ Back to Standings</b> returns.</p>
-            <p>While the round is on, Standings has a <b>Live</b> box under the skins (each team's score to par and every player's thru). If a cart skipped a score, a red <b>⚠️ Missing scores</b> line under it says which hole and who (your phone only).</p>
+            <p>Standings reads: <b>Leaderboard</b> (with each team's thru), <b>Team bets</b>, <b>Skins</b>, then the <b>Purse</b>. The alerts button sits beside <b>Back to scoring</b>. If a cart skipped a score, a red <b>⚠️ Missing scores</b> line says which hole and who (your phone only).
             <p>While the round is on, Standings' <b>Team bets</b> shows each team's bets <b>won</b> (every team has finished those holes) and <b>leading</b>, and the money won so far. Once the round is done it says <b>Team bets won</b> with each player's share.</p>
             <p><b>📊 Quick live</b> (next to All holes on a cart's hole, in a tournament) slides the standings in from the right: the leaderboard with how far each team is, how many team bets each team has won and is leading, and skins so far. Swipe it to the right, or tap the red <b>Close</b> tab or the dark part, to slide it back to the same hole. It always fits on the screen, however many teams.</p>
             <p><b>☰ All holes</b> (the gold button above the names on a cart phone) lists every hole; tap one to open it. There are no hole buttons under the number pad: it moves to the next hole by itself once everyone has a score, and <b>↶ Undo</b> sits next to <b>Clear</b>. <b>Standings</b> is on the scoring screen too.</p>
@@ -1681,6 +1688,7 @@
         <div class="card-sheet">
             <p class="card-hint" id="card-hint">Turn your phone sideways to see it bigger. Text not going through? Tap <b>Save to Photos</b>, pick <b>Save Image</b>, then send it from Photos.</p>
             <img id="card-img" alt="Scorecard">
+            <div id="card-more"></div>
             <div class="card-actions"><button type="button" class="bar-primary" id="card-send" onclick="sendScorecardImage()">Send</button><button type="button" class="btn-secondary" id="card-save" onclick="sendScorecardImage()">Save to Photos</button><button type="button" class="btn-secondary" onclick="document.getElementById('card-modal').classList.remove('active')">Close</button></div>
         </div>
     </div>
@@ -3971,9 +3979,7 @@ function toggle9HoleOptions() {
         }
         function openMoneyImage() {
             if (!moneyShown?.rows.length) return;
-            let show = logo => { cardCanvas = drawMoneyCard(moneyShown, logo); let img = document.getElementById('card-img'); img.src = cardCanvas.toDataURL('image/png'); img.alt = 'Money totals';
-                document.getElementById('card-hint').innerHTML = 'Text not going through? Tap <b>Save to Photos</b>, pick <b>Save Image</b>, then send it from Photos.';
-                document.getElementById('card-modal').classList.add('active'); makeCardFile(); };
+            let show = logo => showCardSheet([drawMoneyCard(moneyShown, logo)], 'Money totals', 'Text not going through? Tap <b>Save to Photos</b>, pick <b>Save Image</b>, then send it from Photos.');
             let logo = new Image(); logo.onload = () => show(logo); logo.onerror = () => show(null); logo.src = 'logo.png';
         }
         async function settleUp() {
@@ -5967,16 +5973,16 @@ function hideCartHoleHeader() {
             let dash = document.getElementById('step-dashboard'), omEl = document.getElementById('dashboard-our-match');
             dash.insertBefore(omEl, isOurMatchOnly(roundData) ? document.getElementById('dashboard-cart-progress') : document.getElementById('dashboard-payouts').nextSibling);
             let agEl = document.getElementById('dashboard-all-games');
-            agEl.innerHTML = liveProgressHTML(roundData, scoresDb);
+            agEl.innerHTML = BETA ? liveProgressHTML(roundData, scoresDb) : ''; // John, Jan 2027: no Live box in the real app (the leaderboard has thru); kept for the test copy and in case he wants it back
             // John, Jan 2027: the Live box goes under the skins (purse and leaderboard stay on top), then any missing-score warning
             let payEl = document.getElementById('dashboard-payouts'), cpEl = document.getElementById('dashboard-cart-progress');
             if (payEl.innerHTML) { dash.insertBefore(agEl, payEl.nextSibling); dash.insertBefore(cpEl, agEl.nextSibling); }
-            else { dash.insertBefore(agEl, dash.querySelector('.alerts-banner').nextSibling); dash.insertBefore(cpEl, agEl.nextSibling); }
+            else { dash.insertBefore(agEl, dash.querySelector('.dash-anchor').nextSibling); dash.insertBefore(cpEl, agEl.nextSibling); }
             let sbEl = document.getElementById('dashboard-side-bets');
             sbEl.innerHTML = isOurMatchOnly(roundData) ? '' : sideBetsHTML(roundData, scoresDb, 'live-', !spectator && lockedTeamId === null && !showingFinalResults && liveRoundInCloud);
             dash.insertBefore(sbEl, omEl.nextSibling);
             let cardsEl = document.getElementById('dashboard-scorecards');
-            dash.insertBefore(cardsEl, spectator || banner ? dash.querySelector('.alerts-banner').nextSibling : document.getElementById('dashboard-payouts'));
+            dash.insertBefore(cardsEl, spectator || banner ? dash.querySelector('.dash-anchor').nextSibling : document.getElementById('dashboard-payouts'));
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); 
             document.getElementById('step-dashboard').classList.add('active');
             // Opening the page starts at its top; a live refresh while you're reading it leaves you where you are
@@ -6788,21 +6794,122 @@ function hideCartHoleHeader() {
             if (!omCardSource) return;
             let d = scorecardData(omCardSource.rData, omCardSource.sDb, omCardSource.presses);
             if (!d) return;
-            let show = logo => { cardCanvas = drawScorecard(d, logo); let img = document.getElementById('card-img'); img.src = cardCanvas.toDataURL('image/png'); img.alt = 'Scorecard';
-                document.getElementById('card-hint').innerHTML = 'Turn your phone sideways to see it bigger. Text not going through? Tap <b>Save to Photos</b>, pick <b>Save Image</b>, then send it from Photos.';
-                document.getElementById('card-modal').classList.add('active'); makeCardFile(); };
+            let show = logo => showCardSheet([drawScorecard(d, logo)], 'Scorecard', 'Turn your phone sideways to see it bigger. Text not going through? Tap <b>Save to Photos</b>, pick <b>Save Image</b>, then send it from Photos.');
             let logo = new Image(); logo.onload = () => show(logo); logo.onerror = () => show(null); logo.src = 'logo.png';
         }
+        // ===== Tournament team scorecards (John, Jan 2027: like the Big Match card, one per team, all sent in one text) =====
+        let teamCardSource = {};
+        function teamCardsButton(rData, sDb, prefix) {
+            teamCardSource[prefix] = { rData, sDb };
+            return `<button type="button" class="om-card-btn" id="${prefix}team-cards" onclick="openTeamCards('${prefix}')">🃏 Team scorecards · view or send</button>`;
+        }
+        function drawTeamCard(rd, sDb, pay, g, logoImg) {
+            const W = 844, S = 2, ink = '#1d2b22', green = '#1f5a35', dark = '#174428', light = '#e7efe9', paleRow = '#eef3ef', rule = '#b9c7bd', paper = '#fbfaf4', red = '#c0392b', muted = '#5a6a60', gold = '#f2b33d';
+            const font = (w, px, serif) => `${w} ${px}px ${serif ? "Georgia, 'Times New Roman', serif" : "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"}`;
+            const P = rd.course.pars, formats = playableFormats(rd), sum = a => a.reduce((x, y) => x + (y || 0), 0);
+            const $ = c => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            let seq = getHoleSequenceFor(rd), startHole = seq[0], holes = [...seq].sort((a, b) => a - b);
+            // 18 holes: 1-9, OUT, 10-18, IN, TOT like a club card; 9 holes: those 9 and TOT
+            let cols = holes.length === 18 ? [...holes.slice(0, 9), 'OUT', ...holes.slice(9), 'IN', 'TOT'] : [...holes, 'TOT'];
+            const X = 10, CW = W - 2 * X, LAB = 112, COL = (CW - LAB) / cols.length, RH = 24, TOP = 66;
+            let real = g.players.filter(p => !p.isGhost);
+            let players = rd.selectShot ? [] : real.map(p => ({ p, name: firstName(p.name, rd), s: h => sDb[g.id]?.[p.id]?.[h] ?? null }));
+            let teamRows = formats.map(f => ({ label: gameName(rd, f).toUpperCase(), net: h => { let hs = []; g.players.forEach(p => { let sc = sDb[g.id]?.[p.id]?.[h]; if (sc) hs.push(getPlayerNetScore(rd, p, h, sc)); }); return calculateTeamHoleNet(rd, f, P[h - 1], hs, !!rd.birdieRules?.[f]); } }));
+            let betsWon = pay.bets.filter(b => b.winners.includes(g.id)).map(b => [`${gameName(rd, b.format)} ${b.label}${b.winners.length > 1 ? ' (tied)' : ''}`, $(pay.betPotCents / b.winners.length)]);
+            let skinsWon = skinsByPlayer(pay).filter(w => w.key.startsWith(g.id + '-'));
+            let lines = Math.max(betsWon.length, skinsWon.length, 1);
+            let tableH = RH * (2 + players.length + teamRows.length), bottomH = 34 + lines * 18 + 14;
+            let H = X + 8 + TOP + tableH + bottomH + 44 + X;
+            let c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+            let x = c.getContext('2d'); x.scale(S, S); x.textBaseline = 'middle';
+            let fit = (t, maxW) => { if (x.measureText(t).width <= maxW) return t; while (t.length > 1 && x.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; };
+            let text = (t, xx, y, align = 'left', maxW) => { x.textAlign = align; x.fillText(maxW ? fit(t, maxW) : t, xx, y); };
+            let round = (xx, y, w, h, r) => { x.beginPath(); x.moveTo(xx + r, y); x.arcTo(xx + w, y, xx + w, y + h, r); x.arcTo(xx + w, y + h, xx, y + h, r); x.arcTo(xx, y + h, xx, y, r); x.arcTo(xx, y, xx + w, y, r); x.closePath(); };
+            x.fillStyle = '#2b3a33'; x.fillRect(0, 0, W, H);
+            x.save(); round(X, X, CW, H - 2 * X, 10); x.clip(); x.fillStyle = paper; x.fillRect(X, X, CW, H - 2 * X);
+            let band = x.createLinearGradient(X, 0, X + CW, 0); band.addColorStop(0, green); band.addColorStop(1, '#6aa84f'); x.fillStyle = band; x.fillRect(X, X, CW, 8);
+            let y0 = X + 8;
+            if (logoImg && logoImg.naturalWidth) { let lh = 40, lw = lh * logoImg.naturalWidth / logoImg.naturalHeight; x.drawImage(logoImg, X + 10, y0 + (TOP - lh) / 2, lw, lh); }
+            let lead = firstName(g.captain || real[0]?.name || '', rd);
+            x.fillStyle = ink; x.font = font(800, 18); text(`Team ${g.id}${lead ? ` · ${lead}'s team` : ''}`, X + 96, y0 + 24, 'left', 420);
+            x.fillStyle = muted; x.font = font(400, 12.5); text([formatRoundDate(rd.date), formats.map(f => gameName(rd, f)).join(' + '), `$${rd.betAmount} a bet · $${rd.skinsAmount} skins`].join(' · '), X + 96, y0 + 45, 'left', startHole !== 1 ? 340 : 460);
+            if (startHole !== 1) { let tw = 112; round(X + 96 + 350, y0 + 35, tw, 20, 10); x.fillStyle = gold; x.fill(); x.fillStyle = ink; x.font = font(800, 11.5); text(`▶ Started on ${startHole}`, X + 96 + 350 + tw / 2, y0 + 45.5, 'center'); }
+            let words = (rd.course.name || '').split(' '), big = words.length > 1 ? words.slice(1).join(' ') : words[0], small = words.length > 1 ? words[0] : '';
+            x.fillStyle = green; x.font = font(700, 10, true); if (small) { x.textAlign = 'right'; x.letterSpacing = '3px'; x.fillText(small.toUpperCase(), X + CW - 12, y0 + 18); x.letterSpacing = '0px'; }
+            x.font = font(700, 25, true); text(big.toUpperCase(), X + CW - 12, y0 + (small ? 42 : 32), 'right', 250);
+            // the grid
+            let ty = y0 + TOP, cx = i => X + LAB + i * COL, isTot = k => typeof k === 'string';
+            let cell = (i, row, fill) => { x.fillStyle = fill; x.fillRect(cx(i), ty + row * RH, COL, RH); };
+            let tot = (f, k) => sum((k === 'OUT' ? holes.slice(0, 9) : k === 'IN' ? holes.slice(9) : holes).map(f));
+            x.fillStyle = green; x.fillRect(X, ty, CW, RH); cols.forEach((k, i) => { if (isTot(k)) cell(i, 0, dark); });
+            let startCol = startHole !== 1 ? cols.indexOf(startHole) : -1; if (startCol >= 0) cell(startCol, 0, gold);
+            x.fillStyle = '#fff'; x.font = font(700, 11.5); text('HOLE', X + 8, ty + RH / 2);
+            cols.forEach((k, i) => { x.fillStyle = i === startCol ? ink : '#fff'; text(isTot(k) ? k : (i === startCol ? '▶' : '') + k, cx(i) + COL / 2, ty + RH / 2, 'center'); });
+            x.fillStyle = paleRow; x.fillRect(X, ty + RH, CW, RH); cols.forEach((k, i) => { if (isTot(k)) cell(i, 1, light); });
+            x.fillStyle = green; x.font = font(700, 11.5); text('PAR', X + 8, ty + RH * 1.5);
+            cols.forEach((k, i) => text(String(isTot(k) ? tot(h => P[h - 1], k) : P[k - 1]), cx(i) + COL / 2, ty + RH * 1.5, 'center'));
+            players.forEach((pl, r) => { let row = r + 2, yy = ty + row * RH + RH / 2;
+                cols.forEach((k, i) => { if (isTot(k)) cell(i, row, light); });
+                x.fillStyle = ink; x.font = font(700, 12.5); text(pl.name, X + 10, yy, 'left', LAB - 14);
+                cols.forEach((k, i) => { let mid = cx(i) + COL / 2;
+                    if (isTot(k)) { let v = tot(pl.s, k); x.fillStyle = ink; x.font = font(800, k === 'TOT' ? 14 : 12.5); text(v ? String(v) : '', mid, yy, 'center'); return; }
+                    let sc = pl.s(k); if (sc == null) return; let diff = sc - P[k - 1];
+                    if (skinsWon.some(w => w.key === `${g.id}-${pl.p.id}` && w.holes.includes(k))) { x.fillStyle = 'rgba(242,179,61,.35)'; x.fillRect(cx(i) + 1, ty + row * RH + 1, COL - 2, RH - 2); }
+                    x.font = font(500, 12.5); x.fillStyle = ink; text(String(sc), mid, yy + .5, 'center'); x.lineWidth = 1.5;
+                    if (diff <= -1) { x.strokeStyle = red; x.beginPath(); x.arc(mid, yy, 9.5, 0, Math.PI * 2); x.stroke(); if (diff <= -2) { x.beginPath(); x.arc(mid, yy, 12, 0, Math.PI * 2); x.stroke(); } }
+                    if (diff >= 1) { x.strokeStyle = ink; x.strokeRect(mid - 9.5, yy - 9.5, 19, 19); if (diff >= 2) x.strokeRect(mid - 12, yy - 12, 24, 24); } }); });
+            let rel = v => v == null ? '' : v === 0 ? 'E' : v > 0 ? '+' + v : '−' + -v;
+            teamRows.forEach((t, r) => { let row = 2 + players.length + r, yy = ty + row * RH + RH / 2;
+                x.fillStyle = paleRow; x.fillRect(X, ty + row * RH, CW, RH); cols.forEach((k, i) => { if (isTot(k)) cell(i, row, light); });
+                x.fillStyle = green; x.font = font(800, 11); text(t.label, X + 10, yy, 'left', LAB - 14);
+                cols.forEach((k, i) => { let v = isTot(k) ? tot(h => t.net(h), k) : t.net(k); x.fillStyle = v < 0 ? red : ink; x.font = font(isTot(k) ? 800 : 600, 12); text(rel(v), cx(i) + COL / 2, yy, 'center'); }); });
+            x.strokeStyle = rule; x.lineWidth = 1;
+            for (let r = 0; r <= 2 + players.length + teamRows.length; r++) { x.beginPath(); x.moveTo(X, ty + r * RH); x.lineTo(X + CW, ty + r * RH); x.stroke(); }
+            for (let i = 0; i <= cols.length; i++) { x.beginPath(); x.moveTo(cx(i), ty); x.lineTo(cx(i), ty + tableH); x.stroke(); }
+            let tl = ty + (2 + players.length) * RH; x.strokeStyle = ink; x.lineWidth = 2; x.beginPath(); x.moveTo(X, tl); x.lineTo(X + CW, tl); x.stroke();
+            // bottom: team bets won, skins won, what the team won in all
+            let by = ty + tableH + 20, half = (CW - 190) / 2;
+            let col = (title, rows, bx) => { x.fillStyle = green; x.font = font(800, 10.5); x.letterSpacing = '1.2px'; text(title, bx, by); x.letterSpacing = '0px';
+                rows.forEach((r, i) => { x.fillStyle = ink; x.font = font(600, 12.5); text(r[0], bx, by + 20 + i * 18, 'left', half - 80); x.font = font(800, 12.5); text(r[1], bx + half - 16, by + 20 + i * 18, 'right'); }); };
+            col('TEAM BETS WON', betsWon.length ? betsWon : [['None', '']], X + 12);
+            col('SKINS WON', skinsWon.length ? skinsWon.map(w => [`${rd.selectShot ? `Team ${g.id}` : firstName(w.name, rd)} · hole ${w.holes.join(', ')}`, $(w.cents)]) : [[pay.skinsRefunded ? 'None won · refunded' : 'None', '']], X + 12 + half);
+            let total = (pay.teamWinCents[g.id] || 0) + sum(skinsWon.map(w => w.cents));
+            x.fillStyle = green; x.font = font(800, 10.5); x.letterSpacing = '1.2px'; text('TEAM WON', X + CW - 12, by, 'right'); x.letterSpacing = '0px';
+            x.fillStyle = ink; x.font = font(800, 30); text($(total), X + CW - 12, by + 30, 'right');
+            x.fillStyle = muted; x.font = font(400, 11.5); text(`Circle = birdie · box = bogey${players.length ? ' · gold = won a skin' : ''} · team rows: the team score on each hole`, X + 12, H - X - 18);
+            x.restore();
+            return c;
+        }
+        function openTeamCards(prefix) {
+            let src = teamCardSource[prefix]; if (!src) return;
+            let pay = calculatePayouts(src.rData, src.sDb);
+            let show = logo => showCardSheet(src.rData.groups.filter(g => g.players.some(p => !p.isGhost)).map(g => drawTeamCard(src.rData, src.sDb, pay, g, logo)), 'Team scorecards',
+                'Every team\'s card, in team order. <b>Send</b> puts them all in one text. Text not going through? Tap <b>Save to Photos</b>, pick <b>Save Image</b>, then send from Photos.');
+            let logo = new Image(); logo.onload = () => show(logo); logo.onerror = () => show(null); logo.src = 'logo.png';
+        }
+        // One or more pictures in the card sheet; Send shares them all at once
+        let cardExtra = [];
+        function showCardSheet(canvases, alt, hint) {
+            cardCanvas = canvases[0]; cardExtra = canvases.slice(1);
+            let img = document.getElementById('card-img'); img.src = cardCanvas.toDataURL('image/png'); img.alt = alt;
+            document.getElementById('card-more').innerHTML = cardExtra.map((cv, i) => `<img src="${cv.toDataURL('image/png')}" alt="${alt} ${i + 2}">`).join('');
+            document.getElementById('card-hint').innerHTML = hint;
+            document.getElementById('card-modal').classList.add('active'); makeCardFile();
+        }
         // Texts as a small JPEG made ahead of the tap: a big PNG made after the tap sometimes showed in Messages but failed to send
-        let cardFile = null;
+        let cardFile = null, cardFiles = [];
         function makeCardFile() {
-            cardFile = null;
-            if (cardCanvas) cardCanvas.toBlob(blob => { if (blob) cardFile = new File([blob], document.getElementById('card-img').alt === 'Money totals' ? 'money.jpg' : 'scorecard.jpg', { type: 'image/jpeg' }); }, 'image/jpeg', 0.85);
+            cardFile = null; cardFiles = [];
+            let alt = document.getElementById('card-img').alt, all = [cardCanvas, ...cardExtra].filter(Boolean), files = [];
+            all.forEach((cv, i) => cv.toBlob(blob => { if (!blob) return;
+                files[i] = new File([blob], alt === 'Money totals' ? 'money.jpg' : alt === 'Team scorecards' ? `team-${i + 1}.jpg` : 'scorecard.jpg', { type: 'image/jpeg' });
+                if (all.every((_, j) => files[j])) { cardFiles = files; cardFile = files[0]; } }, 'image/jpeg', 0.85));
         }
         // Picture only, no title: Messages gets one simple thing to send. The same sheet has Save Image (Photos)
         function sendScorecardImage() {
             if (!cardFile) { alert('One moment, the picture is still being made. Tap again.'); makeCardFile(); return; }
-            if (navigator.canShare && navigator.canShare({ files: [cardFile] })) navigator.share({ files: [cardFile] }).catch(() => {});
+            let files = cardFiles.length ? cardFiles : [cardFile];
+            if (navigator.canShare && navigator.canShare({ files })) navigator.share({ files }).catch(() => {});
             else alert('Press and hold the scorecard picture, then tap Share or Save to Photos.');
         }
 
@@ -7305,7 +7412,7 @@ function hideCartHoleHeader() {
         // John: the entry always shows team bets + skins, even before the first skin (it used to read $120 until one was won)
         function purseHTML(pay, done) {
             let players = pay.players.length, teamEntry = pay.teamEntryCents, skinsEntry = players ? Math.round(pay.skinsPotCents / players) : 0;
-            return `<section class="dash-section"><div class="payout-header" style="margin-top:0;">Purse</div>
+            return `<section class="dash-section purse"><div class="payout-header" style="margin-top:0;">Purse</div>
                 <div class="payout-row"><span>Entry per player <span class="payout-note">team bets ${formatDollars(teamEntry)}${skinsEntry ? ` + skins ${formatDollars(skinsEntry)}` : ''}</span></span><b class="payout-amount">${formatDollars(teamEntry + skinsEntry)}</b></div>
                 <div class="payout-row"><span>Total purse <span class="payout-note">${players} players</span></span><b class="payout-amount">${formatCents(pay.teamPotCents + pay.skinsPotCents)}</b></div>
                 <div class="payout-row"><span>Team bets <span class="payout-note">${pay.totalBets} bets × ${formatCents(pay.betPotCents)}</span></span><span class="payout-amount">${formatCents(pay.teamPotCents)}</span></div>
@@ -7460,7 +7567,9 @@ function hideCartHoleHeader() {
             let pay = calculatePayouts(rData, sDb);
             if (pay.players.length === 0) return { top: '<p>No data.</p>', more: '' };
             let done = allScoresIn(rData, sDb);
-            let top = purseHTML(pay, done) + generateScorecardHTML(scorecardView(rData), sDb, 'leaderboard') + (done || prefix === 'arc-' || showingFinalResults ? teamBetsWonHTML(rData, pay) : teamBetsLiveHTML(rData, sDb, pay)) + skinsHTML(rData, pay, done);
+            let board = generateScorecardHTML(scorecardView(rData), sDb, 'leaderboard'), purse = purseHTML(pay, done), rest = (done || prefix === 'arc-' || showingFinalResults ? teamBetsWonHTML(rData, pay) : teamBetsLiveHTML(rData, sDb, pay)) + skinsHTML(rData, pay, done);
+            let top = board + rest + purse; // John, Jan 2027 (his pick B): leaderboard first, the purse (tightened rows) after the skins
+            if (done || prefix === 'arc-' || showingFinalResults) top += teamCardsButton(rData, sDb, prefix);
             let more = viewTabsHTML(prefix + 'tabs', [
                 ['math', 'See all the math', betsGridHTML(rData, pay) + payOutFromPotHTML(pay)],
                 ['cards', 'Scorecards', generateScorecardHTML(scorecardView(rData), sDb, 'cards')],
@@ -8435,7 +8544,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2027-01-01.11';
+        const APP_VERSION = '2027-01-01.13';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
