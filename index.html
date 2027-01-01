@@ -296,7 +296,7 @@
         #step-8.card { margin-top: 22px; } /* room under the logo, so it doesn't sit on the box's gold edge */ /* same for ‹ Past rounds on a round */
         .table-wrapper { border-radius: 12px; }
         .name-col { text-align: left !important; white-space: nowrap; position: sticky; left: 0; z-index: 2; background: var(--bg-dark); padding-left: 4px !important; }
-        .board-table { min-width: 0; width: 100%; }
+        .board-table { min-width: 0; width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; } .board-table col.bc-name { width: 72px; } .board-table td:not(.name-col) { padding-left: 0; padding-right: 0; } /* John, Jan 2027: every score box the same width, whatever the number */
         .board-table th.group-head { color: var(--text-main); font-size: 13px; border-bottom: none; padding: 6px 2px; }
         .board-table th.sub-head { font-size: 11px; font-weight: 600; padding: 4px 2px; }
         .board-table td { font-size: 15px; font-weight: 700; padding: 10px 2px; text-align: center; }
@@ -6138,6 +6138,7 @@ function hideCartHoleHeader() {
             summaryHTML += `<section class="dash-section"><div class="dash-section-title">Leaderboard</div>
                 <div class="table-wrapper">
                     <table class="board-table">
+                        <colgroup><col class="bc-name">${rData.formats.map(() => '<col>'.repeat(orderedSegments.length + (orderedSegments.length > 1 ? 1 : 0))).join('')}</colgroup>
                         <thead>
                             <tr>
                                 <th rowspan="2" class="name-col">Team</th>`;
@@ -8544,7 +8545,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2027-01-01.13';
+        const APP_VERSION = '2027-01-01.14';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
