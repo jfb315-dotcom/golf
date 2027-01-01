@@ -273,6 +273,7 @@
         .board-table th.sub-head { font-size: 11px; font-weight: 600; padding: 4px 2px; }
         .board-table td { font-size: 15px; font-weight: 700; padding: 10px 2px; text-align: center; }
         .board-table td.name-col { font-size: 15px; line-height: 1.1; padding-right: 6px !important; }
+        .board-thru { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
         .board-capt { display: block; font-size: 11px; font-weight: 600; opacity: .85; max-width: 64px; overflow: hidden; text-overflow: ellipsis; }
         .board-table .seg-start { border-left: 1px solid var(--line); }
         .board-table td.overall { font-weight: 900; }
@@ -1318,7 +1319,7 @@
             <p><b>📝 Whole card</b> (a square under Standings on your scoring screen; on a cart phone, and on your CART tabs, a gold-edged button at the top of the list of holes) shows every player's card like the paper one: a box per hole, Front 9 and Back 9 in the order you play them (start on 10 and the Back 9 is first). Scores already in are filled in, so it's also a quick check. Tap a box and type: it jumps to the next hole (a 1 waits for a second number, so 10 and up work). A score you change turns gold and says what it was. Emptying a box puts its score back. <b>Save</b> puts them all in at once (no alerts for these); <b>Looks good · Close</b> if nothing changed. You see everyone (on a CART tab, just that cart); a cart sees its own players.</p>
             <p><b>Last score in:</b> when a cart puts in its last score (or you put in the last score of the round), a box pops up: <b>check the cart</b> for the range finder, speaker, towels, phone, keys, wallet, sunglasses, head covers and drinks. Tap <b>Got it</b> to see Standings.</p>
             <p><b>☰ All holes</b> (the gold button above the names on a cart phone) lists every hole; tap one to open it. There are no hole buttons under the number pad: it moves to the next hole by itself once everyone has a score, and <b>↶ Undo</b> sits next to <b>Clear</b>. <b>Standings</b> is on the scoring screen too.</p>
-            <p><b>Standings:</b> during play, the <b>Live</b> box at the top shows each team's score in each game and how far through they are. Then the <b>purse</b>, the <b>leaderboard</b>, <b>team bets won</b> and <b>skins won</b>, then Big 💰 Match and side bets. At the bottom, three buttons open <b>See all the math</b>, <b>Scorecards</b> and <b>Rules</b> (one at a time; tap again to close). Past rounds look the same. Big 💰 Match shows which pair won and how much per person.</p>
+            <p><b>Standings:</b> during play, the <b>Live</b> box at the top shows each team's score in each game and how far through they are. Then the <b>purse</b>, the <b>leaderboard</b> (each team shows <b>thru 12</b> under its name until everyone's done), <b>team bets won</b> and <b>skins won</b>, then Big 💰 Match and side bets. At the bottom, three buttons open <b>See all the math</b>, <b>Scorecards</b> and <b>Rules</b> (one at a time; tap again to close). Past rounds look the same. Big 💰 Match shows which pair won and how much per person.</p>
             <p><b>📣 Share &amp; message › Text live links to carts</b> lists each cart's players. Tap <b>💬 Text</b> next to each one: he gets <b>his own</b> scorecard link (no number on file? <b>Copy link</b>). Each cart also has <b>Share to a group text</b> if you'd rather send one link to the cart.</p>
             <p>📣 also sends a message to every cart (or one cart). Phones with alerts on get birdies, skins, lead changes and more.</p>
         </details>
@@ -6037,10 +6038,13 @@ function hideCartHoleHeader() {
             });
             summaryHTML += `</tr></thead><tbody>`;
 
+            // John: how far each team has played, under its name (only while the round is going)
+            let live = !allScoresIn(rData, sDb), seq = getHoleSequenceFor(rData);
+            let thruOf = g => { let n = seq.filter(h => g.players.every(p => p.isGhost || sDb?.[g.id]?.[p.id]?.[h])).length; return n === seq.length ? 'done' : n ? `thru ${n}` : 'not started'; };
             // Draw the scores for each team with the Pulsing animations
             rData.groups.forEach(g => {
                 summaryHTML += `<tr>
-                    <td class="name-col" style="color:${teamColor(g)};">T${g.id}<span class="board-capt">${firstName(g.captain)}</span></td>`;
+                    <td class="name-col" style="color:${teamColor(g)};">T${g.id}<span class="board-capt">${firstName(g.captain)}</span>${live ? `<span class="board-thru">${thruOf(g)}</span>` : ''}</td>`;
 
                 rData.formats.forEach(f => {
                     orderedSegments.forEach((seg, idx) => {
@@ -8298,7 +8302,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2027-01-01.2';
+        const APP_VERSION = '2027-01-01.3';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
