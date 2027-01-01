@@ -225,7 +225,7 @@
         #quick-live.open { visibility: visible; pointer-events: auto; }
         .ql-dim { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .25s; }
         #quick-live.open .ql-dim { opacity: 1; }
-        .ql-panel { box-sizing: border-box; position: absolute; top: 0; bottom: 0; right: 0; width: 88vw; max-width: 520px; background: var(--bg-card); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.45); padding: calc(env(safe-area-inset-top, 0px) + 24px) 14px calc(env(safe-area-inset-bottom, 0px) + 20px); overflow-y: auto; overscroll-behavior: contain; transform: translateX(100%); transition: transform .25s ease-out; }
+        .ql-panel { box-sizing: border-box; position: absolute; top: calc(env(safe-area-inset-top, 0px) + 40px); bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); right: 0; width: 88vw; max-width: 520px; background: var(--bg-card); border: 1px solid var(--line); border-right: 0; border-radius: 24px 0 0 24px; box-shadow: -8px 0 24px rgba(0,0,0,.45); padding: 18px 14px 20px; overflow-y: auto; overscroll-behavior: contain; transform: translateX(100%); transition: transform .25s ease-out; }
         #quick-live.open .ql-panel { transform: none; }
         .ql-close { position: absolute; top: 44%; right: min(88vw, 520px); width: 30px; height: 124px; border: 0; border-radius: 14px 0 0 14px; background: var(--accent-gold); color: var(--on-accent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 800; padding: 0; opacity: 0; transition: opacity .25s; }
         #quick-live.open .ql-close { opacity: 1; }
@@ -8354,7 +8354,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2027-01-01.4';
+        const APP_VERSION = '2027-01-01.5';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
