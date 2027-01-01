@@ -286,6 +286,11 @@
         @keyframes back-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(198, 40, 40, 0.6); } 50% { box-shadow: 0 0 0 8px transparent; } }
         @media (prefers-reduced-motion: reduce) { .back-to-scoring { animation: none; } }
         .dash .top-row { position: sticky; top: 0; z-index: 50; background: var(--bg-dark); }
+        #step-dashboard .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; } #step-dashboard .top-row .back-to-scoring { white-space: nowrap; flex-shrink: 0; } #step-dashboard .top-row .alerts-banner { margin: 0; min-width: 0; flex: 1 1 140px; } #step-dashboard .top-row .alerts-banner:has(.ab-big) { flex-basis: 100%; margin-bottom: 8px; } #step-dashboard .top-row .ab-chip button { font-size: 13px; padding: 8px 12px; white-space: normal; }
+        .purse .payout-row { min-height: 34px; font-size: 15px; } .purse .payout-row .payout-note { font-size: 13px; }
+        /* John, Jan 2027: firmer, easier-to-see lines on Standings */
+        #step-dashboard, #step-9 { --line: color-mix(in srgb, var(--text-muted) 55%, transparent); }
+        #step-dashboard :is(.payout-row, .team-payout, .dash-row, td, th, .side-bet, .om-sum-row), #step-9 :is(.payout-row, .team-payout, .dash-row, td, th, .side-bet, .om-sum-row) { border-bottom-width: 2px; }
         #step-8 .past-top { position: sticky; top: 0; z-index: 50; background: var(--bg-card); margin: -20px -6px 4px; padding: 14px 6px 0; } /* always one tap from Home; the solid top keeps the link below the iPhone's grey status-bar blur */
         #archived-top { padding-top: 14px; }
         #step-8.card { margin-top: 22px; } /* room under the logo, so it doesn't sit on the box's gold edge */ /* same for ‹ Past rounds on a round */
@@ -1227,11 +1232,12 @@
 <div id="step-dashboard" class="screen clean dash">
         <div class="top-row">
             <button type="button" class="back-to-scoring" onclick="switchScreen('step-dashboard', 'step-3')">‹ BACK TO SCORING</button>
+            <div class="alerts-banner" style="display:none;"></div>
         </div>
         <div class="clean-eyebrow" id="dashboard-eyebrow">Live</div>
         <h2 class="clean-title" id="dashboard-title">Standings</h2>
         <p class="clean-sub round-where" id="dashboard-sub"></p>
-        <div class="alerts-banner" style="display:none;"></div>
+        <div class="dash-anchor"></div>
         <div id="dashboard-all-games"></div>
         <div id="dashboard-cart-progress"></div>
         <div id="dashboard-scorecards"></div>
@@ -1351,7 +1357,7 @@
             <p><b>Last score in:</b> when a cart puts in its last score (or you put in the last score of the round), a box pops up: <b>check the cart</b> for the range finder, speaker, towels, phone, keys, wallet, sunglasses, head covers and drinks. Tap <b>Got it</b> to see Standings.</p>
             <p><b>🃏 Team scorecards · view or send</b> shows on Standings once every score is in (and on Past rounds and the results link): one card per team with every player's scores, the team score on each hole for each game, the team bets and skins the team won, and what the team won in all. <b>Send</b> puts every team's card in one text.</p>
             <p><b>💰 Money standings · year to date</b> near the bottom of Standings opens the same Money list (look only) for anyone on the page, cart scorers too; <b>‹ Back to Standings</b> returns.</p>
-            <p>While the round is on, Standings has a <b>Live</b> box under the skins (each team's score to par and every player's thru). If a cart skipped a score, a red <b>⚠️ Missing scores</b> line under it says which hole and who (your phone only).</p>
+            <p>Standings reads: <b>Leaderboard</b> (with each team's thru), <b>Team bets</b>, <b>Skins</b>, then the <b>Purse</b>. The alerts button sits beside <b>Back to scoring</b>. If a cart skipped a score, a red <b>⚠️ Missing scores</b> line says which hole and who (your phone only).
             <p>While the round is on, Standings' <b>Team bets</b> shows each team's bets <b>won</b> (every team has finished those holes) and <b>leading</b>, and the money won so far. Once the round is done it says <b>Team bets won</b> with each player's share.</p>
             <p><b>📊 Quick live</b> (next to All holes on a cart's hole, in a tournament) slides the standings in from the right: the leaderboard with how far each team is, how many team bets each team has won and is leading, and skins so far. Swipe it to the right, or tap the red <b>Close</b> tab or the dark part, to slide it back to the same hole. It always fits on the screen, however many teams.</p>
             <p><b>☰ All holes</b> (the gold button above the names on a cart phone) lists every hole; tap one to open it. There are no hole buttons under the number pad: it moves to the next hole by itself once everyone has a score, and <b>↶ Undo</b> sits next to <b>Clear</b>. <b>Standings</b> is on the scoring screen too.</p>
@@ -5967,16 +5973,16 @@ function hideCartHoleHeader() {
             let dash = document.getElementById('step-dashboard'), omEl = document.getElementById('dashboard-our-match');
             dash.insertBefore(omEl, isOurMatchOnly(roundData) ? document.getElementById('dashboard-cart-progress') : document.getElementById('dashboard-payouts').nextSibling);
             let agEl = document.getElementById('dashboard-all-games');
-            agEl.innerHTML = liveProgressHTML(roundData, scoresDb);
+            agEl.innerHTML = BETA ? liveProgressHTML(roundData, scoresDb) : ''; // John, Jan 2027: no Live box in the real app (the leaderboard has thru); kept for the test copy and in case he wants it back
             // John, Jan 2027: the Live box goes under the skins (purse and leaderboard stay on top), then any missing-score warning
             let payEl = document.getElementById('dashboard-payouts'), cpEl = document.getElementById('dashboard-cart-progress');
             if (payEl.innerHTML) { dash.insertBefore(agEl, payEl.nextSibling); dash.insertBefore(cpEl, agEl.nextSibling); }
-            else { dash.insertBefore(agEl, dash.querySelector('.alerts-banner').nextSibling); dash.insertBefore(cpEl, agEl.nextSibling); }
+            else { dash.insertBefore(agEl, dash.querySelector('.dash-anchor').nextSibling); dash.insertBefore(cpEl, agEl.nextSibling); }
             let sbEl = document.getElementById('dashboard-side-bets');
             sbEl.innerHTML = isOurMatchOnly(roundData) ? '' : sideBetsHTML(roundData, scoresDb, 'live-', !spectator && lockedTeamId === null && !showingFinalResults && liveRoundInCloud);
             dash.insertBefore(sbEl, omEl.nextSibling);
             let cardsEl = document.getElementById('dashboard-scorecards');
-            dash.insertBefore(cardsEl, spectator || banner ? dash.querySelector('.alerts-banner').nextSibling : document.getElementById('dashboard-payouts'));
+            dash.insertBefore(cardsEl, spectator || banner ? dash.querySelector('.dash-anchor').nextSibling : document.getElementById('dashboard-payouts'));
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); 
             document.getElementById('step-dashboard').classList.add('active');
             // Opening the page starts at its top; a live refresh while you're reading it leaves you where you are
@@ -7406,7 +7412,7 @@ function hideCartHoleHeader() {
         // John: the entry always shows team bets + skins, even before the first skin (it used to read $120 until one was won)
         function purseHTML(pay, done) {
             let players = pay.players.length, teamEntry = pay.teamEntryCents, skinsEntry = players ? Math.round(pay.skinsPotCents / players) : 0;
-            return `<section class="dash-section"><div class="payout-header" style="margin-top:0;">Purse</div>
+            return `<section class="dash-section purse"><div class="payout-header" style="margin-top:0;">Purse</div>
                 <div class="payout-row"><span>Entry per player <span class="payout-note">team bets ${formatDollars(teamEntry)}${skinsEntry ? ` + skins ${formatDollars(skinsEntry)}` : ''}</span></span><b class="payout-amount">${formatDollars(teamEntry + skinsEntry)}</b></div>
                 <div class="payout-row"><span>Total purse <span class="payout-note">${players} players</span></span><b class="payout-amount">${formatCents(pay.teamPotCents + pay.skinsPotCents)}</b></div>
                 <div class="payout-row"><span>Team bets <span class="payout-note">${pay.totalBets} bets × ${formatCents(pay.betPotCents)}</span></span><span class="payout-amount">${formatCents(pay.teamPotCents)}</span></div>
@@ -7561,7 +7567,8 @@ function hideCartHoleHeader() {
             let pay = calculatePayouts(rData, sDb);
             if (pay.players.length === 0) return { top: '<p>No data.</p>', more: '' };
             let done = allScoresIn(rData, sDb);
-            let top = purseHTML(pay, done) + generateScorecardHTML(scorecardView(rData), sDb, 'leaderboard') + (done || prefix === 'arc-' || showingFinalResults ? teamBetsWonHTML(rData, pay) : teamBetsLiveHTML(rData, sDb, pay)) + skinsHTML(rData, pay, done);
+            let board = generateScorecardHTML(scorecardView(rData), sDb, 'leaderboard'), purse = purseHTML(pay, done), rest = (done || prefix === 'arc-' || showingFinalResults ? teamBetsWonHTML(rData, pay) : teamBetsLiveHTML(rData, sDb, pay)) + skinsHTML(rData, pay, done);
+            let top = board + rest + purse; // John, Jan 2027 (his pick B): leaderboard first, the purse (tightened rows) after the skins
             if (done || prefix === 'arc-' || showingFinalResults) top += teamCardsButton(rData, sDb, prefix);
             let more = viewTabsHTML(prefix + 'tabs', [
                 ['math', 'See all the math', betsGridHTML(rData, pay) + payOutFromPotHTML(pay)],
@@ -8537,7 +8544,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2027-01-01.12';
+        const APP_VERSION = '2027-01-01.13';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
