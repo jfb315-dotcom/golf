@@ -7182,13 +7182,14 @@ function hideCartHoleHeader() {
         // ===== Money on the standings page =====
         // First view: purse, leaderboard, team bets won (with each player's share), skins, Our Match.
         // Then three buttons: See all the math, Scorecards, Rules.
-        function purseHTML(pay) {
-            let players = pay.players.length, teamEntry = pay.teamEntryCents, skinsEntry = pay.skinsRefunded ? 0 : (pay.players[0]?.buyInCents || 0) - teamEntry;
+        // John: the entry always shows team bets + skins, even before the first skin (it used to read $120 until one was won)
+        function purseHTML(pay, done) {
+            let players = pay.players.length, teamEntry = pay.teamEntryCents, skinsEntry = players ? Math.round(pay.skinsPotCents / players) : 0;
             return `<section class="dash-section"><div class="payout-header" style="margin-top:0;">Purse</div>
                 <div class="payout-row"><span>Entry per player <span class="payout-note">team bets ${formatDollars(teamEntry)}${skinsEntry ? ` + skins ${formatDollars(skinsEntry)}` : ''}</span></span><b class="payout-amount">${formatDollars(teamEntry + skinsEntry)}</b></div>
                 <div class="payout-row"><span>Total purse <span class="payout-note">${players} players</span></span><b class="payout-amount">${formatCents(pay.teamPotCents + pay.skinsPotCents)}</b></div>
                 <div class="payout-row"><span>Team bets <span class="payout-note">${pay.totalBets} bets × ${formatCents(pay.betPotCents)}</span></span><span class="payout-amount">${formatCents(pay.teamPotCents)}</span></div>
-                <div class="payout-row"><span>Skins <span class="payout-note">${pay.skinsRefunded ? 'none won, refunded' : `${pay.skins.length} won × ${formatCents(pay.perSkinCents)}`}</span></span><span class="payout-amount">${formatCents(pay.skinsPotCents)}</span></div></section>`;
+                <div class="payout-row"><span>Skins <span class="payout-note">${pay.skinsRefunded ? (done ? 'none won, refunded' : 'none won yet') : `${pay.skins.length} won × ${formatCents(pay.perSkinCents)}`}</span></span><span class="payout-amount">${formatCents(pay.skinsPotCents)}</span></div></section>`;
         }
         function teamBetsWonHTML(rData, pay) {
             let html = `<section class="dash-section"><div class="payout-header" style="margin-top:0;">Team bets won · ${formatCents(pay.betPotCents)} each</div>`;
@@ -7203,9 +7204,14 @@ function hideCartHoleHeader() {
             });
             return html + `</section>`;
         }
-        function skinsHTML(rData, pay) {
+        // Every real player has a score on every hole: only then can "no skins" mean refunded
+        function allScoresIn(rData, sDb) {
+            let seq = getHoleSequenceFor(rData);
+            return (rData.groups || []).every(g => (g.players || []).every(p => p.isGhost || seq.every(h => sDb?.[g.id]?.[p.id]?.[h])));
+        }
+        function skinsHTML(rData, pay, done = true) {
             let html = `<section class="dash-section"><div class="payout-header" style="margin-top:0;">Skins · ${formatCents(pay.skinsPotCents)} cash pot</div>`;
-            if (pay.skins.length === 0) html += `<div class="payout-row muted"><span>No skins won${rData.skinsAmount > 0 ? ' · skins buy-in refunded' : ''}</span></div>`;
+            if (pay.skins.length === 0) html += `<div class="payout-row muted"><span>No skins won${!done ? ' yet' : rData.skinsAmount > 0 ? ' · skins buy-in refunded' : ''}</span></div>`;
             else html += `<div class="payout-sub">${pay.skins.length} won × ${formatCents(pay.perSkinCents)}</div>`;
             skinsByPlayer(pay).forEach(w => {
                 html += `<div class="payout-row skins-player"><span><b style="color:${w.color};">${w.label || firstName(w.name)}</b> <span class="payout-note">${w.holes.length === 1 ? 'hole' : 'holes'} ${w.holes.join(', ')}</span></span><span class="payout-amount"><span class="payout-note">${w.holes.length} × ${formatCents(pay.perSkinCents)} =</span> ${formatCents(w.cents)}</span></div>`;
@@ -7316,7 +7322,8 @@ function hideCartHoleHeader() {
         function standingsSections(rData, sDb, presses, prefix) {
             let pay = calculatePayouts(rData, sDb);
             if (pay.players.length === 0) return { top: '<p>No data.</p>', more: '' };
-            let top = purseHTML(pay) + generateScorecardHTML(scorecardView(rData), sDb, 'leaderboard') + teamBetsWonHTML(rData, pay) + skinsHTML(rData, pay);
+            let done = allScoresIn(rData, sDb);
+            let top = purseHTML(pay, done) + generateScorecardHTML(scorecardView(rData), sDb, 'leaderboard') + teamBetsWonHTML(rData, pay) + skinsHTML(rData, pay, done);
             let more = viewTabsHTML(prefix + 'tabs', [
                 ['math', 'See all the math', betsGridHTML(rData, pay) + payOutFromPotHTML(pay)],
                 ['cards', 'Scorecards', generateScorecardHTML(scorecardView(rData), sDb, 'cards')],
@@ -8291,7 +8298,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2027-01-01.1';
+        const APP_VERSION = '2027-01-01.2';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
