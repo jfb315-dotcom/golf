@@ -43,6 +43,13 @@ const doc = om => ({ isArchived: false, clipboards: {}, scoresDb: { 1: { 1: upTo
   await page.evaluate(() => window.__externalUpdate(['scoresDb', '1', '1', '6'], 2)); await page.waitForTimeout(300);
   const after = await page.innerText('#ql-panel');
   ok(/holes 2, 6/.test(after), 'keeps itself current when new scores come in: ' + (after.match(/Skins so far[\s\S]*?\n(.*)/i) || [])[1]);
+  // closing slides out smoothly: part way through it is still on screen, moving right (it used to vanish at once)
+  const slide = await page.evaluate(() => new Promise(res => { let p = document.getElementById('ql-panel'), w = document.getElementById('quick-live'), xs = [];
+    closeQuickLive(); let t0 = performance.now();
+    let tick = () => { xs.push([Math.round(p.getBoundingClientRect().left), getComputedStyle(w).visibility]); if (performance.now() - t0 < 200) requestAnimationFrame(tick); else res(xs); }; requestAnimationFrame(tick); }));
+  const mid = slide.filter(([x, v]) => v === 'visible' && x > 50 && x < 370);
+  ok(mid.length >= 3 && mid.every((m, i) => !i || m[0] >= mid[i - 1][0]), 'Close slides it out smoothly: ' + slide.slice(0, 8).map(x => x.join(' ')).join(', '));
+  await page.click('#quick-live-btn'); await page.waitForTimeout(400);
   await page.click('#ql-close'); await page.waitForTimeout(400);
   ok(!(await page.evaluate(() => document.getElementById('quick-live').classList.contains('open'))), 'Close slides it back');
   ok(await page.$eval('.score-keypad', e => e.getBoundingClientRect().top) === keyTop && await page.evaluate(() => document.querySelector('.screen.active').id) === 'step-3', 'same hole, nothing moved');
