@@ -35,6 +35,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     return { box: !!q('#step-dashboard .live-progress'), warn: q('#dashboard-cart-progress')?.innerText || '', purse: top('#step-dashboard .purse'), board: top('#step-dashboard .board-table'),
       alertsInTop: !!q('#step-dashboard .top-row .alerts-banner'), purseRow: q('#step-dashboard .purse .payout-row')?.getBoundingClientRect().height || 0, line: getComputedStyle(q('#step-dashboard .purse .payout-row')).borderBottomWidth }; });
   console.log(JSON.stringify(live));
+  const widths = await page.evaluate(() => [...document.querySelectorAll('#step-dashboard .board-table td:not(.name-col)')].map(td => Math.round(td.getBoundingClientRect().width)));
+  ok(widths.length > 0 && Math.max(...widths) - Math.min(...widths) <= 1, 'leaderboard: every score box the same width (John, Jan 2027): ' + [...new Set(widths)].join(','));
   ok(!live.box, 'during play: no Live box in the real app (John, Jan 2027; the leaderboard has thru)');
   ok(live.board < live.purse, 'leaderboard first, the purse after the bets and skins (John\'s pick B)');
   ok(live.alertsInTop && live.purseRow < 40 && live.line === '2px', `alerts button beside Back to scoring, tighter purse rows (${live.purseRow}px), firmer lines (${live.line})`);
