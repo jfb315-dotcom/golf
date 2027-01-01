@@ -52,6 +52,24 @@ const docs = {
   ok(/money\.html\?money=1$/.test(sent.url || '') && /Money standings/.test(sent.title), 'it shares the money.html link: ' + sent.url);
   await page.screenshot({ path: __dirname + '/shots/money-link-admin.png' });
   await page.close();
+  // a cart scorer (cart 2) opens the same Money list from Standings, look only, and goes back
+  { const pars = Array(18).fill(4);
+    docs.active_round = { isArchived: false, clipboards: {}, scoresDb: { 1: { 1: { 1: 4 } }, 2: { 1: { 1: 5 } } }, roundData: { course: { name: 'Test Links', pars }, playMode: '18', startType: 'front', startHole: 1, endHole: 18, nineHoleType: 'nassau', roundId: 4242, date: `${y}-01-03`,
+      formats: [1], birdieRules: {}, betAmount: 20, skinsAmount: 10, isScrambled: false, currentHoles: { admin: 2, 1: 2, 2: 2 }, currentHole: 2,
+      groups: [1, 2].map(g => ({ id: g, captain: 'Ed Test' + g, players: [{ id: 1, name: 'Ed Test' + g, strokeHoles: [] }] })), carts: [1, 2].map(g => ({ id: g, time: '08:00', players: [{ g, p: 1 }] })) } };
+    page = await open('?cart=2&r=4242', { width: 375, height: 667 }, true);
+    await page.evaluate(() => viewDashboard()); await page.waitForTimeout(300);
+    ok(await page.isVisible('#dash-money-btn'), "cart phone's Standings has the Money standings button");
+    await page.evaluate(() => document.getElementById('dash-money-btn').scrollIntoView({ block: 'center' }));
+    await page.screenshot({ path: __dirname + '/shots/money-from-standings.png' });
+    await page.click('#dash-money-btn'); await page.waitForTimeout(400);
+    r = await rows();
+    const look = await page.evaluate(() => ['#money-settle', '#money-link-btn', '#step-money .back-link-top'].every(s => { let e = document.querySelector(s); return !e || !e.offsetParent; }));
+    ok(await page.evaluate(() => document.querySelector('.screen.active').id) === 'step-money' && r.length === 4 && /^Al Adams/.test(r[0]) && look && await page.isVisible('#money-back'), 'it opens the year-to-date list, look only, with Back to Standings: ' + r.join(' | '));
+    await page.screenshot({ path: __dirname + '/shots/money-from-cart.png' });
+    await page.click('#money-back'); await page.waitForTimeout(300);
+    ok(await page.evaluate(() => document.querySelector('.screen.active').id === 'step-dashboard' && !document.body.classList.contains('money-look')), 'Back to Standings returns');
+    await page.close(); delete docs.active_round; }
   ok(/og:image.*card-live\.png/.test(fs.readFileSync(__dirname + '/../money.html', 'utf8')), 'the text preview shows the JB Live picture, matching the icon it saves as');
   await browser.close();
   console.log(fails ? `${fails} FAILED` : 'ALL PASS');
