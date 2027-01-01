@@ -354,7 +354,10 @@
         .score-changes summary::after { content: ' ▾'; }
         .change-row { font-size: 14px; padding: 6px 0; border-top: 1px solid var(--line); }
         /* The players' Money link (?money=1): look only, no settling up or fixing names */
-        body.money-link #step-money .back-link-top, body.money-link #money-settle, body.money-link .money-who, body.money-link #money-link-btn { display: none !important; }
+        body.money-link #step-money .back-link-top, body.money-link #money-settle, body.money-link .money-who, body.money-link #money-link-btn,
+        body.money-look #step-money .back-link-top, body.money-look #money-settle, body.money-look .money-who, body.money-look #money-link-btn { display: none !important; }
+        #money-back { display: none; min-height: 44px; } body.money-look #money-back { display: inline-flex; align-items: center; }
+        #dash-money-btn { margin-top: 24px; }
         .money-row { display: block; width: 100%; padding: 12px 4px; background: none; border: none; border-bottom: 1px solid var(--line); color: var(--text-main); text-align: left; cursor: pointer; font-size: 16px; }
         .money-row .dash-row-line b.pos { color: #3fb950; }
         .money-row .dash-row-line b.neg { color: #f85149; }
@@ -1236,6 +1239,7 @@
         <div id="dashboard-our-match"></div>
         <div id="dashboard-side-bets"></div>
         <div id="dashboard-more"></div>
+        <button type="button" class="om-card-btn" id="dash-money-btn" onclick="openMoneyFromStandings()">💰 Money standings · year to date ›</button>
         <div id="dashboard-financial-summary"></div>
         <div id="dashboard-changes"></div>
         <div class="dash-actions">
@@ -1280,6 +1284,7 @@
     <div id="step-money" class="screen clean">
         <div class="top-row">
             <button type="button" class="text-link back-link-top" onclick="showScreen('step-home')">‹ Home</button>
+            <button type="button" class="text-link" id="money-back" onclick="closeMoneyLook()">‹ Back to Standings</button>
         </div>
         <h2 class="clean-title">Money</h2>
         <div class="segmented" id="money-range"></div>
@@ -1344,6 +1349,7 @@
             <p><b>↶ Undo</b> (next to Clear on the keypad) takes back the last score you entered, even after it moved to the next hole: it goes back to that hole and that player so you can tap the right number.</p>
             <p><b>📝 Whole card</b> (a square under Standings on your scoring screen; on a cart phone, and on your CART tabs, a gold-edged button at the top of the list of holes) shows every player's card like the paper one: a box per hole, Front 9 and Back 9 in the order you play them (start on 10 and the Back 9 is first). Scores already in are filled in, so it's also a quick check. Tap a box and type: it jumps to the next hole (a 1 waits for a second number, so 10 and up work). A score you change turns gold and says what it was. Emptying a box puts its score back. <b>Save</b> puts them all in at once (no alerts for these); <b>Looks good · Close</b> if nothing changed. You see everyone (on a CART tab, just that cart); a cart sees its own players.</p>
             <p><b>Last score in:</b> when a cart puts in its last score (or you put in the last score of the round), a box pops up: <b>check the cart</b> for the range finder, speaker, towels, phone, keys, wallet, sunglasses, head covers and drinks. Tap <b>Got it</b> to see Standings.</p>
+            <p><b>💰 Money standings · year to date</b> near the bottom of Standings opens the same Money list (look only) for anyone on the page, cart scorers too; <b>‹ Back to Standings</b> returns.</p>
             <p>While the round is on, Standings' <b>Team bets</b> shows each team's bets <b>won</b> (every team has finished those holes) and <b>leading</b>, and the money won so far. Once the round is done it says <b>Team bets won</b> with each player's share.</p>
             <p><b>📊 Quick live</b> (next to All holes on a cart's hole, in a tournament) slides the standings in from the right: the leaderboard with how far each team is, how many team bets each team has won and is leading, and skins so far. Swipe it to the right, or tap the red <b>Close</b> tab or the dark part, to slide it back to the same hole. It always fits on the screen, however many teams.</p>
             <p><b>☰ All holes</b> (the gold button above the names on a cart phone) lists every hole; tap one to open it. There are no hole buttons under the number pad: it moves to the next hole by itself once everyone has a score, and <b>↶ Undo</b> sits next to <b>Clear</b>. <b>Standings</b> is on the scoring screen too.</p>
@@ -3569,6 +3575,7 @@ function toggle9HoleOptions() {
             document.getElementById(id).classList.add('active');
             window.scrollTo(0, 0);
             if (id === 'step-home') renderHome();
+            if (id !== 'step-money') document.body.classList.remove('money-look');
         }
         // With no live round the admin lands on Home, unless they were already on a page of their own
         function landAdmin(wasOn) {
@@ -3847,6 +3854,17 @@ function toggle9HoleOptions() {
             if (navigator.share) { shareWithPreview(st, 'JB Golf · Money standings'); return; }
             (navigator.clipboard?.writeText(st) || Promise.reject()).then(() => alert('Copied the Money link. Paste it into your group text.')).catch(() => prompt('Money link:', url));
         }
+        // John: a cart scorer (Andy in cart 2) can see the same year-to-date Money list from Standings, look only
+        function openMoneyFromStandings() {
+            document.body.classList.add('money-look');
+            try { ledger = JSON.parse(localStorage.getItem('ledger')) || ledger; } catch (e) {}
+            renderMoney(); showScreen('step-money');
+            let load = (ref, use) => ref.get().then(doc => { if (doc.exists) { use(doc.data()); if (document.body.classList.contains('money-look')) renderMoney(); } }).catch(() => {});
+            load(savedPlayersRef, d => { if (d.players && !isAdminPage()) savedPlayers = d.players; });
+            load(ledgerRef, d => { ledger = d; });
+            load(historyRef, d => { if (d.rounds) { roundHistory = d.rounds; localStorage.setItem('roundHistory', JSON.stringify(roundHistory)); } });
+        }
+        function closeMoneyLook() { document.body.classList.remove('money-look'); showScreen('step-dashboard'); }
         function openMoneyLink() {
             document.body.classList.add('money-link');
             let load = (ref, use) => ref.get().then(doc => { if (doc.exists) { use(doc.data()); renderMoney(); } }).catch(() => {});
@@ -8420,7 +8438,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2027-01-01.9';
+        const APP_VERSION = '2027-01-01.10';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
