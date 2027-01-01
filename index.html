@@ -225,9 +225,10 @@
         #quick-live.open { visibility: visible; pointer-events: auto; }
         .ql-dim { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .25s; }
         #quick-live.open .ql-dim { opacity: 1; }
-        .ql-panel { box-sizing: border-box; position: absolute; top: calc(env(safe-area-inset-top, 0px) + 40px); bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); right: 0; width: 88vw; max-width: 520px; background: var(--bg-card); border: 1px solid var(--line); border-right: 0; border-radius: 24px 0 0 24px; box-shadow: -8px 0 24px rgba(0,0,0,.45); padding: 18px 14px 20px; overflow-y: auto; overscroll-behavior: contain; transform: translateX(100%); transition: transform .25s ease-out; }
+        .ql-panel { box-sizing: border-box; position: absolute; top: calc(env(safe-area-inset-top, 0px) + 40px); bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); right: 0; width: 88vw; max-width: 520px; background: var(--bg-card); border: 1px solid var(--line); border-right: 0; border-radius: 24px 0 0 24px; box-shadow: -8px 0 24px rgba(0,0,0,.45); padding: 18px 14px 20px; overflow: hidden; overscroll-behavior: contain; touch-action: pan-y; transform: translateX(100%); transition: transform .25s ease-out; }
+        #quick-live.dragging .ql-panel, #quick-live.dragging .ql-close { transition: none; }
         #quick-live.open .ql-panel { transform: none; }
-        .ql-close { position: absolute; top: 44%; right: min(88vw, 520px); width: 30px; height: 124px; border: 0; border-radius: 14px 0 0 14px; background: var(--accent-gold); color: var(--on-accent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 800; padding: 0; opacity: 0; transition: opacity .25s; }
+        .ql-close { position: absolute; top: 44%; right: min(88vw, 520px); width: 30px; height: 124px; border: 0; border-radius: 14px 0 0 14px; background: #c62828; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 800; padding: 0; opacity: 0; transition: opacity .25s, transform .25s ease-out; } /* red like Back to scoring, on every colour scheme (John) */
         #quick-live.open .ql-close { opacity: 1; }
         .ql-close i { font-style: normal; font-size: 20px; } .ql-close span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; letter-spacing: .14em; }
         .ql-title { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 10px; } .ql-title h3 { margin: 0; font-size: 24px; color: var(--text-main); } .ql-title span { color: var(--text-muted); font-size: 14px; }
@@ -236,6 +237,7 @@
         .ql-box .lbl { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
         .ql-box .r { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; } .ql-box b { color: var(--good); }
         .ql-all { display: block; width: 100%; min-height: 52px; margin-top: 14px; border-radius: 26px; border: 1px solid var(--line); background: var(--fill); color: var(--text-main); font-size: 16px; font-weight: 700; }
+        .ql-note { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
         .ql-hint { text-align: center; color: var(--text-muted); font-size: 14px; margin-top: 12px; }
         @media (prefers-reduced-motion: reduce) { .ql-panel, .ql-dim, .ql-close { transition: none; } }
         /* on a cart's hole the small tag sits on the back-link line; the big card stays full width above */
@@ -1338,7 +1340,7 @@
             <p><b>↶ Undo</b> (next to Clear on the keypad) takes back the last score you entered, even after it moved to the next hole: it goes back to that hole and that player so you can tap the right number.</p>
             <p><b>📝 Whole card</b> (a square under Standings on your scoring screen; on a cart phone, and on your CART tabs, a gold-edged button at the top of the list of holes) shows every player's card like the paper one: a box per hole, Front 9 and Back 9 in the order you play them (start on 10 and the Back 9 is first). Scores already in are filled in, so it's also a quick check. Tap a box and type: it jumps to the next hole (a 1 waits for a second number, so 10 and up work). A score you change turns gold and says what it was. Emptying a box puts its score back. <b>Save</b> puts them all in at once (no alerts for these); <b>Looks good · Close</b> if nothing changed. You see everyone (on a CART tab, just that cart); a cart sees its own players.</p>
             <p><b>Last score in:</b> when a cart puts in its last score (or you put in the last score of the round), a box pops up: <b>check the cart</b> for the range finder, speaker, towels, phone, keys, wallet, sunglasses, head covers and drinks. Tap <b>Got it</b> to see Standings.</p>
-            <p><b>📊 Quick live</b> (next to All holes on a cart's hole, in a tournament) slides the standings in from the right: the leaderboard with how far each team is, team bets if it ended now and skins so far. Tap <b>Close</b> or the dark part to slide it back to the same hole.</p>
+            <p><b>📊 Quick live</b> (next to All holes on a cart's hole, in a tournament) slides the standings in from the right: the leaderboard with how far each team is, how many team bets each team has won and is leading, and skins so far. Swipe it to the right, or tap the red <b>Close</b> tab or the dark part, to slide it back to the same hole. It always fits on the screen, however many teams.</p>
             <p><b>☰ All holes</b> (the gold button above the names on a cart phone) lists every hole; tap one to open it. There are no hole buttons under the number pad: it moves to the next hole by itself once everyone has a score, and <b>↶ Undo</b> sits next to <b>Clear</b>. <b>Standings</b> is on the scoring screen too.</p>
             <p><b>Standings:</b> during play, the <b>Live</b> box at the top shows each team's score in each game and how far through they are. Then the <b>purse</b>, the <b>leaderboard</b> (each team shows <b>thru 12</b> under its name until everyone's done), <b>team bets won</b> and <b>skins won</b>, then Big 💰 Match and side bets. At the bottom, three buttons open <b>See all the math</b>, <b>Scorecards</b> and <b>Rules</b> (one at a time; tap again to close). Past rounds look the same. Big 💰 Match shows which pair won and how much per person.</p>
             <p><b>📣 Share &amp; message › Text live links to carts</b> lists each cart's players. Tap <b>💬 Text</b> next to each one: he gets <b>his own</b> scorecard link (no number on file? <b>Copy link</b>). Each cart also has <b>Share to a group text</b> if you'd rather send one link to the cart.</p>
@@ -5779,25 +5781,50 @@ function hideCartHoleHeader() {
         }
         function quickLiveHTML() {
             let pay = calculatePayouts(roundData, scoresDb);
-            let bets = roundData.groups.map(g => ({ g, c: pay.teamWinCents[g.id] || 0 })).filter(x => x.c > 0).sort((a, b) => b.c - a.c);
+            // John's pick A: per team, bets won (that nine is finished for every team) and bets it's leading (still being played); a tie counts for each team in it
+            let segs = getOrderedSegments(roundData), spanOf = b => b.label === 'Total' ? segs : segs.filter(sg => sg.label.replace(/\s*\(.*\)/, '') === b.label);
+            let finished = b => spanOf(b).every(sg => roundData.groups.every(g => g.players.every(p => { if (p.isGhost) return true; for (let h = sg.s; h <= sg.e; h++) if (!scoresDb[g.id]?.[p.id]?.[h]) return false; return true; })));
+            let played = pay.bets.filter(b => b.winners.length).map(b => ({ w: b.winners, fin: finished(b) }));
+            let bets = roundData.groups.map(g => ({ g, won: played.filter(b => b.fin && b.w.includes(g.id)).length, lead: played.filter(b => !b.fin && b.w.includes(g.id)).length }))
+                .sort((a, b) => b.won - a.won || b.lead - a.lead || a.g.id - b.g.id);
             let skins = skinsByPlayer(pay);
-            return `<div class="ql-title"><h3>Standings</h3><span>right now</span></div>
+            return `<div class="ql-fit" id="ql-fit"><div class="ql-title"><h3>Standings</h3><span>right now</span></div>
                 ${generateScorecardHTML(scorecardView(roundData), scoresDb, 'leaderboard')}
-                ${roundData.betAmount ? `<div class="ql-box"><div class="lbl">Team bets if it ended now</div>${bets.map(x => `<div class="r"><span>T${x.g.id} · ${firstName(x.g.captain)}</span><b>${formatCents(x.c)}</b></div>`).join('') || '<div class="r"><span>No bets played yet</span></div>'}</div>` : ''}
+                ${roundData.betAmount ? `<div class="ql-box" id="ql-bets"><div class="lbl">Team bets · ${pay.bets.length} in all</div>${played.length ? bets.map(x => `<div class="r"><span>T${x.g.id} · ${firstName(x.g.captain)}</span><span><b>Won ${x.won}</b> · Leading ${x.lead}</span></div>`).join('') + '<div class="ql-note">Won = every team has finished those holes. Leading = still being played. A tie counts for each team.</div>' : '<div class="r"><span>No bets played yet</span></div>'}</div>` : ''}
                 ${roundData.skinsAmount ? `<div class="ql-box"><div class="lbl">Skins so far</div>${skins.map(w => `<div class="r"><span>${w.label || firstName(w.name)} · ${w.holes.length === 1 ? 'hole' : 'holes'} ${w.holes.join(', ')}</span><b>${formatCents(w.cents)}</b></div>`).join('') || '<div class="r"><span>None won yet</span></div>'}</div>` : ''}
                 <button type="button" class="ql-all" onclick="closeQuickLive(); viewDashboard();">All standings &amp; scorecards ›</button>
-                <div class="ql-hint">Tap Close or the dark part to slide it back</div>`;
+                <div class="ql-hint">Swipe right, or tap Close, to slide it back</div></div>`;
+        }
+        // John: everything fits in the panel with no scrolling, however many teams and games: shrink it until it does
+        function fitQuickLive() {
+            let panel = document.getElementById('ql-panel'), fit = document.getElementById('ql-fit');
+            if (!panel || !fit) return;
+            let z = 1; fit.style.zoom = 1;
+            for (let i = 0; i < 6; i++) {
+                let tw = fit.querySelector('.table-wrapper');
+                let over = Math.max(panel.scrollHeight / panel.clientHeight, tw ? tw.scrollWidth / tw.clientWidth : 1);
+                if (over <= 1.005) break;
+                z = Math.max(0.45, z / over * 0.99); fit.style.zoom = z;
+            }
         }
         function openQuickLive() {
             let panel = document.getElementById('ql-panel');
-            panel.innerHTML = quickLiveHTML(); panel.scrollTop = 0;
+            panel.innerHTML = quickLiveHTML(); panel.scrollTop = 0; fitQuickLive();
             let w = document.getElementById('quick-live'); w.classList.add('open'); w.setAttribute('aria-hidden', 'false');
         }
         function closeQuickLive() {
             let w = document.getElementById('quick-live'); if (!w || !w.classList.contains('open')) return; w.classList.remove('open'); w.setAttribute('aria-hidden', 'true');
         }
         // New scores from other carts while it's open: keep it current
-        function refreshQuickLive() { if (document.getElementById('quick-live')?.classList.contains('open')) document.getElementById('ql-panel').innerHTML = quickLiveHTML(); }
+        function refreshQuickLive() { if (document.getElementById('quick-live')?.classList.contains('open')) { document.getElementById('ql-panel').innerHTML = quickLiveHTML(); fitQuickLive(); } }
+        // Swipe it back to the right to close it
+        (() => {
+            let x0 = null, y0 = 0, dx = 0;
+            let move = (el, d) => { el.querySelector('.ql-panel').style.transform = d ? `translateX(${d}px)` : ''; el.querySelector('.ql-close').style.transform = d ? `translateX(${d}px)` : ''; };
+            document.addEventListener('touchstart', e => { let w = document.getElementById('quick-live'); if (!w?.classList.contains('open') || !e.target.closest('#quick-live')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; }, { passive: true });
+            document.addEventListener('touchmove', e => { if (x0 === null) return; let w = document.getElementById('quick-live'); dx = Math.max(0, e.touches[0].clientX - x0); if (dx > 8 && dx > Math.abs(e.touches[0].clientY - y0)) { w.classList.add('dragging'); move(w, dx); } }, { passive: true });
+            document.addEventListener('touchend', () => { if (x0 === null) return; let w = document.getElementById('quick-live'); x0 = null; w.classList.remove('dragging'); move(w, 0); if (dx > 60) closeQuickLive(); }, { passive: true });
+        })();
         function closeCompleteModalAndView() { 
             document.getElementById('complete-modal').classList.remove('active'); 
             viewDashboard(); 
@@ -8354,7 +8381,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2027-01-01.5';
+        const APP_VERSION = '2027-01-01.7';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
