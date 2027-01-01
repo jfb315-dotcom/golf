@@ -44,7 +44,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await page.evaluate(() => viewDashboard()); await page.waitForTimeout(300);
   const pace = await page.$$eval('.dash-pace', e => e.map(x => x.textContent));
   console.log(pace);
-  ok(pace.some(t => t.startsWith('14 min/hole · on pace for 4h 12m · done ~')), 'cart 2 pace: 14 min/hole, 4h 12m, finish time');
+  ok(pace.length === 0 && !(await page.textContent('#step-dashboard')).includes('Cart progress'), 'no cart list or pace on Standings (John, Jan 2027: only a missing-score warning)');
   ok((await page.textContent('#dashboard-changes')).includes('See score changes (1)'), 'standings lists score changes');
   await page.click('details[data-fold="live-changes"] > summary');
   await page.screenshot({ path: __dirname + '/shots/pace-changes.png', fullPage: false });

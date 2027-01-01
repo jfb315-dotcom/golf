@@ -110,7 +110,7 @@ async function write(op) {
   ok(bad.length === 0, 'scoring continues normally after the edit' + (bad.length ? ' MISSING ' + bad.slice(0, 8).join(' ') : ''));
   await admin.evaluate(() => viewDashboard());
   const prog = await admin.innerText('#dashboard-cart-progress');
-  ok((prog.match(/Thru 5/g) || []).length === TEAMS, 'admin standings: every cart Thru 5');
+  ok(prog.trim() === '', 'admin standings: every score in, so no missing-score warning');
   await browser.close();
   console.log(fails ? `${fails} FAILURE(S)` : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 })();
