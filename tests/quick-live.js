@@ -37,7 +37,7 @@ const doc = om => ({ isArchived: false, clipboards: {}, scoresDb: { 1: { 1: upTo
   await page.click('#quick-live-btn'); await page.waitForTimeout(400);
   const panel = await page.$eval('#ql-panel', e => { let r = e.getBoundingClientRect(); return { left: r.left, right: r.right, text: e.innerText }; });
   ok(panel.right <= 376 && panel.left > 0 && panel.left < 80, 'panel slid in from the right: ' + Math.round(panel.left));
-  ok(/thru 5/.test(panel.text) && /thru 4/.test(panel.text) && /Team bets if it ended now/i.test(panel.text) && /Skins so far/i.test(panel.text) && /Al T\. · hole 2/.test(panel.text), 'shows leaderboard with thru, team bets and skins');
+  ok(/thru 5/.test(panel.text) && /thru 4/.test(panel.text) && /Team bets · 3 in all/i.test(panel.text) && /T1 · Al T\.\s*Won 0 · Leading 2/.test(panel.text) && !/if it ended now/i.test(panel.text) && /Skins so far/i.test(panel.text) && /Al T\. · hole 2/.test(panel.text), 'shows leaderboard with thru, team bets and skins');
   await page.screenshot({ path: __dirname + '/shots/quick-live-open.png' });
   // a score from another cart while it's open
   await page.evaluate(() => window.__externalUpdate(['scoresDb', '1', '1', '6'], 2)); await page.waitForTimeout(300);
@@ -65,6 +65,10 @@ const doc = om => ({ isArchived: false, clipboards: {}, scoresDb: { 1: { 1: upTo
       return { fitsDown: p.scrollHeight <= p.clientHeight + 1, fitsAcross: !t || t.scrollWidth <= t.clientWidth + 1, btnIn: b.bottom <= r.bottom + 1, red: getComputedStyle(document.getElementById('ql-close')).backgroundColor, zoom: document.getElementById('ql-fit').style.zoom }; });
     ok(f.fitsDown && f.fitsAcross && f.btnIn, 'big round fits with no scrolling: ' + JSON.stringify(f));
     ok(f.red === 'rgb(198, 40, 40)', 'Close tab is red');
+    const bt = await page.innerText('#ql-bets');
+    // front 9 is finished for all six teams, so its three bets count as won; back 9 and totals are still leading
+    const won = [...bt.matchAll(/Won (\d+) · Leading (\d+)/g)].map(m => [+m[1], +m[2]]);
+    ok(/Team bets · 9 in all/i.test(bt) && won.length === 6 && won.reduce((a, x) => a + x[0], 0) >= 3 && won.some(x => x[0] > 0) && won.some(x => x[1] > 0) && won.every((x, i) => !i || won[i-1][0] >= x[0]), 'big round: won counts the finished front nine, most won first: ' + JSON.stringify(won));
     await page.screenshot({ path: __dirname + '/shots/quick-live-big.png' });
     // swipe right to close
     const box = await page.$eval('#ql-panel', e => { let r = e.getBoundingClientRect(); return { x: r.left + 60, y: r.top + 200 }; });
