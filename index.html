@@ -23,7 +23,7 @@
         //  - a cart's scoring link saves as "JB Golf" with the green SCORE band
         //  - the organizer's own page keeps the plain JB Golf logo
         (function () {
-            var q = new URLSearchParams(location.search), kind = q.get('spectator') === 'true' || q.get('round') ? 'live' : q.get('cart') ? 'score' : '';
+            var q = new URLSearchParams(location.search), kind = q.get('spectator') === 'true' || q.get('round') || q.get('money') ? 'live' : q.get('cart') ? 'score' : '';
             if (!kind) return;
             document.getElementById('home-icon').href = 'logo-' + kind + '.png';
             window.__homeManifest = 'manifest-' + kind + '.json';
@@ -221,15 +221,16 @@
         /* Quick live (John, Jan 2027): a cart's look at the standings without leaving the hole; slides in from the right */
         .hole-top-row .quick-live-btn { margin-left: auto; color: var(--text-main); white-space: nowrap; }
         .hole-top-row .alerts-banner:has(.rv-bell) + .quick-live-btn { margin-left: 0; }
-        #quick-live { position: fixed; inset: 0; z-index: 1100; visibility: hidden; pointer-events: none; }
-        #quick-live.open { visibility: visible; pointer-events: auto; }
+        #quick-live { position: fixed; inset: 0; z-index: 1100; visibility: hidden; pointer-events: none; transition: visibility 0s .3s; }
+        #quick-live.open { visibility: visible; pointer-events: auto; transition: none; } /* stays visible until it has slid out (John: closing jumped) */
         .ql-dim { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .25s; }
         #quick-live.open .ql-dim { opacity: 1; }
         .ql-panel { box-sizing: border-box; position: absolute; top: calc(env(safe-area-inset-top, 0px) + 40px); bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); right: 0; width: 88vw; max-width: 520px; background: var(--bg-card); border: 1px solid var(--line); border-right: 0; border-radius: 24px 0 0 24px; box-shadow: -8px 0 24px rgba(0,0,0,.45); padding: 18px 14px 20px; overflow: hidden; overscroll-behavior: contain; touch-action: pan-y; transform: translateX(100%); transition: transform .25s ease-out; }
         #quick-live.dragging .ql-panel, #quick-live.dragging .ql-close { transition: none; }
         #quick-live.open .ql-panel { transform: none; }
         .ql-close { position: absolute; top: 44%; right: min(88vw, 520px); width: 30px; height: 124px; border: 0; border-radius: 14px 0 0 14px; background: #c62828; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 800; padding: 0; opacity: 0; transition: opacity .25s, transform .25s ease-out; } /* red like Back to scoring, on every colour scheme (John) */
-        #quick-live.open .ql-close { opacity: 1; }
+        .ql-close { transform: translateX(min(88vw, 520px)); } /* the tab rides out with the panel */
+        #quick-live.open .ql-close { opacity: 1; transform: none; }
         .ql-close i { font-style: normal; font-size: 20px; } .ql-close span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; letter-spacing: .14em; }
         .ql-title { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 10px; } .ql-title h3 { margin: 0; font-size: 24px; color: var(--text-main); } .ql-title span { color: var(--text-muted); font-size: 14px; }
         .ql-panel .dash-section { margin: 0 !important; padding: 0 !important; border: 0 !important; } .ql-panel .dash-section-title { display: none; }
@@ -352,6 +353,8 @@
         .score-changes summary::-webkit-details-marker { display: none; }
         .score-changes summary::after { content: ' ▾'; }
         .change-row { font-size: 14px; padding: 6px 0; border-top: 1px solid var(--line); }
+        /* The players' Money link (?money=1): look only, no settling up or fixing names */
+        body.money-link #step-money .back-link-top, body.money-link #money-settle, body.money-link .money-who, body.money-link #money-link-btn { display: none !important; }
         .money-row { display: block; width: 100%; padding: 12px 4px; background: none; border: none; border-bottom: 1px solid var(--line); color: var(--text-main); text-align: left; cursor: pointer; font-size: 16px; }
         .money-row .dash-row-line b.pos { color: #3fb950; }
         .money-row .dash-row-line b.neg { color: #f85149; }
@@ -1282,6 +1285,7 @@
         <div class="segmented" id="money-range"></div>
         <p class="clean-sub" id="money-sub"></p>
         <button type="button" class="om-card-btn" id="money-share" onclick="openMoneyImage()">📤 Share these totals · picture</button>
+        <button type="button" class="om-card-btn" id="money-link-btn" onclick="sendMoneyLink()">🔗 Send a link to these totals</button>
         <div id="money-list"></div>
         <button type="button" class="bar-primary players-add" id="money-settle" onclick="settleUp()">Settle up · start fresh</button>
         <p class="dash-footnote">Team bets and skins less each buy-in, plus Big 💰 Match. Every finalized round counts. Each year starts fresh on Jan 1; last year's totals stay under its own button.</p>
@@ -1340,6 +1344,7 @@
             <p><b>↶ Undo</b> (next to Clear on the keypad) takes back the last score you entered, even after it moved to the next hole: it goes back to that hole and that player so you can tap the right number.</p>
             <p><b>📝 Whole card</b> (a square under Standings on your scoring screen; on a cart phone, and on your CART tabs, a gold-edged button at the top of the list of holes) shows every player's card like the paper one: a box per hole, Front 9 and Back 9 in the order you play them (start on 10 and the Back 9 is first). Scores already in are filled in, so it's also a quick check. Tap a box and type: it jumps to the next hole (a 1 waits for a second number, so 10 and up work). A score you change turns gold and says what it was. Emptying a box puts its score back. <b>Save</b> puts them all in at once (no alerts for these); <b>Looks good · Close</b> if nothing changed. You see everyone (on a CART tab, just that cart); a cart sees its own players.</p>
             <p><b>Last score in:</b> when a cart puts in its last score (or you put in the last score of the round), a box pops up: <b>check the cart</b> for the range finder, speaker, towels, phone, keys, wallet, sunglasses, head covers and drinks. Tap <b>Got it</b> to see Standings.</p>
+            <p>While the round is on, Standings' <b>Team bets</b> shows each team's bets <b>won</b> (every team has finished those holes) and <b>leading</b>, and the money won so far. Once the round is done it says <b>Team bets won</b> with each player's share.</p>
             <p><b>📊 Quick live</b> (next to All holes on a cart's hole, in a tournament) slides the standings in from the right: the leaderboard with how far each team is, how many team bets each team has won and is leading, and skins so far. Swipe it to the right, or tap the red <b>Close</b> tab or the dark part, to slide it back to the same hole. It always fits on the screen, however many teams.</p>
             <p><b>☰ All holes</b> (the gold button above the names on a cart phone) lists every hole; tap one to open it. There are no hole buttons under the number pad: it moves to the next hole by itself once everyone has a score, and <b>↶ Undo</b> sits next to <b>Clear</b>. <b>Standings</b> is on the scoring screen too.</p>
             <p><b>Standings:</b> during play, the <b>Live</b> box at the top shows each team's score in each game and how far through they are. Then the <b>purse</b>, the <b>leaderboard</b> (each team shows <b>thru 12</b> under its name until everyone's done), <b>team bets won</b> and <b>skins won</b>, then Big 💰 Match and side bets. At the bottom, three buttons open <b>See all the math</b>, <b>Scorecards</b> and <b>Rules</b> (one at a time; tap again to close). Past rounds look the same. Big 💰 Match shows which pair won and how much per person.</p>
@@ -1378,6 +1383,7 @@
         <details class="help"><summary><div>Money <span>season totals</span></div><span class="fold-hint">Tap to open</span></summary>
             <p>Every finalized round adds each player's winnings: team bets and skins less their buy-in, plus Big 💰 Match and side bets. Tap a name to see each round.</p>
             <p>It opens on <b>this year</b>. On Jan 1 the year starts fresh at $0 by itself; last year's totals stay under their own button (like <b>2026</b>), and <b>All time</b> has every round, older years included. Nothing is deleted.</p>
+            <p><b>🔗 Send a link to these totals</b> texts the group one link to the Money list. It's look only (no Settle up), always up to date after every round, so you send it once. They can save it to their Home Screen; it saves as <b>JB Live</b>. Anyone with the link sees everyone's totals.</p>
             <p><b>📤 Share these totals · picture</b> makes one picture of the whole list (whatever button is picked) to text the group. Text not going through? Tap <b>Save to Photos</b> and send it from Photos.</p>
             <p><b>❓ Who is this?</b> shows under a Money name that isn't one of your players (like a "Paul" from an old round next to Paul Ruis). Tap it, pick who he really is, and that round's money and scores move onto him.</p>
             <p><b>Settle up</b> (under <b>Since settle-up</b>) is for when everyone has paid up partway through a year: that view starts back at $0 from then.</p>
@@ -2191,6 +2197,7 @@ function toggle9HoleOptions() {
             const isSpectator = urlParams.get('spectator') === 'true';
             if (urlParams.get('signup')) { openSignupPage(); return; } // the sign-up link only shows the sign-up page
             if (urlParams.get('round')) { openSharedRound(urlParams.get('round')); return; } // a shared results page
+            if (urlParams.get('money')) { openMoneyLink(); return; } // the players' Money link: look only
             if (pendingAlertView === 'whos' && !teamParam && !isSpectator) { // tapped a sign-up alert
                 pendingAlertView = null;
                 history.replaceState(null, '', location.pathname + location.search);
@@ -3470,7 +3477,7 @@ function toggle9HoleOptions() {
         let isAdminUser = false, authKnown = false, authUnavailable = !auth;
         function isAdminPage() {
             let q = new URLSearchParams(location.search);
-            return linkCart === null && !q.get('cart') && !q.get('spectator') && !q.get('signup') && !q.get('round');
+            return linkCart === null && !q.get('cart') && !q.get('spectator') && !q.get('signup') && !q.get('round') && !q.get('money');
         }
         function startAuth() {
             if (!auth) { authKnown = true; afterAuth(); return; }
@@ -3833,6 +3840,22 @@ function toggle9HoleOptions() {
             if (changed) { localStorage.setItem('roundHistory', JSON.stringify(roundHistory)); if (document.getElementById('step-money').classList.contains('active')) renderMoney(); }
         }
         function setMoneyRange(r) { moneyRange = r; renderMoney(); }
+        // John: players asked to see the money standings; one link, always current, so he doesn't send a picture every week
+        function sendMoneyLink() {
+            let url = shareUrl('money.html', 'money=1');
+            let st = `JB Golf · Money standings\nTap to see everyone's totals for the year. They update after every round. Save it to your Home Screen to keep it (Share › Add to Home Screen).\n${url}`;
+            if (navigator.share) { shareWithPreview(st, 'JB Golf · Money standings'); return; }
+            (navigator.clipboard?.writeText(st) || Promise.reject()).then(() => alert('Copied the Money link. Paste it into your group text.')).catch(() => prompt('Money link:', url));
+        }
+        function openMoneyLink() {
+            document.body.classList.add('money-link');
+            let load = (ref, use) => ref.get().then(doc => { if (doc.exists) { use(doc.data()); renderMoney(); } }).catch(() => {});
+            try { ledger = JSON.parse(localStorage.getItem('ledger')) || ledger; } catch (e) {}
+            renderMoney(); showScreen('step-money');
+            load(savedPlayersRef, d => { if (d.players) savedPlayers = d.players; });
+            load(ledgerRef, d => { ledger = d; });
+            historyRef.onSnapshot(doc => { if (doc.exists && doc.data().rounds) { roundHistory = doc.data().rounds; localStorage.setItem('roundHistory', JSON.stringify(roundHistory)); renderMoney(); } }, () => {});
+        }
         function renderMoney() {
             let since = moneyRange === 'season' ? (ledger.settledAt || 0) : 0;
             let at = r => r.at || Date.parse(r.date) || 0;
@@ -3861,7 +3884,7 @@ function toggle9HoleOptions() {
             let rows = Object.values(totals).sort((a, b) => b.net - a.net);
             let last = rounds[0]?.date ? formatRoundDate(rounds[0].date).replace(/^\w+, /, '') : '';
             moneyShown = { title, sub: `${nRounds}${last ? ` · through ${last}` : ''}`, rows: rows.map(t => ({ name: t.name, rounds: t.rounds.length, net: t.net })) };
-            document.getElementById('money-share').style.display = rows.length ? '' : 'none';
+            document.getElementById('money-share').style.display = document.getElementById('money-link-btn').style.display = rows.length ? '' : 'none';
             document.getElementById('money-list').innerHTML = rows.map(t => `<button type="button" class="money-row" onclick="this.classList.toggle('open')">
                     <div class="dash-row-line"><span>${t.name} <span class="payout-note">${t.rounds.length} rd${t.rounds.length === 1 ? '' : 's'}</span></span><b class="${cls(t.net)}">${fmt(t.net)}</b></div>
                     <div class="money-detail">
@@ -5782,8 +5805,7 @@ function hideCartHoleHeader() {
         function quickLiveHTML() {
             let pay = calculatePayouts(roundData, scoresDb);
             // John's pick A: per team, bets won (that nine is finished for every team) and bets it's leading (still being played); a tie counts for each team in it
-            let segs = getOrderedSegments(roundData), spanOf = b => b.label === 'Total' ? segs : segs.filter(sg => sg.label.replace(/\s*\(.*\)/, '') === b.label);
-            let finished = b => spanOf(b).every(sg => roundData.groups.every(g => g.players.every(p => { if (p.isGhost) return true; for (let h = sg.s; h <= sg.e; h++) if (!scoresDb[g.id]?.[p.id]?.[h]) return false; return true; })));
+            let finished = b => betFinished(roundData, scoresDb, b);
             let played = pay.bets.filter(b => b.winners.length).map(b => ({ w: b.winners, fin: finished(b) }));
             let bets = roundData.groups.map(g => ({ g, won: played.filter(b => b.fin && b.w.includes(g.id)).length, lead: played.filter(b => !b.fin && b.w.includes(g.id)).length }))
                 .sort((a, b) => b.won - a.won || b.lead - a.lead || a.g.id - b.g.id);
@@ -7274,6 +7296,23 @@ function hideCartHoleHeader() {
                 <div class="payout-row"><span>Team bets <span class="payout-note">${pay.totalBets} bets × ${formatCents(pay.betPotCents)}</span></span><span class="payout-amount">${formatCents(pay.teamPotCents)}</span></div>
                 <div class="payout-row"><span>Skins <span class="payout-note">${pay.skinsRefunded ? (done ? 'none won, refunded' : 'none won yet') : `${pay.skins.length} won × ${formatCents(pay.perSkinCents)}`}</span></span><span class="payout-amount">${formatCents(pay.skinsPotCents)}</span></div></section>`;
         }
+        // A team bet is won only once every team has finished its holes; until then it's just leading (John, Jan 2027: thru 2 it said "won 4 of 6")
+        function betFinished(rData, sDb, b) {
+            let segs = getOrderedSegments(rData), span = b.label === 'Total' ? segs : segs.filter(sg => sg.label.replace(/\s*\(.*\)/, '') === b.label);
+            return span.every(sg => rData.groups.every(g => g.players.every(p => { if (p.isGhost) return true; for (let h = sg.s; h <= sg.e; h++) if (!sDb?.[g.id]?.[p.id]?.[h]) return false; return true; })));
+        }
+        function teamBetsLiveHTML(rData, sDb, pay) {
+            let fin = pay.bets.map(b => betFinished(rData, sDb, b));
+            let html = `<section class="dash-section"><div class="payout-header" style="margin-top:0;">Team bets · ${formatCents(pay.betPotCents)} each</div>`;
+            rData.groups.forEach(team => {
+                let share = (b, i, f) => fin[i] === f && b.winners.includes(team.id) ? 1 / b.winners.length : 0;
+                let won = pay.bets.reduce((a, b, i) => a + share(b, i, true), 0), lead = pay.bets.reduce((a, b, i) => a + share(b, i, false), 0);
+                html += `<div class="team-payout">
+                    <div class="dash-row-line"><b style="color:${teamColor(team)};">T${team.id} · ${firstName(team.captain)}</b><b class="payout-amount">${formatCents(Math.round(won * pay.betPotCents))}<span class="payout-note"> so far</span></b></div>
+                    <div class="payout-note" style="margin: 2px 0 6px;">Won ${formatBetsWon(won)} · Leading ${formatBetsWon(lead)} of ${pay.totalBets}</div></div>`;
+            });
+            return html + `<div class="payout-note">Won = every team has finished those holes. Leading = still being played.</div></section>`;
+        }
         function teamBetsWonHTML(rData, pay) {
             let html = `<section class="dash-section"><div class="payout-header" style="margin-top:0;">Team bets won · ${formatCents(pay.betPotCents)} each</div>`;
             rData.groups.forEach(team => {
@@ -7406,7 +7445,7 @@ function hideCartHoleHeader() {
             let pay = calculatePayouts(rData, sDb);
             if (pay.players.length === 0) return { top: '<p>No data.</p>', more: '' };
             let done = allScoresIn(rData, sDb);
-            let top = purseHTML(pay, done) + generateScorecardHTML(scorecardView(rData), sDb, 'leaderboard') + teamBetsWonHTML(rData, pay) + skinsHTML(rData, pay, done);
+            let top = purseHTML(pay, done) + generateScorecardHTML(scorecardView(rData), sDb, 'leaderboard') + (done || prefix === 'arc-' || showingFinalResults ? teamBetsWonHTML(rData, pay) : teamBetsLiveHTML(rData, sDb, pay)) + skinsHTML(rData, pay, done);
             let more = viewTabsHTML(prefix + 'tabs', [
                 ['math', 'See all the math', betsGridHTML(rData, pay) + payOutFromPotHTML(pay)],
                 ['cards', 'Scorecards', generateScorecardHTML(scorecardView(rData), sDb, 'cards')],
@@ -8381,7 +8420,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2027-01-01.7';
+        const APP_VERSION = '2027-01-01.9';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
