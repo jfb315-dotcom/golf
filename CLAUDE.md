@@ -19,6 +19,8 @@ A phone web app John uses to run golf for his group: sign-ups, balanced teams, l
 
 - **Check the cart** (Dec 28, John's pick, look A without check-offs): the last score of a cart (cart phone or organizer's CART tab) or of the round (organizer's ALL view, when its last box is filled) opens `#complete-modal` via `showCartCheck(cartId|null)`: "Cart 1 is done!" / "Round complete!", 9 picture squares (`CART_ITEMS`, line drawings in `CART_ITEMS_ICONS`, accent colour, not tappable), **Got it** → Standings. Whole card doesn't open it. `tests/cart-check.js`.
 
+- **📊 Quick live** (Jan 2027, John: on his cart in tournaments, not the all-teams view, he uses that only in Our Match): `#quick-live-btn` to the right of ☰ All holes on a cart's hole (cart phones and the organizer's CART tabs; real app, not Our Match only, needs formats). With it there the alerts tag in that row shrinks to its bell. `openQuickLive` slides `#quick-live` in from the right (`quickLiveHTML`: leaderboard with thru, team bets if it ended now, skins so far, All standings ›); `refreshQuickLive` in the round snapshot keeps it current; `showScreen` closes it. `tests/quick-live.js`.
+
 ## Map
 - `index.html` — the app. Order inside: `<style>` → screens (`<div id="step-…" class="screen">`) → modals (`.modal-overlay`) → one big `<script>` → a second `<script>` for the test copy's layouts.
   - Screens: `step-home`, `step-1` (setup), `step-2` (rosters), `step-2-half` (scramble carts), `step-3` (scoring), `step-dashboard` (Standings), `step-7` (cart links), `step-players`, `step-money`, `step-whos`, `step-signup`, `step-alerts`, `step-help` (How it works), `step-8`/`step-9` (Past rounds list / one round), `step-cartpick`, `step-dead-link`.
