@@ -23,7 +23,7 @@
         //  - a cart's scoring link saves as "JB Golf" with the green SCORE band
         //  - the organizer's own page keeps the plain JB Golf logo
         (function () {
-            var q = new URLSearchParams(location.search), kind = q.get('spectator') === 'true' || q.get('round') ? 'live' : q.get('cart') ? 'score' : '';
+            var q = new URLSearchParams(location.search), kind = q.get('spectator') === 'true' || q.get('round') || q.get('money') ? 'live' : q.get('cart') ? 'score' : '';
             if (!kind) return;
             document.getElementById('home-icon').href = 'logo-' + kind + '.png';
             window.__homeManifest = 'manifest-' + kind + '.json';
@@ -352,6 +352,8 @@
         .score-changes summary::-webkit-details-marker { display: none; }
         .score-changes summary::after { content: ' ▾'; }
         .change-row { font-size: 14px; padding: 6px 0; border-top: 1px solid var(--line); }
+        /* The players' Money link (?money=1): look only, no settling up or fixing names */
+        body.money-link #step-money .back-link-top, body.money-link #money-settle, body.money-link .money-who, body.money-link #money-link-btn { display: none !important; }
         .money-row { display: block; width: 100%; padding: 12px 4px; background: none; border: none; border-bottom: 1px solid var(--line); color: var(--text-main); text-align: left; cursor: pointer; font-size: 16px; }
         .money-row .dash-row-line b.pos { color: #3fb950; }
         .money-row .dash-row-line b.neg { color: #f85149; }
@@ -1282,6 +1284,7 @@
         <div class="segmented" id="money-range"></div>
         <p class="clean-sub" id="money-sub"></p>
         <button type="button" class="om-card-btn" id="money-share" onclick="openMoneyImage()">📤 Share these totals · picture</button>
+        <button type="button" class="om-card-btn" id="money-link-btn" onclick="sendMoneyLink()">🔗 Send a link to these totals</button>
         <div id="money-list"></div>
         <button type="button" class="bar-primary players-add" id="money-settle" onclick="settleUp()">Settle up · start fresh</button>
         <p class="dash-footnote">Team bets and skins less each buy-in, plus Big 💰 Match. Every finalized round counts. Each year starts fresh on Jan 1; last year's totals stay under its own button.</p>
@@ -1378,6 +1381,7 @@
         <details class="help"><summary><div>Money <span>season totals</span></div><span class="fold-hint">Tap to open</span></summary>
             <p>Every finalized round adds each player's winnings: team bets and skins less their buy-in, plus Big 💰 Match and side bets. Tap a name to see each round.</p>
             <p>It opens on <b>this year</b>. On Jan 1 the year starts fresh at $0 by itself; last year's totals stay under their own button (like <b>2026</b>), and <b>All time</b> has every round, older years included. Nothing is deleted.</p>
+            <p><b>🔗 Send a link to these totals</b> texts the group one link to the Money list. It's look only (no Settle up), always up to date after every round, so you send it once. They can save it to their Home Screen; it saves as <b>JB Live</b>. Anyone with the link sees everyone's totals.</p>
             <p><b>📤 Share these totals · picture</b> makes one picture of the whole list (whatever button is picked) to text the group. Text not going through? Tap <b>Save to Photos</b> and send it from Photos.</p>
             <p><b>❓ Who is this?</b> shows under a Money name that isn't one of your players (like a "Paul" from an old round next to Paul Ruis). Tap it, pick who he really is, and that round's money and scores move onto him.</p>
             <p><b>Settle up</b> (under <b>Since settle-up</b>) is for when everyone has paid up partway through a year: that view starts back at $0 from then.</p>
@@ -2191,6 +2195,7 @@ function toggle9HoleOptions() {
             const isSpectator = urlParams.get('spectator') === 'true';
             if (urlParams.get('signup')) { openSignupPage(); return; } // the sign-up link only shows the sign-up page
             if (urlParams.get('round')) { openSharedRound(urlParams.get('round')); return; } // a shared results page
+            if (urlParams.get('money')) { openMoneyLink(); return; } // the players' Money link: look only
             if (pendingAlertView === 'whos' && !teamParam && !isSpectator) { // tapped a sign-up alert
                 pendingAlertView = null;
                 history.replaceState(null, '', location.pathname + location.search);
@@ -3470,7 +3475,7 @@ function toggle9HoleOptions() {
         let isAdminUser = false, authKnown = false, authUnavailable = !auth;
         function isAdminPage() {
             let q = new URLSearchParams(location.search);
-            return linkCart === null && !q.get('cart') && !q.get('spectator') && !q.get('signup') && !q.get('round');
+            return linkCart === null && !q.get('cart') && !q.get('spectator') && !q.get('signup') && !q.get('round') && !q.get('money');
         }
         function startAuth() {
             if (!auth) { authKnown = true; afterAuth(); return; }
@@ -3833,6 +3838,22 @@ function toggle9HoleOptions() {
             if (changed) { localStorage.setItem('roundHistory', JSON.stringify(roundHistory)); if (document.getElementById('step-money').classList.contains('active')) renderMoney(); }
         }
         function setMoneyRange(r) { moneyRange = r; renderMoney(); }
+        // John: players asked to see the money standings; one link, always current, so he doesn't send a picture every week
+        function sendMoneyLink() {
+            let url = shareUrl('money.html', 'money=1');
+            let st = `JB Golf · Money standings\nTap to see everyone's totals for the year. They update after every round. Save it to your Home Screen to keep it (Share › Add to Home Screen).\n${url}`;
+            if (navigator.share) { shareWithPreview(st, 'JB Golf · Money standings'); return; }
+            (navigator.clipboard?.writeText(st) || Promise.reject()).then(() => alert('Copied the Money link. Paste it into your group text.')).catch(() => prompt('Money link:', url));
+        }
+        function openMoneyLink() {
+            document.body.classList.add('money-link');
+            let load = (ref, use) => ref.get().then(doc => { if (doc.exists) { use(doc.data()); renderMoney(); } }).catch(() => {});
+            try { ledger = JSON.parse(localStorage.getItem('ledger')) || ledger; } catch (e) {}
+            renderMoney(); showScreen('step-money');
+            load(savedPlayersRef, d => { if (d.players) savedPlayers = d.players; });
+            load(ledgerRef, d => { ledger = d; });
+            historyRef.onSnapshot(doc => { if (doc.exists && doc.data().rounds) { roundHistory = doc.data().rounds; localStorage.setItem('roundHistory', JSON.stringify(roundHistory)); renderMoney(); } }, () => {});
+        }
         function renderMoney() {
             let since = moneyRange === 'season' ? (ledger.settledAt || 0) : 0;
             let at = r => r.at || Date.parse(r.date) || 0;
@@ -3861,7 +3882,7 @@ function toggle9HoleOptions() {
             let rows = Object.values(totals).sort((a, b) => b.net - a.net);
             let last = rounds[0]?.date ? formatRoundDate(rounds[0].date).replace(/^\w+, /, '') : '';
             moneyShown = { title, sub: `${nRounds}${last ? ` · through ${last}` : ''}`, rows: rows.map(t => ({ name: t.name, rounds: t.rounds.length, net: t.net })) };
-            document.getElementById('money-share').style.display = rows.length ? '' : 'none';
+            document.getElementById('money-share').style.display = document.getElementById('money-link-btn').style.display = rows.length ? '' : 'none';
             document.getElementById('money-list').innerHTML = rows.map(t => `<button type="button" class="money-row" onclick="this.classList.toggle('open')">
                     <div class="dash-row-line"><span>${t.name} <span class="payout-note">${t.rounds.length} rd${t.rounds.length === 1 ? '' : 's'}</span></span><b class="${cls(t.net)}">${fmt(t.net)}</b></div>
                     <div class="money-detail">
@@ -8381,7 +8402,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2027-01-01.7';
+        const APP_VERSION = '2027-01-01.8';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
