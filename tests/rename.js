@@ -40,7 +40,7 @@ const grp = names => [{ id: 1, players: names.map((n, i) => ({ id: i + 1, name: 
   ok(await page.evaluate(() => playerRounds('damon smith').length) === 2, 'stats find both rounds');
   ok(d.archive_r1.roundData.groups[0].players[0].nick === 'Damon' && d.archive_r1.roundData.groups[0].captain === 'Damon Smith', 'old nickname and captain on the scorecard follow: ' + JSON.stringify(d.archive_r1.roundData.groups[0]));
   ok(d.saved_players.players['damon smith'].nick === 'Damon', 'his nickname that was the old spelling follows');
-  await page.evaluate(() => openMoneyScreen()); await page.waitForTimeout(400);
+  await page.evaluate(() => { openMoneyScreen(); setMoneyRange('all'); }); await page.waitForTimeout(400); // rounds are from 2026; Money opens on this year
   const money = await page.innerText('#money-list');
   ok(money.includes('Damon Smith') && !money.includes('Daymon'), 'Money shows the new spelling: ' + money.replace(/\s+/g, ' ').slice(0, 80));
   await browser.close();

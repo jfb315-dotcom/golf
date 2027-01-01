@@ -334,6 +334,10 @@
         .money-row .dash-row-line b.neg { color: #f85149; }
         .money-detail { display: none; margin-top: 6px; font-size: 13px; color: var(--text-muted); }
         .money-row.open .money-detail { display: block; }
+        .money-who { display: block; width: 100%; min-height: 44px; margin: 6px 0 4px; border: 1px solid var(--accent-gold); border-radius: 14px; background: color-mix(in srgb, var(--accent-gold) 12%, transparent); color: var(--text-main); font-size: 15px; font-weight: 700; cursor: pointer; }
+        .who-list { max-height: 55vh; overflow-y: auto; margin: 10px 0; text-align: left; }
+        .who-list button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 0 8px; background: none; border: none; border-bottom: 1px solid var(--line); color: var(--text-main); font-size: 16px; text-align: left; cursor: pointer; }
+        .who-list button span { color: var(--text-muted); font-size: 13px; }
         .money-detail div { display: flex; justify-content: space-between; padding: 2px 0; }
         .home-card { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; padding: 14px; border-radius: 16px; background: var(--fill); border: 1px solid var(--line); }
         .home-card-text { display: flex; flex-direction: column; gap: 2px; color: var(--text-main); }
@@ -1351,6 +1355,7 @@
             <p>Every finalized round adds each player's winnings: team bets and skins less their buy-in, plus Big 💰 Match and side bets. Tap a name to see each round.</p>
             <p>It opens on <b>this year</b>. On Jan 1 the year starts fresh at $0 by itself; last year's totals stay under their own button (like <b>2026</b>), and <b>All time</b> has every round, older years included. Nothing is deleted.</p>
             <p><b>📤 Share these totals · picture</b> makes one picture of the whole list (whatever button is picked) to text the group. Text not going through? Tap <b>Save to Photos</b> and send it from Photos.</p>
+            <p><b>❓ Who is this?</b> shows under a Money name that isn't one of your players (like a "Paul" from an old round next to Paul Ruis). Tap it, pick who he really is, and that round's money and scores move onto him.</p>
             <p><b>Settle up</b> (under <b>Since settle-up</b>) is for when everyone has paid up partway through a year: that view starts back at $0 from then.</p>
         </details>
 
@@ -1782,6 +1787,16 @@
             <p class="dash-footnote">Goes to phones that turned alerts on.</p>
             <button class="btn-primary" onclick="sendAdminMessage()">Send</button>
             <button class="btn-secondary" onclick="document.getElementById('message-modal').classList.remove('active')">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Money: a name from an old round that isn't one of the saved players; pick who it really is -->
+    <div id="who-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 420px; text-align: center;">
+            <h2 id="who-title" style="margin: 0 0 4px;">Who is this?</h2>
+            <p class="clean-sub" id="who-sub" style="margin: 0;"></p>
+            <div class="who-list" id="who-list"></div>
+            <button type="button" class="btn-secondary" onclick="document.getElementById('who-modal').classList.remove('active')">Cancel</button>
         </div>
     </div>
 
@@ -3801,7 +3816,7 @@ function toggle9HoleOptions() {
             rounds.forEach(r => Object.entries(r.money).forEach(([rawKey, m]) => {
                 let k = canonicalKey(rawKey);
                 m = { ...m, games: Number(m.games) || 0, om: Number(m.om) || 0, side: Number(m.side) || 0 };
-                let t = totals[k] = totals[k] || { name: savedPlayers[k]?.name || m.name, net: 0, games: 0, om: 0, side: 0, rounds: [] };
+                let t = totals[k] = totals[k] || { key: k, name: savedPlayers[k]?.name || m.name, net: 0, games: 0, om: 0, side: 0, rounds: [] };
                 t.games += m.games; t.om += m.om; t.side += m.side; t.net += m.games + m.om + m.side;
                 t.rounds.push({ date: r.date, course: r.course, cents: m.games + m.om + m.side });
             }));
@@ -3821,8 +3836,34 @@ function toggle9HoleOptions() {
                         ${t.om ? `<div><span>Big 💰 Match</span><span>${fmt(t.om)}</span></div>` : ''}
                         ${t.side ? `<div><span>Side bets</span><span>${fmt(t.side)}</span></div>` : ''}
                         ${t.rounds.map(r => `<div><span>${formatRoundDate(r.date)} · ${r.course.replace(/\s*\(.*\)$/, '')}</span><span>${fmt(r.cents)}</span></div>`).join('')}
-                    </div></button>`).join('') || '<p class="clean-sub">No money rounds yet.</p>';
+                    </div></button>${savedPlayers[t.key] ? '' : `<button type="button" class="money-who" data-who="${encodeURIComponent(t.key)}" onclick="whoIsThis(decodeURIComponent(this.dataset.who))">❓ Who is this? Match to a player</button>`}`).join('') || '<p class="clean-sub">No money rounds yet.</p>';
             document.getElementById('money-settle').style.display = moneyRange === 'season' && rows.length ? '' : 'none';
+        }
+        // John: "Paul" from one old round sat apart from Paul Ruis; a Money name that isn't a saved player can be moved onto one
+        let whoFrom = null;
+        function whoIsThis(fromKey) {
+            whoFrom = fromKey;
+            let rounds = Object.values(roundHistory).filter(r => ['players', 'money'].some(f => Object.keys(r[f] || {}).some(k => canonicalKey(k) === fromKey)));
+            let name = rounds.map(r => Object.entries(r.money || {}).find(([k]) => canonicalKey(k) === fromKey)?.[1]?.name).find(Boolean) || fromKey;
+            // someone who played in one of those same rounds can't be him
+            let busy = new Set(rounds.flatMap(r => ['players', 'money'].flatMap(f => Object.keys(r[f] || {}).map(canonicalKey))));
+            let first = (splitName(name).first || name).toLowerCase();
+            let keys = Object.keys(savedPlayers).filter(k => !busy.has(k)).sort(playerOrder());
+            keys.sort((a, b) => ((playerInfo(savedPlayers[b]).first || '').toLowerCase() === first) - ((playerInfo(savedPlayers[a]).first || '').toLowerCase() === first));
+            document.getElementById('who-title').textContent = `Who is “${name}”?`;
+            document.getElementById('who-sub').textContent = `From ${rounds.length} past round${rounds.length === 1 ? '' : 's'}. Tap the player it should be; the money and the round move onto him.`;
+            document.getElementById('who-list').innerHTML = keys.map(k => `<button type="button" data-key="${encodeURIComponent(k)}" onclick="whoPicked(decodeURIComponent(this.dataset.key))">${savedPlayers[k].name}<span>${playerRounds(k).length} rd${playerRounds(k).length === 1 ? "" : "s"}</span></button>`).join('') || '<p class="clean-sub">No saved player fits: everyone saved played in that round too.</p>';
+            document.getElementById('who-modal').classList.add('active');
+        }
+        function whoPicked(toKey) {
+            let fromKey = whoFrom, to = savedPlayers[toKey];
+            if (fromKey == null || !to) return;
+            let name = document.getElementById('who-title').textContent.replace(/^Who is “|”\?$/g, '');
+            if (!confirm(`Move “${name}” onto ${to.name}?\n\nHis money and the round will show under ${to.name} from now on.`)) return;
+            document.getElementById('who-modal').classList.remove('active');
+            renameInPastRounds(k => k !== toKey && canonicalKey(k) === fromKey, toKey, to.name);
+            whoFrom = null;
+            renderMoney();
         }
         // The Money totals as one picture: the page is too long for one screenshot
         function drawMoneyCard(d, logoImg) {
@@ -8250,7 +8291,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2026-12-28.1';
+        const APP_VERSION = '2027-01-01.1';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
