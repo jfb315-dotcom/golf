@@ -1350,6 +1350,7 @@
             <p><b>📝 Whole card</b> (a square under Standings on your scoring screen; on a cart phone, and on your CART tabs, a gold-edged button at the top of the list of holes) shows every player's card like the paper one: a box per hole, Front 9 and Back 9 in the order you play them (start on 10 and the Back 9 is first). Scores already in are filled in, so it's also a quick check. Tap a box and type: it jumps to the next hole (a 1 waits for a second number, so 10 and up work). A score you change turns gold and says what it was. Emptying a box puts its score back. <b>Save</b> puts them all in at once (no alerts for these); <b>Looks good · Close</b> if nothing changed. You see everyone (on a CART tab, just that cart); a cart sees its own players.</p>
             <p><b>Last score in:</b> when a cart puts in its last score (or you put in the last score of the round), a box pops up: <b>check the cart</b> for the range finder, speaker, towels, phone, keys, wallet, sunglasses, head covers and drinks. Tap <b>Got it</b> to see Standings.</p>
             <p><b>💰 Money standings · year to date</b> near the bottom of Standings opens the same Money list (look only) for anyone on the page, cart scorers too; <b>‹ Back to Standings</b> returns.</p>
+            <p>While the round is on, Standings has a <b>Live</b> box under the skins (each team's score to par and every player's thru). If a cart skipped a score, a red <b>⚠️ Missing scores</b> line under it says which hole and who (your phone only).</p>
             <p>While the round is on, Standings' <b>Team bets</b> shows each team's bets <b>won</b> (every team has finished those holes) and <b>leading</b>, and the money won so far. Once the round is done it says <b>Team bets won</b> with each player's share.</p>
             <p><b>📊 Quick live</b> (next to All holes on a cart's hole, in a tournament) slides the standings in from the right: the leaderboard with how far each team is, how many team bets each team has won and is leading, and skins so far. Swipe it to the right, or tap the red <b>Close</b> tab or the dark part, to slide it back to the same hole. It always fits on the screen, however many teams.</p>
             <p><b>☰ All holes</b> (the gold button above the names on a cart phone) lists every hole; tap one to open it. There are no hole buttons under the number pad: it moves to the next hole by itself once everyone has a score, and <b>↶ Undo</b> sits next to <b>Clear</b>. <b>Standings</b> is on the scoring screen too.</p>
@@ -5938,7 +5939,7 @@ function hideCartHoleHeader() {
             
             let finHTML = fold('live-rules', 'See the rules', roundRulesHTML(roundData));
 
-            // Cart progress is an admin tool; carts and spectators don't need it
+            // The missing-score warning is an admin tool; carts and spectators don't need it
             let showProgress = urlParams.get('spectator') !== 'true' && lockedTeamId === null && !isOurMatchOnly(roundData);
             document.getElementById('dashboard-cart-progress').innerHTML = showProgress ? generateCartProgressHTML(roundData, scoresDb) : '';
             document.getElementById('dashboard-changes').innerHTML = urlParams.get('spectator') !== 'true' ? generateScoreChangesHTML(roundData) : '';
@@ -5967,7 +5968,10 @@ function hideCartHoleHeader() {
             dash.insertBefore(omEl, isOurMatchOnly(roundData) ? document.getElementById('dashboard-cart-progress') : document.getElementById('dashboard-payouts').nextSibling);
             let agEl = document.getElementById('dashboard-all-games');
             agEl.innerHTML = liveProgressHTML(roundData, scoresDb);
-            dash.insertBefore(agEl, dash.querySelector('.alerts-banner').nextSibling);
+            // John, Jan 2027: the Live box goes under the skins (purse and leaderboard stay on top), then any missing-score warning
+            let payEl = document.getElementById('dashboard-payouts'), cpEl = document.getElementById('dashboard-cart-progress');
+            if (payEl.innerHTML) { dash.insertBefore(agEl, payEl.nextSibling); dash.insertBefore(cpEl, agEl.nextSibling); }
+            else { dash.insertBefore(agEl, dash.querySelector('.alerts-banner').nextSibling); dash.insertBefore(cpEl, agEl.nextSibling); }
             let sbEl = document.getElementById('dashboard-side-bets');
             sbEl.innerHTML = isOurMatchOnly(roundData) ? '' : sideBetsHTML(roundData, scoresDb, 'live-', !spectator && lockedTeamId === null && !showingFinalResults && liveRoundInCloud);
             dash.insertBefore(sbEl, omEl.nextSibling);
@@ -6011,7 +6015,8 @@ function hideCartHoleHeader() {
 
         function generateCartProgressHTML(rData, sDb) {
             let seq = getHoleSequence();
-            let html = `<section class="dash-section"><div class="dash-section-title">Cart progress</div>`;
+            // John, Jan 2027: no list of carts (the thru is on the leaderboard and Live box), only a warning when a cart skipped a score
+            let html = '';
 
             rData.carts.forEach(cart => {
                 let players = cart.players.map(cp => {
@@ -6023,8 +6028,6 @@ function hideCartHoleHeader() {
                 let hasScore = (pl, h) => !!sDb[pl.g]?.[pl.p.id]?.[h];
                 let lastScoredIdx = -1;
                 seq.forEach((h, i) => { if (players.some(pl => hasScore(pl, h))) lastScoredIdx = i; });
-                let thruIdx = -1;
-                while (thruIdx + 1 < seq.length && players.every(pl => hasScore(pl, seq[thruIdx + 1]))) thruIdx++;
 
                 let missing = [];
                 for (let i = 0; i <= lastScoredIdx; i++) {
@@ -6032,16 +6035,10 @@ function hideCartHoleHeader() {
                     if (names.length > 0) missing.push(`Hole ${seq[i]} (${names.join(', ')})`);
                 }
 
-                let driver = firstName(players[0].p.name);
-                let thruText = thruIdx === seq.length - 1 ? 'Finished' : (thruIdx >= 0 ? `Thru ${seq[thruIdx]}` : 'Not started');
-                let pace = cartPace(cart, seq, thruIdx);
-                html += `<div class="dash-row stacked">
-                    <div class="dash-row-line"><b>Cart ${cart.id} · ${driver}</b><span>${thruText}</span></div>
-                    ${pace ? `<div class="dash-pace">${pace}</div>` : ''}
-                    ${missing.length > 0 ? `<div class="dash-missing">Missing: ${missing.join(', ')}</div>` : ''}
-                </div>`;
+                if (!missing.length) return;
+                html += `<div class="dash-missing">Cart ${cart.id} · ${firstName(players[0].p.name)}: ${missing.join(', ')}</div>`;
             });
-            return html + `</section>`;
+            return html ? `<section class="dash-section missing-scores"><div class="dash-section-title">⚠️ Missing scores</div>${html}</section>` : '';
         }
 
         function getBorders(isActive, segId, type, h, seg, isLastRow) { 
@@ -8438,7 +8435,7 @@ function hideCartHoleHeader() {
         // Which copy of the app this phone is showing. Bump APP_VERSION (and version.txt to match) with every change to the app.
         // A phone can hold on to an older copy for a while after an update, so the app asks the site for version.txt each time
         // it opens or comes back to the front; if that differs, it loads the new copy by itself (or offers it mid-round).
-        const APP_VERSION = '2027-01-01.10';
+        const APP_VERSION = '2027-01-01.11';
         document.getElementById('app-version').textContent = 'Version ' + APP_VERSION;
         let updateTried = false;
         async function checkForUpdate() {
