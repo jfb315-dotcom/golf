@@ -14,7 +14,7 @@ const doc = om => ({ isArchived: false, clipboards: {}, scoresDb: { 1: { 1: upTo
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const open = async (url, d, size = { width: 390, height: 844 }) => {
-    const page = await browser.newPage({ viewport: size, deviceScaleFactor: 2 });
+    const page = await browser.newPage({ viewport: size, deviceScaleFactor: 2, hasTouch: true });
     page.setDefaultTimeout(5000);
     page.on('pageerror', e => { console.log('PAGE ERROR', e.message); fails++; });
     page.on('dialog', x => x.accept());
@@ -53,6 +53,28 @@ const doc = om => ({ isArchived: false, clipboards: {}, scoresDb: { 1: { 1: upTo
   await page.click('.ql-all'); await page.waitForTimeout(350);
   ok(await page.evaluate(() => document.querySelector('.screen.active').id) === 'step-dashboard' && !(await page.evaluate(() => document.getElementById('quick-live').classList.contains('open'))), 'All standings opens the Standings page');
   await page.close();
+  // a big round on the smallest phone: 6 teams of 4, three games, lots of skins; everything still fits, no scrolling, Close is red
+  { const d = doc(false); d.roundData.formats = [1, 2, 3];
+    d.roundData.groups = [1,2,3,4,5,6].map(g => ({ id: g, captain: 'Cap Test' + g, players: [1,2,3,4].map(p => ({ id: p, name: ['Cap','Dan','Eli','Fox'][p-1] + ' Test' + g, strokeHoles: [] })) }));
+    d.roundData.carts = d.roundData.groups.map(g => ({ id: g.id, time: '08:00', players: [1,2,3,4].map(p => ({ g: g.id, p })) }));
+    d.scoresDb = {}; d.roundData.groups.forEach(g => { d.scoresDb[g.id] = {}; [1,2,3,4].forEach(p => { d.scoresDb[g.id][p] = upTo(9 + g.id, (g.id * 3 + p) % 14 + 1); }); });
+    page = await open('?cart=2&r=4242', d, { width: 375, height: 667 });
+    await page.click('[onclick="openHoleForScoring(12)"]').catch(() => page.evaluate(() => openHoleForScoring(12))); await page.waitForTimeout(300);
+    await page.click('#quick-live-btn'); await page.waitForTimeout(400);
+    const f = await page.evaluate(() => { let p = document.getElementById('ql-panel'), t = p.querySelector('.table-wrapper'), b = p.querySelector('.ql-all').getBoundingClientRect(), r = p.getBoundingClientRect();
+      return { fitsDown: p.scrollHeight <= p.clientHeight + 1, fitsAcross: !t || t.scrollWidth <= t.clientWidth + 1, btnIn: b.bottom <= r.bottom + 1, red: getComputedStyle(document.getElementById('ql-close')).backgroundColor, zoom: document.getElementById('ql-fit').style.zoom }; });
+    ok(f.fitsDown && f.fitsAcross && f.btnIn, 'big round fits with no scrolling: ' + JSON.stringify(f));
+    ok(f.red === 'rgb(198, 40, 40)', 'Close tab is red');
+    await page.screenshot({ path: __dirname + '/shots/quick-live-big.png' });
+    // swipe right to close
+    const box = await page.$eval('#ql-panel', e => { let r = e.getBoundingClientRect(); return { x: r.left + 60, y: r.top + 200 }; });
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x, y: box.y }] });
+    await touch('touchStart', box.x); for (let i = 1; i <= 6; i++) await touch('touchMove', box.x + i * 30); await touch('touchEnd', box.x + 180); await page.waitForTimeout(400);
+    ok(!(await page.evaluate(() => document.getElementById('quick-live').classList.contains('open'))), 'swipe right closes it');
+    await page.click('#quick-live-btn'); await page.waitForTimeout(400);
+    ok(await page.evaluate(() => document.getElementById('quick-live').classList.contains('open')), 'a small nudge does not close it');
+    await page.close(); }
   // light theme look
   page = await open('?cart=2&r=4242', doc(false));
   await page.evaluate(() => changeTheme('clubhouse'));
