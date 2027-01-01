@@ -1,0 +1,79 @@
+// Quick live: on a cart's hole in a tournament, a button next to All holes slides the standings in from the right; not on the organizer's all-teams view or in Our Match
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const fs = require('fs');
+const stub = fs.readFileSync(__dirname + '/stub.js', 'utf8');
+const html = fs.readFileSync(process.argv[2] || __dirname + '/../index.html', 'utf8');
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+const pars = [5,4,4,4,4,3,5,4,3,5,4,4,3,5,4,4,3,4];
+const upTo = (n, bird) => { let s = {}; for (let h = 1; h <= n; h++) s[h] = pars[h - 1] - (h === bird ? 1 : 0); return s; };
+const doc = om => ({ isArchived: false, clipboards: {}, scoresDb: { 1: { 1: upTo(5, 2), 2: upTo(5) }, 2: { 1: upTo(4), 2: upTo(4) } },
+  roundData: { course: { name: 'Test Links', pars }, playMode: '18', startType: 'front', startHole: 1, endHole: 18, nineHoleType: 'nassau', roundId: 4242, date: '2026-12-30',
+    formats: om ? [] : [2], birdieRules: {}, betAmount: om ? 0 : 20, skinsAmount: om ? 0 : 10, ourMatch: om ? { pairs: [[[1, 1], [1, 2]], [[2, 1], [2, 2]]] } : undefined, isScrambled: false, currentHoles: { admin: 6, 1: 6, 2: 5 }, currentHole: 6,
+    groups: [1, 2].map(g => ({ id: g, captain: 'Al Test' + g, players: [{ id: 1, name: 'Al Test' + g, strokeHoles: [] }, { id: 2, name: 'Bo Test' + g, strokeHoles: [] }] })),
+    carts: [1, 2].map(g => ({ id: g, time: '08:00', players: [{ g, p: 1 }, { g, p: 2 }] })) } });
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const open = async (url, d, size = { width: 390, height: 844 }) => {
+    const page = await browser.newPage({ viewport: size, deviceScaleFactor: 2 });
+    page.setDefaultTimeout(5000);
+    page.on('pageerror', e => { console.log('PAGE ERROR', e.message); fails++; });
+    page.on('dialog', x => x.accept());
+    await page.route('**/*', r => { const u = r.request().url();
+      if (u.includes('gstatic')) return r.fulfill({ contentType: 'text/javascript', body: u.includes('app-compat') ? stub : '' });
+      if (u.startsWith('http://app.test/')) return r.fulfill({ contentType: 'text/html', body: html });
+      return r.abort(); });
+    if (!d.roundData.ourMatch) delete d.roundData.ourMatch;
+    await page.addInitScript(d => { window.__docsInit = { active_round: JSON.parse(d) }; }, JSON.stringify(d));
+    await page.goto('http://app.test/' + url); await page.waitForTimeout(500);
+    return page;
+  };
+  // cart phone, smallest iPhone
+  let page = await open('?cart=2&r=4242', doc(false), { width: 375, height: 667 });
+  await page.click('[onclick="openHoleForScoring(5)"]'); await page.waitForTimeout(300);
+  ok(await page.isVisible('#quick-live-btn'), 'cart hole: Quick live button shows');
+  const row = await page.evaluate(() => { let a = document.getElementById('cart-all-holes').getBoundingClientRect(), q = document.getElementById('quick-live-btn').getBoundingClientRect(); return { same: Math.abs(a.top - q.top) < 4, right: q.right <= innerWidth, h: q.height, gap: q.left - a.right }; });
+  ok(row.same && row.right && row.h >= 44 && row.gap > 0, 'same row as All holes, fits, 44px tall: ' + JSON.stringify(row));
+  const keyTop = await page.$eval('.score-keypad', e => e.getBoundingClientRect().top);
+  await page.click('#quick-live-btn'); await page.waitForTimeout(400);
+  const panel = await page.$eval('#ql-panel', e => { let r = e.getBoundingClientRect(); return { left: r.left, right: r.right, text: e.innerText }; });
+  ok(panel.right <= 376 && panel.left > 0 && panel.left < 80, 'panel slid in from the right: ' + Math.round(panel.left));
+  ok(/thru 5/.test(panel.text) && /thru 4/.test(panel.text) && /Team bets if it ended now/i.test(panel.text) && /Skins so far/i.test(panel.text) && /Al T\. · hole 2/.test(panel.text), 'shows leaderboard with thru, team bets and skins');
+  await page.screenshot({ path: __dirname + '/shots/quick-live-open.png' });
+  // a score from another cart while it's open
+  await page.evaluate(() => window.__externalUpdate(['scoresDb', '1', '1', '6'], 2)); await page.waitForTimeout(300);
+  const after = await page.innerText('#ql-panel');
+  ok(/holes 2, 6/.test(after), 'keeps itself current when new scores come in: ' + (after.match(/Skins so far[\s\S]*?\n(.*)/i) || [])[1]);
+  await page.click('#ql-close'); await page.waitForTimeout(400);
+  ok(!(await page.evaluate(() => document.getElementById('quick-live').classList.contains('open'))), 'Close slides it back');
+  ok(await page.$eval('.score-keypad', e => e.getBoundingClientRect().top) === keyTop && await page.evaluate(() => document.querySelector('.screen.active').id) === 'step-3', 'same hole, nothing moved');
+  await page.click('#quick-live-btn'); await page.waitForTimeout(350);
+  await page.mouse.click(15, 300); await page.waitForTimeout(350);
+  ok(!(await page.evaluate(() => document.getElementById('quick-live').classList.contains('open'))), 'tapping the dark part closes it too');
+  await page.click('#quick-live-btn'); await page.waitForTimeout(350);
+  await page.click('.ql-all'); await page.waitForTimeout(350);
+  ok(await page.evaluate(() => document.querySelector('.screen.active').id) === 'step-dashboard' && !(await page.evaluate(() => document.getElementById('quick-live').classList.contains('open'))), 'All standings opens the Standings page');
+  await page.close();
+  // light theme look
+  page = await open('?cart=2&r=4242', doc(false));
+  await page.evaluate(() => changeTheme('clubhouse'));
+  await page.click('[onclick="openHoleForScoring(5)"]'); await page.waitForTimeout(300);
+  await page.screenshot({ path: __dirname + '/shots/quick-live-button.png' });
+  await page.click('#quick-live-btn'); await page.waitForTimeout(400);
+  await page.screenshot({ path: __dirname + '/shots/quick-live-light.png' });
+  await page.close();
+  // organizer: not on the all-teams view, yes on a CART tab
+  page = await open('', doc(false));
+  ok(!(await page.$('#quick-live-btn')), 'organizer all-teams view: no Quick live');
+  await page.evaluate(() => setTeamFilter(1)); await page.waitForTimeout(300);
+  await page.evaluate(() => { let b = document.querySelector('[onclick="openHoleForScoring(6)"]'); b && b.click(); }); await page.waitForTimeout(300);
+  ok(await page.isVisible('#quick-live-btn'), "organizer's CART tab: Quick live shows");
+  await page.close();
+  // Our Match only: no Quick live
+  page = await open('?cart=2&r=4242', doc(true));
+  await page.evaluate(() => { let b = document.querySelector('[onclick="openHoleForScoring(5)"]'); b && b.click(); }); await page.waitForTimeout(300);
+  ok(!(await page.$('#quick-live-btn')), 'Our Match round: no Quick live');
+  await page.close();
+  await browser.close();
+  console.log(fails ? `${fails} FAILED` : 'ALL PASS');
+  process.exit(fails ? 1 : 0);
+})();
